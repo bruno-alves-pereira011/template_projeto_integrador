@@ -73,6 +73,7 @@ O HelpMe nasceu antes do ScrumAIDev e nao usa `frontend/`, `backend/` e `databas
   - `helpme-app/js/servicos/` → camada de dados e regras, **sem DOM**: cliente do Supabase, sessão e papel (`sessao.js`, a única regra de "quem é quem"), categorias, contratações, telefone e rótulos do admin.
   - `helpme-app/js/telas/` → um script por tela, mais as peças de tela compartilhadas (`navegacao.js`: menu por papel e "Voltar"). Critério: se mexe no DOM, fica em `telas/`.
   - Ordem de carga: CDN supabase-js → `servicos/` → `telas/navegacao.js` (se a página tem o menu) → script da tela.
+  - supabase-js fixado (DEBT-007): `https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js` com `integrity` (sha384) e `crossorigin="anonymous"`, igual nas 20 páginas. Use sempre o caminho completo do arquivo: a URL curta (`@2`) é gerada na hora pelo jsDelivr e não aceita SRI. Para trocar de versão: baixe o arquivo novo, gere o hash (`openssl dgst -sha384 -binary supabase.js | openssl base64 -A`) e troque `src` e `integrity` nas 20 páginas de uma vez.
 - `supabase/` → banco (Supabase/Postgres): `migrations/` (aplicadas manualmente no SQL Editor, em ordem numérica), `seed.sql` e o roteiro de verificação em `supabase/README.md`.
 - Sem backend próprio: autorização e regras de negócio ficam no banco (RLS, triggers e funções).
 - `arquivos/` → insumos da disciplina (personas, requisitos, Balsamiq), apenas consulta.
