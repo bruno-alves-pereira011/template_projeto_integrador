@@ -1,6 +1,6 @@
 # Requirements — Cadastro seguro: CPF, foto de perfil e senha forte
 
-**Status:** DRAFT
+**Status:** REQUIREMENTS_READY
 **Discovery de origem:** `docs/discovery/helpme-cadastro-seguro.md` (PROBLEM_READY em 2026-12-01)
 **Classificacao de Processo:** HEAVY PROCESS
 **Numeração:** continua a de `docs/requirements/helpme-favoritos.md` (último FR39, BR33, NFR18, A16), para as stories citarem IDs únicos no projeto.
@@ -163,16 +163,16 @@ Toda conta nova tem CPF válido e único, foto de perfil e senha forte. O CPF fi
 
 O usuario pode **aprovar, editar, adicionar, remover ou reclassificar** qualquer requisito/regra antes do gate.
 
-- [ ] Proposta completa apresentada ao usuario
-- [ ] Ajustes solicitados incorporados
-- [ ] IDs estabilizados depois da revisao
-- [ ] Nenhuma pergunta bloqueante aberta
+- [x] Proposta completa apresentada ao usuario
+- [x] Ajustes solicitados incorporados
+- [x] IDs estabilizados depois da revisao
+- [x] Nenhuma pergunta bloqueante aberta
 
 ### User adjustments
-- (nenhum ainda)
+- 2026-12-01 (R1): PO aprovou os requisitos sem mudanças (FR40 a FR52, BR34 a BR41, NFR19 a NFR24, NFR15 atualizado, A17 a A21 e as decisões propostas).
 
 ## Gate G1 — REQUIREMENTS READY
 
-**Status:** PENDING
+**Status:** APPROVED (2026-12-01)
 
-**Aprovado pelo usuario:** não
+**Aprovado pelo usuario:** sim
