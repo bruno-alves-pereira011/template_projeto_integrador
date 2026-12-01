@@ -63,8 +63,13 @@
         if (codigo === 'same_password' || texto.includes('should be different from the old password')) {
             return { campo: 'senha', texto: 'A nova senha precisa ser diferente da anterior.' };
         }
-        if (codigo === 'weak_password' || texto.includes('password should be') || texto.includes('weak password')) {
-            return { campo: 'senha', texto: 'Senha fraca: use pelo menos 6 caracteres.' };
+        if (codigo === 'weak_password' || texto.includes('password should') || texto.includes('weak password')) {
+            return { campo: 'senha', texto: 'Senha fraca: use pelo menos 8 caracteres, com letra maiúscula, minúscula, número e símbolo.' };
+        }
+        // O trigger do cadastro (migration 020) recusou o CPF: inválido ou já usado em outra conta.
+        // O Supabase Auth troca a mensagem do banco por este texto genérico, então os dois casos chegam iguais.
+        if (texto.includes('database error saving new user')) {
+            return { campo: 'cpf', texto: 'Não foi possível criar a conta com este CPF. Confira os números; se você já tem conta, entre com ela ou recupere a senha.' };
         }
         if (codigo === 'email_address_invalid' || texto.includes('invalid email') || texto.includes('unable to validate email')) {
             return { campo: 'email', texto: 'Digite um e-mail válido.' };
@@ -194,8 +199,35 @@
         const campoNome = document.getElementById('nome');
         const campoEmail = document.getElementById('email');
         const campoTelefone = document.getElementById('telefone');
+        const campoCpf = document.getElementById('cpf');
+        const campoConfirmar = document.getElementById('confirmar-senha');
+        const listaRegras = document.getElementById('regras-senha');
         const grupoTipo = document.getElementById('grupo-tipo');
+        const seletorFoto = montarSeletorFoto({
+            input: document.getElementById('foto'),
+            preview: document.getElementById('foto-preview'),
+            idErro: 'erro-foto'
+        });
         propagarVoltar('link-login');
+
+        // Senha não pode conter o nome nem o e-mail: as regras dependem desses dois campos.
+        function avaliar() {
+            return avaliarSenha(campoSenha.value, { nome: campoNome.value, email: campoEmail.value });
+        }
+
+        // Checklist ao vivo das regras (pintarRegrasSenha, em senha.js).
+        function atualizarRegrasSenha() {
+            pintarRegrasSenha(listaRegras, avaliar(), campoSenha.value !== '');
+        }
+
+        campoSenha.addEventListener('input', atualizarRegrasSenha);
+        campoNome.addEventListener('change', atualizarRegrasSenha);
+        campoEmail.addEventListener('change', atualizarRegrasSenha);
+
+        // Máscara do CPF enquanto digita (só dígitos, até 11).
+        campoCpf.addEventListener('input', () => {
+            campoCpf.value = formatarCpf(campoCpf.value);
+        });
 
         // Valida tudo no front e marca cada campo com problema. Retorna o 1º campo inválido (para o foco) ou null.
         function validarCadastro(dados) {
@@ -205,9 +237,16 @@
                 if (texto && !primeiroInvalido) primeiroInvalido = campo;
             };
 
+            const avaliacao = avaliar();
+            atualizarRegrasSenha();
+
             marcar(campoNome, 'erro-nome', dados.nome ? '' : 'Informe seu nome.');
             marcar(campoEmail, 'erro-email', emailValido(dados.email) ? '' : 'Digite um e-mail válido.');
-            marcar(campoSenha, 'erro-senha', dados.senha.length >= 6 ? '' : 'Senha fraca: use pelo menos 6 caracteres.');
+            marcar(campoCpf, 'erro-cpf', !dados.cpf ? 'Informe seu CPF.'
+                : cpfValido(dados.cpf) ? '' : 'CPF inválido: confira os 11 números.');
+            marcar(campoSenha, 'erro-senha', avaliacao.erro);
+            marcar(campoConfirmar, 'erro-confirmar-senha', !avaliacao.valida || dados.senha === dados.confirmacao
+                ? '' : 'As senhas não conferem. Digite a mesma senha nos dois campos.');
             marcar(campoTelefone, 'erro-telefone',
                 !dados.telefone || telefoneValido(dados.telefone) ? '' : 'Telefone inválido: informe DDD + número.');
 
@@ -226,7 +265,9 @@
             const dados = {
                 nome: campoNome.value.trim(),
                 email: campoEmail.value.trim(),
+                cpf: normalizarCpf(campoCpf.value),
                 senha: campoSenha.value,
+                confirmacao: campoConfirmar.value,
                 telefone: campoTelefone.value.trim(),
                 tipo: tipoMarcado ? tipoMarcado.value : ''
             };
@@ -245,7 +286,9 @@
             definirCarregando(botaoCadastro, true, 'Criando conta...');
 
             // Link do e-mail de confirmação volta para o login (só em http/https; em file:// o Supabase usa a Site URL).
-            const opcoes = { data: { nome: dados.nome, tipo_usuario: dados.tipo, telefone: dados.telefone || null } };
+            // O CPF vai nos metadados só para o trigger copiar para 'usuarios'; o trigger apaga a cópia
+            // dos metadados em seguida (não fica no Auth nem no token).
+            const opcoes = { data: { nome: dados.nome, tipo_usuario: dados.tipo, telefone: dados.telefone || null, cpf: dados.cpf } };
             if (/^https?:$/.test(window.location.protocol)) {
                 opcoes.emailRedirectTo = new URL('index.html?confirmado=1', window.location.href).href;
             }
@@ -263,6 +306,9 @@
                     if (traduzido.campo === 'email') {
                         mostrarErroCampo(campoEmail, 'erro-email', traduzido.texto);
                         campoEmail.focus();
+                    } else if (traduzido.campo === 'cpf') {
+                        mostrarErroCampo(campoCpf, 'erro-cpf', traduzido.texto);
+                        campoCpf.focus();
                     } else if (traduzido.campo === 'senha') {
                         mostrarErroCampo(campoSenha, 'erro-senha', traduzido.texto);
                         campoSenha.focus();
@@ -282,11 +328,13 @@
                     return;
                 }
 
-                // Sem sessão = confirmação de e-mail ativa. Não grava mais nada; só orienta.
+                // Sem sessão = confirmação de e-mail ativa. Sem sessão não dá para enviar a foto
+                // (o bucket só aceita quem está logado): orienta a adicionar depois.
                 if (!data.session) {
                     const painel = document.getElementById('cadastro-confirmar');
                     document.getElementById('cadastro-confirmar-texto').textContent =
-                        'Enviamos um link para ' + dados.email + '. Abra o e-mail (veja também o spam), confirme e depois entre.';
+                        'Enviamos um link para ' + dados.email + '. Abra o e-mail (veja também o spam), confirme e depois entre.' +
+                        (seletorFoto.arquivo() ? ' Depois de entrar, adicione sua foto no seu perfil.' : '');
                     formCadastro.hidden = true;
                     painel.hidden = false;
                     painel.focus();
@@ -294,12 +342,26 @@
                 }
 
                 // Com sessão: cliente vai para a home (ou para onde estava); profissional completa o perfil.
-                if (dados.tipo === 'profissional') {
-                    window.location.replace(PAGINA_COMPLETAR_PERFIL);
-                } else {
-                    const voltar = voltarSeguro(new URLSearchParams(window.location.search).get('voltar'));
-                    window.location.replace(voltar || PAGINA_INICIAL_CLIENTE);
+                const destino = dados.tipo === 'profissional'
+                    ? PAGINA_COMPLETAR_PERFIL
+                    : voltarSeguro(new URLSearchParams(window.location.search).get('voltar')) || PAGINA_INICIAL_CLIENTE;
+
+                // Foto escolhida: envia agora. A conta já existe, então uma falha aqui não desfaz nada:
+                // avisa, e a pessoa pode adicionar a foto depois no perfil.
+                if (seletorFoto.arquivo()) {
+                    definirCarregando(botaoCadastro, true, 'Enviando foto...');
+                    try {
+                        await enviarFotoPerfil(data.user.id, seletorFoto.arquivo(), null);
+                    } catch (erroFoto) {
+                        console.error('Conta criada, mas a foto não foi enviada:', erroFoto);
+                        mostrarMensagem(mensagemCadastro, 'Conta criada! A foto não foi enviada (' +
+                            traduzirErroFoto(erroFoto) + ') Você pode adicioná-la depois no seu perfil. Continuando...', 'info');
+                        setTimeout(() => window.location.replace(destino), 5000);
+                        return;
+                    }
                 }
+
+                window.location.replace(destino);
             } catch (erro) {
                 console.error('Erro inesperado no cadastro:', erro);
                 mostrarMensagem(mensagemCadastro, traduzirErroAuth(erro).texto);

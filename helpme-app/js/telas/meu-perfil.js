@@ -1,6 +1,8 @@
 // MEU PERFIL DO CLIENTE (meu-perfil.js) — US-012
 // OBJETIVO: o cliente vê e edita nome e telefone da própria linha em 'usuarios'.
-// DEPENDE DE (nesta ordem): CDN supabase-js -> js/servicos/supabase-config.js -> js/servicos/sessao.js -> js/servicos/telefone.js.
+// SEC-001: também troca a foto de perfil e mostra o CPF mascarado (conta antiga sem CPF informa uma vez).
+// DEPENDE DE (nesta ordem): CDN supabase-js -> js/servicos/supabase-config.js -> js/servicos/sessao.js -> js/servicos/telefone.js
+//   -> js/servicos/cpf.js -> js/servicos/foto-perfil.js.
 // Fluxo:
 //   1. exigirSessao('cliente'): visitante vai ao login com ?voltar=meu-perfil.html; profissional vai para a tela dele.
 //   2. Preenche o formulário com a linha de 'usuarios' que o exigirSessao já leu.
@@ -20,11 +22,22 @@
         nome: document.getElementById('nome'),
         telefone: document.getElementById('telefone'),
         btnSalvar: document.getElementById('btn-salvar'),
-        btnSair: document.getElementById('btn-sair')
+        btnSair: document.getElementById('btn-sair'),
+        grupoFoto: document.getElementById('grupo-foto'),
+        foto: document.getElementById('foto'),
+        fotoPreview: document.getElementById('foto-preview'),
+        fotoStatus: document.getElementById('foto-status'),
+        grupoCpfLeitura: document.getElementById('grupo-cpf-leitura'),
+        cpfLeitura: document.getElementById('perfil-cpf'),
+        grupoCpf: document.getElementById('grupo-cpf'),
+        cpf: document.getElementById('cpf')
     };
 
     let uid = null;
     let salvando = false;
+    let caminhoFoto = null;
+    let enviandoFoto = false;
+    let pedeCpf = false; // conta antiga sem CPF: o campo aparece e é gravado uma vez (SEC-001)
 
 
     // ==========================================
@@ -70,6 +83,87 @@
         return 'Não foi possível salvar agora. Tente novamente em instantes.';
     }
 
+    // Erros do CPF vindos do banco (migration 020). null = não é erro de CPF.
+    function erroDeCpf(erro) {
+        const codigo = erro && erro.code;
+        const texto = ((erro && erro.message) || '').toLowerCase();
+        if (codigo === '23505' && texto.includes('cpf')) return 'Este CPF já está em outra conta. Fale com o suporte se for o seu.';
+        if (codigo === '23514' && texto.includes('cpf')) return 'CPF inválido: confira os 11 números.';
+        if (codigo === '22023' && texto.includes('cpf')) return 'O CPF já foi informado e não pode ser trocado. Recarregue a página.';
+        return null;
+    }
+
+
+    // ==========================================
+    // FOTO E CPF (SEC-001)
+    // ==========================================
+    // Lidos à parte do perfil: se o banco ainda não tem a migration 020, as colunas/função não existem.
+    // Aí só esta parte some; nome e telefone continuam funcionando.
+    async function carregarFotoECpf() {
+        try {
+            const [{ data: linha, error: erroFoto }, { data: cpfMascarado, error: erroCpf }] = await Promise.all([
+                supabaseClient.from('usuarios').select('foto_path').eq('id', uid).maybeSingle(),
+                supabaseClient.rpc('meu_cpf_mascarado')
+            ]);
+            if (erroFoto) throw erroFoto;
+            if (erroCpf) throw erroCpf;
+
+            caminhoFoto = linha && linha.foto_path;
+            mostrarFoto(caminhoFoto);
+            el.grupoFoto.hidden = false;
+
+            pedeCpf = !cpfMascarado;
+            el.cpfLeitura.textContent = cpfMascarado || '';
+            el.grupoCpfLeitura.hidden = pedeCpf;
+            el.grupoCpf.hidden = !pedeCpf;
+        } catch (falha) {
+            console.error('Foto e CPF indisponíveis (migration 020 aplicada?):', falha);
+            el.grupoFoto.hidden = true;
+            el.grupoCpfLeitura.hidden = true;
+            el.grupoCpf.hidden = true;
+            pedeCpf = false;
+        }
+    }
+
+    function mostrarFoto(caminho) {
+        const url = urlDaFoto(caminho);
+        el.fotoPreview.hidden = !url;
+        if (url) el.fotoPreview.src = url;
+    }
+
+    async function trocarFoto(arquivo) {
+        if (enviandoFoto) return;
+        enviandoFoto = true;
+        el.foto.disabled = true;
+        el.fotoStatus.textContent = 'Enviando foto...';
+
+        try {
+            caminhoFoto = await enviarFotoPerfil(uid, arquivo, caminhoFoto);
+            mostrarFoto(caminhoFoto);
+            el.fotoStatus.textContent = 'Foto atualizada!';
+        } catch (falha) {
+            console.error('Erro ao enviar a foto:', falha);
+            el.fotoStatus.textContent = '';
+            seletorFoto.mostrarErro(traduzirErroFoto(falha));
+            mostrarFoto(caminhoFoto); // volta a foto que está salva
+        } finally {
+            enviandoFoto = false;
+            el.foto.disabled = false;
+            el.foto.value = '';
+        }
+    }
+
+    const seletorFoto = montarSeletorFoto({
+        input: el.foto,
+        preview: el.fotoPreview,
+        idErro: 'erro-foto',
+        aoEscolher: trocarFoto
+    });
+
+    el.cpf.addEventListener('input', () => {
+        el.cpf.value = formatarCpf(el.cpf.value);
+    });
+
 
     // ==========================================
     // CARREGAR
@@ -85,6 +179,7 @@
             el.email.textContent = sessao.user.email || '';
             el.nome.value = sessao.usuario.nome || '';
             el.telefone.value = sessao.usuario.telefone || '';
+            await carregarFotoECpf();
 
             mostrarEstado('formulario');
             el.nome.focus();
@@ -106,13 +201,22 @@
         const nome = el.nome.value.trim();
         const telefone = el.telefone.value.trim();
 
+        const cpf = pedeCpf ? normalizarCpf(el.cpf.value) : '';
+
         const erroNome = nome ? '' : 'Informe seu nome.';
         const erroTelefone = !telefone || telefoneValido(telefone) ? '' : 'Telefone inválido: informe DDD + número.';
+        // CPF é opcional aqui (conta antiga), mas, se digitado, precisa ser válido.
+        const erroCpf = !cpf || cpfValido(cpf) ? '' : 'CPF inválido: confira os 11 números.';
         mostrarErroCampo(el.nome, 'erro-nome', erroNome);
         mostrarErroCampo(el.telefone, 'erro-telefone', erroTelefone);
+        mostrarErroCampo(el.cpf, 'erro-cpf', erroCpf);
 
         if (erroNome) { el.nome.focus(); return; }
+        if (erroCpf) { el.cpf.focus(); return; }
         if (erroTelefone) { el.telefone.focus(); return; }
+
+        const campos = { nome: nome, telefone: telefone || null };
+        if (cpf) campos.cpf = cpf;
 
         definirSalvando(true);
 
@@ -122,7 +226,7 @@
             // banco grava o telefone como foi enviado.
             const { data, error } = await supabaseClient
                 .from('usuarios')
-                .update({ nome: nome, telefone: telefone || null })
+                .update(campos)
                 .eq('id', uid)
                 .select('nome')
                 .maybeSingle();
@@ -132,6 +236,7 @@
 
             el.nome.value = data.nome || '';
             el.telefone.value = telefone || '';
+            if (cpf) await carregarFotoECpf(); // troca o campo pelo CPF mascarado
             mostrarMensagem('Dados salvos!', 'sucesso');
             el.mensagem.focus();
 
@@ -144,6 +249,12 @@
             });
         } catch (falha) {
             console.error('Erro ao salvar o perfil do cliente:', falha);
+            const textoCpf = erroDeCpf(falha);
+            if (textoCpf) {
+                mostrarErroCampo(el.cpf, 'erro-cpf', textoCpf);
+                el.cpf.focus();
+                return; // o finally ainda libera o botão
+            }
             const texto = falha && falha.message && falha.message.indexOf('Nenhuma linha alterada') === 0
                 ? 'Sua sessão expirou. Entre de novo para salvar.'
                 : traduzirErroBanco(falha);

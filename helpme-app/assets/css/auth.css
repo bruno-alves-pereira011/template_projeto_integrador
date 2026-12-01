@@ -165,6 +165,70 @@ fieldset[aria-invalid="true"] {
     color: var(--cor-perigo);
 }
 
+/* ================= REGRAS DA SENHA (SEC-001) ================= */
+/* O estado vai no texto do marcador (○ / ✓ / ✕), não só na cor: quem não distingue cores também vê. */
+.regras-senha {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2px 12px;
+    font-size: 0.85rem;
+    color: var(--cor-texto-suave);
+}
+
+@media (min-width: 420px) {
+    .regras-senha { grid-template-columns: 1fr 1fr; }
+}
+
+.regras-senha li::before {
+    content: "○";
+    display: inline-block;
+    width: 1.2em;
+}
+
+.regras-senha li.ok {
+    color: var(--cor-primaria-escura);
+}
+
+.regras-senha li.ok::before {
+    content: "✓";
+    font-weight: 700;
+}
+
+.regras-senha li.falhou {
+    color: var(--cor-perigo);
+}
+
+.regras-senha li.falhou::before {
+    content: "✕";
+}
+
+/* ================= FOTO DE PERFIL (SEC-001) ================= */
+.seletor-foto {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.seletor-foto input[type="file"] {
+    min-width: 0;
+    max-width: 100%;
+    min-height: 44px;
+}
+
+.foto-perfil {
+    width: 72px;
+    height: 72px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1px solid var(--cor-borda);
+    background: var(--cor-primaria-clara);
+}
+
 /* ================= OPÇÕES (rádio do tipo / checkbox de categorias) ================= */
 .grupo-opcoes {
     border: 1px solid var(--cor-borda);

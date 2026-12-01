@@ -1,13 +1,17 @@
 <!--
   TELA: Cadastro (cadastro.html) — US-004
   OBJETIVO: Criar conta de Cliente ou Profissional.
-  COMO FUNCIONA: o signUp manda { nome, tipo_usuario, telefone } em options.data e o
-  trigger do banco cria a linha em 'usuarios'. O front NÃO grava em nenhuma outra tabela aqui:
-  o perfil profissional é criado depois, em completar-perfil.html.
+  COMO FUNCIONA: o signUp manda { nome, tipo_usuario, telefone, cpf } em options.data e o
+  trigger do banco cria a linha em 'usuarios' (e exige CPF válido e não repetido — SEC-001,
+  migration 020). Com sessão aberta, a foto escolhida é enviada logo depois (foto-perfil.js).
+  O perfil profissional é criado depois, em completar-perfil.html.
   ELEMENTOS (ids usados pelo js/telas/auth.js):
-  - #form-cadastro com #nome, #email, #senha (+ #toggle-password), #telefone e radios name="tipo_usuario".
-  - Erros por campo: #erro-nome, #erro-email, #erro-senha, #erro-tipo. Mensagem geral: #cadastro-mensagem.
-  - Scripts no final: Supabase CDN -> js/servicos/supabase-config.js -> js/servicos/sessao.js -> js/servicos/telefone.js -> js/telas/auth.js.
+  - #form-cadastro com #nome, #email, #cpf, #senha (+ #toggle-password, checklist #regras-senha),
+    #confirmar-senha, #telefone, #foto (+ #foto-preview) e radios name="tipo_usuario".
+  - Erros por campo: #erro-nome, #erro-email, #erro-cpf, #erro-senha, #erro-confirmar-senha, #erro-telefone,
+    #erro-foto, #erro-tipo. Mensagem geral: #cadastro-mensagem.
+  - Scripts no final: Supabase CDN -> supabase-config.js -> sessao.js -> telefone.js -> cpf.js -> senha.js
+    -> foto-perfil.js -> js/telas/auth.js.
 -->
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -53,19 +57,50 @@
             </div>
 
             <div class="input-group">
+                <label for="cpf">CPF</label>
+                <input type="text" id="cpf" name="cpf" placeholder="000.000.000-00" required maxlength="14" inputmode="numeric" autocomplete="off" aria-describedby="dica-cpf erro-cpf">
+                <p id="dica-cpf" class="dica-campo">Usado só para confirmar sua identidade. Não aparece para ninguém no app.</p>
+                <p id="erro-cpf" class="campo-erro" hidden></p>
+            </div>
+
+            <div class="input-group">
                 <label for="senha">Senha</label>
                 <div class="input-wrapper">
-                    <input type="password" id="senha" name="senha" placeholder="Mínimo de 6 caracteres" minlength="6" required autocomplete="new-password" aria-describedby="dica-senha erro-senha">
+                    <input type="password" id="senha" name="senha" placeholder="Crie uma senha forte" minlength="8" maxlength="72" required autocomplete="new-password" aria-describedby="regras-senha erro-senha">
                     <button type="button" id="toggle-password" class="btn-mostrar-senha" aria-controls="senha" aria-pressed="false">Mostrar</button>
                 </div>
-                <p id="dica-senha" class="dica-campo">Use pelo menos 6 caracteres.</p>
+                <!-- Atualizada enquanto digita (js/servicos/senha.js). aria-live="polite": o leitor de tela
+                     anuncia sem interromper. -->
+                <ul id="regras-senha" class="regras-senha" aria-live="polite">
+                    <li data-regra="tamanho">Pelo menos 8 caracteres</li>
+                    <li data-regra="minuscula">Uma letra minúscula</li>
+                    <li data-regra="maiuscula">Uma letra maiúscula</li>
+                    <li data-regra="numero">Um número</li>
+                    <li data-regra="simbolo">Um símbolo (ex.: ! @ # $ % *)</li>
+                </ul>
                 <p id="erro-senha" class="campo-erro" hidden></p>
+            </div>
+
+            <div class="input-group">
+                <label for="confirmar-senha">Confirme a senha</label>
+                <input type="password" id="confirmar-senha" name="confirmar-senha" placeholder="Repita a senha" required maxlength="72" autocomplete="new-password" aria-describedby="erro-confirmar-senha">
+                <p id="erro-confirmar-senha" class="campo-erro" hidden></p>
             </div>
 
             <div class="input-group">
                 <label for="telefone">Telefone <span class="opcional">(opcional)</span></label>
                 <input type="tel" id="telefone" name="telefone" placeholder="(11) 91234-5678" maxlength="20" autocomplete="tel" inputmode="tel" aria-describedby="erro-telefone">
                 <p id="erro-telefone" class="campo-erro" hidden></p>
+            </div>
+
+            <div class="input-group">
+                <label for="foto">Foto de perfil <span class="opcional">(opcional)</span></label>
+                <div class="seletor-foto">
+                    <img id="foto-preview" class="foto-perfil" alt="Prévia da sua foto" width="72" height="72" hidden>
+                    <input type="file" id="foto" name="foto" accept="image/jpeg,image/png,image/webp" aria-describedby="dica-foto erro-foto">
+                </div>
+                <p id="dica-foto" class="dica-campo">JPG, PNG ou WEBP de até 5 MB. Ajuda o profissional e o cliente a se reconhecerem.</p>
+                <p id="erro-foto" class="campo-erro" hidden></p>
             </div>
 
             <fieldset class="grupo-opcoes" id="grupo-tipo" aria-describedby="erro-tipo">
@@ -102,6 +137,9 @@
     <script src="js/servicos/supabase-config.js"></script>
     <script src="js/servicos/sessao.js"></script>
     <script src="js/servicos/telefone.js"></script>
+    <script src="js/servicos/cpf.js"></script>
+    <script src="js/servicos/senha.js"></script>
+    <script src="js/servicos/foto-perfil.js"></script>
     <script src="js/telas/auth.js"></script>
 
 </body>
