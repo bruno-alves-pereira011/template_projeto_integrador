@@ -119,6 +119,23 @@ input[type="datetime-local"] {
 .status-recusada,
 .status-cancelada  { background: #eeeeec; color: #4a4f4e; }
 
+/* Situação do orçamento no card (US-024). Mesmas cores dos selos: laranja = a vez é de quem
+   está vendo; azul = espera a outra parte; verde = valor aprovado. */
+.card-orcamento {
+    align-self: flex-start;
+    max-width: 100%;
+    margin: 0;
+    padding: 0.35rem 0.7rem;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.orcamento-sua-vez   { background: #fdeee2; color: #8a4410; }
+.orcamento-esperando { background: #e2ebf7; color: #24497a; }
+.orcamento-aprovado  { background: #e1f3e8; color: #17603a; }
+
 /* ==========================================
    DETALHE DA CONTRATAÇÃO (espera-cliente.html e servico-andamento.html)
    ========================================== */

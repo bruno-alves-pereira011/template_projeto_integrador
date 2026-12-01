@@ -15,6 +15,7 @@
     "Entrar" (logo vai ao login); cliente vê "Minhas contratações" e "Meu perfil"; profissional vê "Meu painel", "Editar meu perfil"
     e o perfil público; admin vê "Meu painel". [data-menu-conta] vira "Entrar" ou #btn-sair.
   - <template id="modelo-card-contratacao">: card de cada contratação (preenchido só com textContent).
+    .card-orcamento (US-024): situação do orçamento nas aceitas ("Valor para aprovar: R$ X" etc.).
   - "Sair" (data-sair-para) volta para a home pública.
   - Scripts: Supabase CDN -> js/servicos/supabase-config.js -> js/servicos/sessao.js -> js/servicos/contratacao-comum.js -> js/telas/navegacao.js -> js/telas/contratacoes.js.
 -->
@@ -112,6 +113,9 @@
             </div>
 
             <p class="card-cliente card-data"></p>
+
+            <!-- Situação do orçamento (US-024): só nas aceitas, preenchida pelo JS -->
+            <p class="card-orcamento" hidden></p>
 
             <p class="card-descricao"></p>
 
