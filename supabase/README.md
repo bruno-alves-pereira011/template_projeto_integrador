@@ -37,6 +37,10 @@
 | `testes/018_avaliacoes.sql` | Roteiro da US-025 (A1 a A16). Desfaz tudo ao final; força o prof1 como aprovado e cria contratações cliente → prof1. |
 | `migrations/019_avaliacoes_publicas.sql` | Avaliações no perfil público (US-026, FR35, NFR15): `avaliacoes_do_profissional(p_profissional_id)`, `security definer` com `search_path` fixo, para visitante e logado. Devolve só `nota`, `comentario`, `autor` (**primeiro nome**; nome vazio vira "Cliente") e `criada_em`, das 20 mais recentes, e só de profissional aprovado. Não altera dados. |
 | `testes/019_avaliacoes_publicas.sql` | Roteiro da US-026 (P1 a P10). Desfaz tudo ao final; troca nomes e grava avaliações do prof1 direto como postgres. |
+| `migrations/020_cadastro_seguro.sql` | Cadastro seguro (SEC-001): `cpf_valido(text)`; `usuarios.cpf` (único, ninguém lê pela API; o dono vê `meu_cpf_mascarado()`) e `usuarios.foto_path`; cadastro pelo app **exige CPF válido e não repetido** e o CPF é apagado dos metadados do Auth (não vai no JWT); conta antiga informa o CPF uma vez e não troca mais; bucket `avatars` (público para leitura, 2 MB, webp/jpeg/png, cada um grava só em `<uid>/`); `foto_path` na view `profissionais_publicos`; correções do linter (`handle_new_user` fora da API, `search_path` fixo). **Publique o front junto**: o cadastro antigo não manda CPF. Não apaga dados. |
+| `testes/020_cadastro_seguro.sql` | Roteiro da SEC-001 (P1 a P13). Desfaz tudo ao final; simula cadastros inserindo em `auth.users`. |
+| `testes/sec001_regras.mjs` | Regras do front sem rede: CPF, senha forte e tipo real da foto (`node supabase/testes/sec001_regras.mjs`). |
+| `testes/sec001_telas.mjs` | Telas de cadastro, redefinir senha, login e meu perfil no Chrome/Edge sem janela, com `signUp` falso (não cria conta). `node supabase/testes/sec001_telas.mjs`. |
 | `testes/003_admin.sql` | Roteiro da US-014 (critérios 1, 4 e 5). Desfaz tudo ao final e mostra o relatório na mensagem de erro. |
 | `seed.sql` | Dados de teste: 1 cliente, 3 profissionais (2 aprovados, 1 pendente), avaliações, 1 favorito, 1 contratação `solicitada` (cliente → prof1, daqui a 2 dias) e 2 mensagens. |
 

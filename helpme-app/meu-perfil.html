@@ -7,8 +7,11 @@
   ELEMENTOS (ids usados pelo js/telas/meu-perfil.js):
   - #perfil-carregando / #perfil-erro-carga (+ #btn-recarregar).
   - #form-perfil: #nome, #telefone, #erro-nome, #erro-telefone, #perfil-email (só leitura), #btn-salvar.
+  - SEC-001: #grupo-foto (#foto, #foto-preview, #foto-status, #erro-foto); #grupo-cpf-leitura (#perfil-cpf
+    mascarado) ou #grupo-cpf (#cpf, #erro-cpf) para conta antiga sem CPF.
   - #perfil-mensagem: confirmação ou erro ao salvar. "Voltar para o início" na barra do topo; #btn-sair no rodapé (DEBT-013).
-  - Scripts: Supabase CDN -> js/servicos/supabase-config.js -> js/servicos/sessao.js -> js/servicos/telefone.js -> js/telas/meu-perfil.js.
+  - Scripts: Supabase CDN -> js/servicos/supabase-config.js -> js/servicos/sessao.js -> js/servicos/telefone.js
+    -> js/servicos/cpf.js -> js/servicos/foto-perfil.js -> js/telas/meu-perfil.js.
 -->
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -54,10 +57,36 @@
             <!-- Confirmação ou erro ao salvar. tabindex="-1": recebe o foco para o leitor de tela anunciar. -->
             <p id="perfil-mensagem" class="mensagem" role="alert" tabindex="-1" hidden></p>
 
+            <!-- Foto (SEC-001): enviada assim que escolhida. Escondida se o banco ainda não tem a migration 020. -->
+            <div class="input-group" id="grupo-foto" hidden>
+                <label for="foto">Foto de perfil</label>
+                <div class="seletor-foto">
+                    <img id="foto-preview" class="foto-perfil" alt="Sua foto de perfil" width="72" height="72" hidden>
+                    <input type="file" id="foto" name="foto" accept="image/jpeg,image/png,image/webp" aria-describedby="dica-foto erro-foto foto-status">
+                </div>
+                <p id="dica-foto" class="dica-campo">JPG, PNG ou WEBP de até 5 MB. A foto é salva assim que você escolhe.</p>
+                <p id="foto-status" class="dica-campo" role="status"></p>
+                <p id="erro-foto" class="campo-erro" hidden></p>
+            </div>
+
             <div class="input-group">
                 <span class="rotulo-leitura">E-mail</span>
                 <p id="perfil-email" class="valor-leitura"></p>
                 <p class="dica-campo">O e-mail é o seu login e não pode ser alterado aqui.</p>
+            </div>
+
+            <!-- CPF (SEC-001): mascarado e só leitura. Conta antiga sem CPF vê o campo para informar uma vez. -->
+            <div class="input-group" id="grupo-cpf-leitura" hidden>
+                <span class="rotulo-leitura">CPF</span>
+                <p id="perfil-cpf" class="valor-leitura"></p>
+                <p class="dica-campo">Por segurança, o CPF não pode ser alterado aqui.</p>
+            </div>
+
+            <div class="input-group" id="grupo-cpf" hidden>
+                <label for="cpf">CPF</label>
+                <input type="text" id="cpf" name="cpf" placeholder="000.000.000-00" maxlength="14" inputmode="numeric" autocomplete="off" aria-describedby="dica-cpf erro-cpf">
+                <p id="dica-cpf" class="dica-campo">Sua conta ainda não tem CPF. Depois de salvo, ele não pode ser trocado.</p>
+                <p id="erro-cpf" class="campo-erro" hidden></p>
             </div>
 
             <div class="input-group">
@@ -90,7 +119,10 @@
     <script src="js/servicos/sessao.js"></script>
     <!-- 4. Regra do telefone (telefoneValido) -->
     <script src="js/servicos/telefone.js"></script>
-    <!-- 5. Lógica desta tela -->
+    <!-- 5. CPF e foto de perfil (SEC-001) -->
+    <script src="js/servicos/cpf.js"></script>
+    <script src="js/servicos/foto-perfil.js"></script>
+    <!-- 6. Lógica desta tela -->
     <script src="js/telas/meu-perfil.js"></script>
 
 </body>

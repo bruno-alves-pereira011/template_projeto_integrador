@@ -47,6 +47,20 @@
     const campoConfirmar = el('confirmar-senha');
     const botaoPedir = el('btn-pedir-link');
     const botaoSalvar = el('btn-salvar-senha');
+    const listaRegras = el('regras-senha');
+
+    // E-mail da conta em recuperação: a nova senha não pode contê-lo (regra de senha.js — SEC-001).
+    let emailDaConta = '';
+
+    function avaliar() {
+        return avaliarSenha(campoNova.value, { email: emailDaConta });
+    }
+
+    function atualizarRegrasSenha() {
+        pintarRegrasSenha(listaRegras, avaliar(), campoNova.value !== '');
+    }
+
+    campoNova.addEventListener('input', atualizarRegrasSenha);
 
 
     // ==========================================
@@ -120,6 +134,7 @@
             limparEnderecoDoLink();
 
             if (data && data.session) {
+                emailDaConta = (data.session.user && data.session.user.email) || '';
                 sessionStorage.setItem(CHAVE_RECUPERACAO, '1');
                 mostrarModo('nova');
                 campoNova.focus();
@@ -227,7 +242,8 @@
         const senha = campoNova.value;
         const confirmacao = campoConfirmar.value;
 
-        const erroSenha = senha.length >= 6 ? '' : 'Senha fraca: use pelo menos 6 caracteres.';
+        atualizarRegrasSenha();
+        const erroSenha = avaliar().erro;
         const erroConfirmacao = erroSenha || senha === confirmacao ? '' : 'As senhas não conferem. Digite a mesma senha nos dois campos.';
         auth.mostrarErroCampo(campoNova, 'erro-nova-senha', erroSenha);
         auth.mostrarErroCampo(campoConfirmar, 'erro-confirmar-senha', erroConfirmacao);

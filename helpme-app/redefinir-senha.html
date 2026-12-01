@@ -9,9 +9,10 @@
   - #redefinir-titulo / #redefinir-subtitulo: textos do modo. #redefinir-verificando: enquanto lê o link.
   - #redefinir-mensagem: avisos gerais (role="alert").
   - #form-pedir-link: #email, #erro-email, #btn-pedir-link.
-  - #form-nova-senha: #nova-senha, #confirmar-senha (botões .btn-mostrar-senha com data-alvo), #erro-nova-senha,
-    #erro-confirmar-senha, #btn-salvar-senha.
-  - Scripts: Supabase CDN -> js/servicos/supabase-config.js -> js/telas/auth.js (utilitários) -> js/telas/redefinir-senha.js.
+  - #form-nova-senha: #nova-senha (+ checklist #regras-senha), #confirmar-senha (botões .btn-mostrar-senha com
+    data-alvo), #erro-nova-senha, #erro-confirmar-senha, #btn-salvar-senha.
+  - Scripts: Supabase CDN -> js/servicos/supabase-config.js -> js/servicos/senha.js -> js/telas/auth.js (utilitários)
+    -> js/telas/redefinir-senha.js.
     Sem js/servicos/sessao.js: a página só usa a sessão de recuperação do link, e o login
     depois da troca é feito em index.html.
 -->
@@ -65,10 +66,17 @@
             <div class="input-group">
                 <label for="nova-senha">Nova senha</label>
                 <div class="input-wrapper">
-                    <input type="password" id="nova-senha" name="nova-senha" placeholder="Mínimo de 6 caracteres" minlength="6" required autocomplete="new-password" aria-describedby="dica-nova-senha erro-nova-senha">
+                    <input type="password" id="nova-senha" name="nova-senha" placeholder="Crie uma senha forte" minlength="8" maxlength="72" required autocomplete="new-password" aria-describedby="regras-senha erro-nova-senha">
                     <button type="button" class="btn-mostrar-senha" data-alvo="nova-senha" aria-controls="nova-senha" aria-pressed="false">Mostrar</button>
                 </div>
-                <p id="dica-nova-senha" class="dica-campo">Use pelo menos 6 caracteres.</p>
+                <!-- Mesma regra do cadastro (js/servicos/senha.js — SEC-001), atualizada enquanto digita. -->
+                <ul id="regras-senha" class="regras-senha" aria-live="polite">
+                    <li data-regra="tamanho">Pelo menos 8 caracteres</li>
+                    <li data-regra="minuscula">Uma letra minúscula</li>
+                    <li data-regra="maiuscula">Uma letra maiúscula</li>
+                    <li data-regra="numero">Um número</li>
+                    <li data-regra="simbolo">Um símbolo (ex.: ! @ # $ % *)</li>
+                </ul>
                 <p id="erro-nova-senha" class="campo-erro" hidden></p>
             </div>
 
@@ -98,9 +106,11 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 2. Conexão (cria a global supabaseClient) -->
     <script src="js/servicos/supabase-config.js"></script>
-    <!-- 3. Utilitários de mensagens/erros do Auth (window.HelpMeAuth) -->
+    <!-- 3. Regra de senha forte (avaliarSenha — SEC-001) -->
+    <script src="js/servicos/senha.js"></script>
+    <!-- 4. Utilitários de mensagens/erros do Auth (window.HelpMeAuth) -->
     <script src="js/telas/auth.js"></script>
-    <!-- 4. Lógica desta tela -->
+    <!-- 5. Lógica desta tela -->
     <script src="js/telas/redefinir-senha.js"></script>
 
 </body>
