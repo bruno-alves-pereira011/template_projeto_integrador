@@ -9,9 +9,9 @@
 **Padrao de erro:** N/A (erros das funções com `errcode` 22023 / 42501 e mensagem em português, traduzidos em `js/servicos/contratacao-comum.js`)
 **BDD associado:** N/A (roteiro SQL `supabase/testes/015_orcamentos.sql` + testes de tela)
 **Behavior change:** YES
-**GitHub Epic Issue:** -
-**GitHub Parent US Issue:** -
-**GitHub Sprint Container:** - (publicação no GitHub dispensada pelo PO em 2026-11-06)
+**GitHub Epic Issue:** #43 (EPIC-005)
+**GitHub Parent US Issue:** #72
+**GitHub Sprint Container:** Milestone [Sprint: 05](https://github.com/bruno-alves-pereira011/template_projeto_integrador/milestone/1)
 
 ---
 
@@ -49,19 +49,23 @@
 ## Tasks Tecnicas
 
 #### [TASK-001] Migration `015_orcamentos.sql`
+- **GitHub Task Issue:** #79
 - **Estimativa:** 2,5 h
 - **Critério de conclusão:** tabela, índices, RLS, privilégios, funções, Realtime e autoconferência; critérios 2 (banco), 4 e 6 da story.
 
 #### [TASK-002] Roteiro `supabase/testes/015_orcamentos.sql`
+- **GitHub Task Issue:** #80
 - **Estimativa:** 1,5 h
 - **Critério de conclusão:** todas as linhas "ok" no banco real, sem gravar nada.
 
 #### [TASK-003] Bloco "Orçamento" em `servico-andamento.html`
+- **GitHub Task Issue:** #81
 - **Estimativa:** 3 h
 - **Dependências:** TASK-001
 - **Critério de conclusão:** critérios 1, 2 (tela), 3, 4 e 5; critérios comuns (360px, 44px, acessibilidade, `textContent`).
 
 #### [TASK-004] Documentação
+- **GitHub Task Issue:** #82
 - **Estimativa:** 0,5 h
 - **Critério de conclusão:** `supabase/README.md` com a 015 e o roteiro; story e backlog atualizados.
 

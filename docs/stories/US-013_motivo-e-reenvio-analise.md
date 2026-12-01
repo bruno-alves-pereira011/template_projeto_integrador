@@ -1,8 +1,8 @@
 # User Story: [US-013] Motivo da pendencia/recusa e reenvio para analise
 
 **Epic:** EPIC-006 Administracao e aprovacao de profissionais
-**GitHub Epic Issue:** -
-**GitHub US Issue:** -
+**GitHub Epic Issue:** #42 (EPIC-006)
+**GitHub US Issue:** #26
 **Prioridade:** Alta
 **Story Points:** 3
 **Sprint:** Sprint 04

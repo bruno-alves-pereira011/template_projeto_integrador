@@ -1,8 +1,8 @@
 # User Story: [US-002] Listar profissionais aprovados por categoria
 
 **Epic:** EPIC-002 Diretorio e contato (HU01–HU03)
-**GitHub Epic Issue:** -
-**GitHub US Issue:** -
+**GitHub Epic Issue:** #66 (EPIC-002)
+**GitHub US Issue:** #15
 **Prioridade:** Alta
 **Story Points:** 5
 **Sprint:** 01

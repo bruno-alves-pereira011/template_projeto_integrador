@@ -1,8 +1,8 @@
 # User Story: [US-021] Triagem automatica: sinais de suspeita e reanalise de aprovados
 
 **Epic:** EPIC-006 Administracao e aprovacao de profissionais
-**GitHub Epic Issue:** -
-**GitHub US Issue:** -
+**GitHub Epic Issue:** #42 (EPIC-006)
+**GitHub US Issue:** #30
 **Prioridade:** Media
 **Story Points:** 3
 **Sprint:** Sprint 04

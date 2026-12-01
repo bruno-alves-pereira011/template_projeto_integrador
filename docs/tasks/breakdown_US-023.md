@@ -9,9 +9,9 @@
 **Padrao de erro:** N/A (regras novas do trigger com `errcode` 22023 / 42501 e mensagem em português, traduzidas por `traduzirErroContratacao` em `js/servicos/contratacao-comum.js`)
 **BDD associado:** N/A (roteiro SQL `supabase/testes/016_conclusao_com_orcamento.sql` + testes de tela)
 **Behavior change:** YES (altera a BR06 pela BR23)
-**GitHub Epic Issue:** -
-**GitHub Parent US Issue:** -
-**GitHub Sprint Container:** - (publicação no GitHub dispensada pelo PO em 2026-11-06)
+**GitHub Epic Issue:** #43 (EPIC-005)
+**GitHub Parent US Issue:** #73
+**GitHub Sprint Container:** Milestone [Sprint: 05](https://github.com/bruno-alves-pereira011/template_projeto_integrador/milestone/1)
 
 ---
 
@@ -47,15 +47,18 @@
 ## Tasks Tecnicas
 
 #### [TASK-001] Migration `016_conclusao_com_orcamento.sql` e roteiro SQL
+- **GitHub Task Issue:** #83
 - **Estimativa:** 2 h
 - **Critério de conclusão:** critérios 2, 4 e 5; roteiro C1–C22 com todas as linhas "ok" no banco real.
 
 #### [TASK-002] Concluir e Cancelar em `servico-andamento.html`
+- **GitHub Task Issue:** #84
 - **Estimativa:** 2 h
 - **Dependências:** TASK-001
 - **Critério de conclusão:** critérios 1, 3, 7, 8 e 9.
 
 #### [TASK-003] Atualizar `contratacao_api.mjs` e `contratacao_telas.mjs`
+- **GitHub Task Issue:** #85
 - **Estimativa:** 1 h
 - **Critério de conclusão:** critério 6. Concluir passa a aprovar um valor antes (helper `aprovarValor`); `US9-04` muda de "cliente não cancela depois do aceite" para "profissional não cancela aceita"; novos `US23-01` a `US23-05` (API) e `UI23-01` a `UI23-06` (telas).
 

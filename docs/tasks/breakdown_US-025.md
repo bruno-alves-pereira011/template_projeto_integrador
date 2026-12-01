@@ -9,9 +9,9 @@
 **Padrao de erro:** N/A (RLS e constraints respondem em inglês; `traduzirErroAvaliacao` em `js/servicos/contratacao-comum.js` transforma cada código em texto fixo)
 **BDD associado:** N/A (roteiro SQL `supabase/testes/018_avaliacoes.sql` + testes de tela)
 **Behavior change:** YES (fecha a avaliação pela API sem contratação concluída; o autor deixa de poder apagar; apaga a avaliação do seed)
-**GitHub Epic Issue:** -
-**GitHub Parent US Issue:** -
-**GitHub Sprint Container:** - (publicação no GitHub dispensada pelo PO em 2026-11-06)
+**GitHub Epic Issue:** #43 (EPIC-005)
+**GitHub Parent US Issue:** #75
+**GitHub Sprint Container:** Milestone [Sprint: 05](https://github.com/bruno-alves-pereira011/template_projeto_integrador/milestone/1)
 
 ---
 
@@ -50,15 +50,18 @@
 ## Tasks Tecnicas
 
 #### [TASK-001] Migration `018_avaliacoes.sql`, roteiro A1–A16 e seed
+- **GitHub Task Issue:** #89
 - **Estimativa:** 2,5 h
 - **Critério de conclusão:** critérios 3, 4 e 5; roteiro com todas as linhas "ok" no banco real.
 
 #### [TASK-002] Bloco de avaliação em `servico-andamento.html`
+- **GitHub Task Issue:** #90
 - **Estimativa:** 2,5 h
 - **Dependências:** TASK-001
 - **Critério de conclusão:** critérios 1, 2, 6, 7 e 8.
 
 #### [TASK-003] Link em Minhas contratações e testes
+- **GitHub Task Issue:** #91
 - **Estimativa:** 1 h
 - **Critério de conclusão:** critério 1 ("Avaliar profissional" / "Ver minha avaliação"); US25-01..04 no banco real.
 

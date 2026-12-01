@@ -6,7 +6,7 @@
 **Sprint Goal:** O cliente aprova o preço do serviço dentro do app antes de concluir, e só quem teve o serviço concluído avalia o profissional.
 **GitHub Project:** -
 **GitHub Sprint Iteration:** -
-**GitHub Sprint Milestone:** -
+**GitHub Sprint Milestone:** Milestone [Sprint: 05](https://github.com/bruno-alves-pereira011/template_projeto_integrador/milestone/1)
 
 **Status do planejamento:** APROVADO pelo PO em 2026-11-27 (escopo e datas). **Pendente:** nomear as duplas 1 (orçamento) e 2 (avaliação) antes de 01/12.
 
@@ -45,8 +45,8 @@ Ordem: US-022 → US-023 (cadeia do orçamento, 8 pts) e, em paralelo, US-025 �
 ### [US-022] Enviar e responder orçamento da contratação
 
 - **Prioridade:** Alta
-- **GitHub Epic Issue:** - (EPIC-005)
-- **GitHub US Issue:** -
+- **GitHub Epic Issue:** #43 (EPIC-005)
+- **GitHub US Issue:** #72
 - **Story Points:** 5
 - **Assignee:** A DEFINIR (dupla 1)
 - **Nivel ScrumAIDev:** 1
@@ -63,8 +63,8 @@ Ordem: US-022 → US-023 (cadeia do orçamento, 8 pts) e, em paralelo, US-025 �
 ### [US-023] Concluir só com valor aprovado e cancelar antes de aprovar
 
 - **Prioridade:** Alta
-- **GitHub Epic Issue:** - (EPIC-005)
-- **GitHub US Issue:** -
+- **GitHub Epic Issue:** #43 (EPIC-005)
+- **GitHub US Issue:** #73
 - **Story Points:** 3
 - **Assignee:** A DEFINIR (dupla 1)
 - **Nivel ScrumAIDev:** 1
@@ -77,11 +77,28 @@ Ordem: US-022 → US-023 (cadeia do orçamento, 8 pts) e, em paralelo, US-025 �
   - [ ] Cliente cancela a `aceita` enquanto não aprovou o valor; profissional não cancela
   - [ ] Testes `.mjs` da contratação atualizados e passando (NFR14)
 
+### [US-024] Situação do orçamento em Minhas contratações (entrou em 01/12)
+
+- **Prioridade:** Média
+- **GitHub Epic Issue:** #43 (EPIC-005)
+- **GitHub US Issue:** #74
+- **Story Points:** 2
+- **Assignee:** A DEFINIR (dupla 1)
+- **Nivel ScrumAIDev:** 1
+- **Exige Spec governada?** Não · **Exige Contract governado?** Não
+- **BDD:** N/A (testes de tela)
+- **Behavior change esperado:** YES
+- **Dependência:** US-022
+- **Critérios de Aceitação:** ver `docs/stories/US-024_situacao-do-orcamento-na-lista.md`. Resumo:
+  - [ ] Cada contratação `aceita` mostra a situação do orçamento para o cliente e para o profissional
+  - [ ] Uma consulta só para os orçamentos de todas as aceitas
+  - [ ] Critérios comuns (360px, 44px, acessibilidade, NFR01)
+
 ### [US-025] Avaliar o profissional depois do serviço
 
 - **Prioridade:** Alta
-- **GitHub Epic Issue:** - (EPIC-005)
-- **GitHub US Issue:** -
+- **GitHub Epic Issue:** #43 (EPIC-005)
+- **GitHub US Issue:** #75
 - **Story Points:** 3
 - **Assignee:** A DEFINIR (dupla 2)
 - **Nivel ScrumAIDev:** 1
@@ -97,8 +114,8 @@ Ordem: US-022 → US-023 (cadeia do orçamento, 8 pts) e, em paralelo, US-025 �
 ### [US-026] Avaliações no perfil público do profissional
 
 - **Prioridade:** Média
-- **GitHub Epic Issue:** - (EPIC-005)
-- **GitHub US Issue:** -
+- **GitHub Epic Issue:** #43 (EPIC-005)
+- **GitHub US Issue:** #76
 - **Story Points:** 3
 - **Assignee:** A DEFINIR (dupla 2)
 - **Nivel ScrumAIDev:** 1
@@ -111,6 +128,8 @@ Ordem: US-022 → US-023 (cadeia do orçamento, 8 pts) e, em paralelo, US-025 �
   - [ ] Primeiro nome por função `security definer`; nenhum outro dado do cliente exposto (NFR15)
 
 ### [DEBT-012] Banco recusa descrição e endereço vazios na contratação
+
+- **GitHub Issue:** #78
 
 - **Story Points:** 1
 - **Assignee:** A DEFINIR (dupla 1, junto da US-023)
@@ -168,6 +187,7 @@ Ordem: US-022 → US-023 (cadeia do orçamento, 8 pts) e, em paralelo, US-025 �
 
 - **2026-11-27:** rascunho gerado a partir do `/scope-idea` (NORMAL PROCESS) do orçamento e da avaliação: C0, G0 e G1 aprovados pelo PO; stories US-022 a US-026 aprovadas no Modo Backlog.
 - **Primeiro vertical slice:** US-022 + US-023 (orçamento de ponta a ponta).
+- **2026-12-01 — publicação no GitHub (Nível 1):** o PO revogou a dispensa de 2026-11-06 e publicou o planejamento: Epics #42, #43, #65–#69; US #14–#32 (existentes, títulos alinhados ao local) e #70–#77; DEBT-012 #78; tasks #79–#95 como sub-issues; sprint no Milestone `Sprint: 05`. Labels do repositório (`epic`, `user-story`, `divida-tecnica`, `task`). Os arquivos locais continuam a fonte primária; as issues são espelho. M3-01 a M3-04 (#44–#47) ficam como histórico, citados nas US novas.
 - **2026-12-01 — US-024 entra na sprint (+2 pts):** a condição do planejamento ("entra se sobrar capacidade depois da US-022") foi atendida com a US-022 em Review. Só front, sem migration; breakdown em `docs/tasks/breakdown_US-024.md`.
 - **2026-11-27 — aprovação:** PO aprovou datas (01/12 a 08/12) e escopo (15 pts) no Review & Adjust. Responsáveis das duplas ainda a definir.
 

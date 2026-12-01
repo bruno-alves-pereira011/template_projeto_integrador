@@ -1,8 +1,8 @@
 # User Story: [US-026] Avaliações no perfil público do profissional
 
 **Epic:** EPIC-005 Pós-contratação e engajamento
-**GitHub Epic Issue:** -
-**GitHub US Issue:** -
+**GitHub Epic Issue:** #43 (EPIC-005)
+**GitHub US Issue:** #76
 **Prioridade:** Média
 **Story Points:** 3
 **Sprint:** Sprint 05

@@ -1,8 +1,8 @@
 # User Story: [US-012] Meu perfil do cliente
 
 **Epic:** EPIC-007 Conta do cliente
-**GitHub Epic Issue:** -
-**GitHub US Issue:** -
+**GitHub Epic Issue:** #69 (EPIC-007)
+**GitHub US Issue:** #25
 **Prioridade:** Media
 **Story Points:** 2
 **Sprint:** Sprint 03

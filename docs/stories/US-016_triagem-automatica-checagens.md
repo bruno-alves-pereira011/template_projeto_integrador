@@ -1,8 +1,8 @@
 # User Story: [US-016] Triagem automatica: checagens obrigatorias
 
 **Epic:** EPIC-006 Administracao e aprovacao de profissionais
-**GitHub Epic Issue:** -
-**GitHub US Issue:** -
+**GitHub Epic Issue:** #42 (EPIC-006)
+**GitHub US Issue:** #29
 **Prioridade:** Media
 **Story Points:** 5
 **Sprint:** Sprint 04

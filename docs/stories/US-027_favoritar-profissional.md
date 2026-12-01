@@ -1,8 +1,8 @@
 # User Story: [US-027] Favoritar profissional e ver "Meus favoritos"
 
 **Epic:** EPIC-005 Pós-contratação e engajamento
-**GitHub Epic Issue:** -
-**GitHub US Issue:** -
+**GitHub Epic Issue:** #43 (EPIC-005)
+**GitHub US Issue:** #77
 **Prioridade:** Média
 **Story Points:** 3
 **Sprint:** - (sugerida: Sprint 05 replanejada)

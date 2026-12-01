@@ -1,8 +1,8 @@
 # User Story: [US-019] Suspender e reativar profissional aprovado
 
 **Epic:** EPIC-006 Administracao e aprovacao de profissionais
-**GitHub Epic Issue:** -
-**GitHub US Issue:** -
+**GitHub Epic Issue:** #42 (EPIC-006)
+**GitHub US Issue:** #70
 **Prioridade:** Baixa (Could)
 **Story Points:** 5
 **Sprint:** Sprint 04

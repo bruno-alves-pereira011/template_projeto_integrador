@@ -1,8 +1,8 @@
 # User Story: [US-024] Situação do orçamento em Minhas contratações
 
 **Epic:** EPIC-005 Pós-contratação e engajamento
-**GitHub Epic Issue:** -
-**GitHub US Issue:** -
+**GitHub Epic Issue:** #43 (EPIC-005)
+**GitHub US Issue:** #74
 **Prioridade:** Média
 **Story Points:** 2
 **Sprint:** Sprint 05

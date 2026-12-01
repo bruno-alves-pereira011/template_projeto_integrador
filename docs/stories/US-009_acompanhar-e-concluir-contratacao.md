@@ -1,8 +1,8 @@
 # User Story: [US-009] Acompanhar, cancelar e concluir contratacao
 
 **Epic:** EPIC-004 Contratacao no app
-**GitHub Epic Issue:** -
-**GitHub US Issue:** -
+**GitHub Epic Issue:** #68 (EPIC-004)
+**GitHub US Issue:** #22
 **Prioridade:** Alta
 **Story Points:** 5
 **Sprint:** Sprint 02

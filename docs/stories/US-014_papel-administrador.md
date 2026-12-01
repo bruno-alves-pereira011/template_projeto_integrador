@@ -1,8 +1,8 @@
 # User Story: [US-014] Papel de administrador e area admin
 
 **Epic:** EPIC-006 Administracao e aprovacao de profissionais
-**GitHub Epic Issue:** -
-**GitHub US Issue:** -
+**GitHub Epic Issue:** #42 (EPIC-006)
+**GitHub US Issue:** #27
 **Prioridade:** Alta
 **Story Points:** 5
 **Sprint:** Sprint 03

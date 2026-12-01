@@ -1,8 +1,8 @@
 # User Story: [US-001] Ver categorias reais na home publica
 
 **Epic:** EPIC-001 Base funcional
-**GitHub Epic Issue:** -
-**GitHub US Issue:** -
+**GitHub Epic Issue:** #65 (EPIC-001)
+**GitHub US Issue:** #14
 **Prioridade:** Alta
 **Story Points:** 5
 **Sprint:** 01

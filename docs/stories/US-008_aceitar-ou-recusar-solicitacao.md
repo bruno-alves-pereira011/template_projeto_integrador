@@ -1,8 +1,8 @@
 # User Story: [US-008] Aceitar ou recusar solicitacao recebida
 
 **Epic:** EPIC-004 Contratacao no app
-**GitHub Epic Issue:** -
-**GitHub US Issue:** -
+**GitHub Epic Issue:** #68 (EPIC-004)
+**GitHub US Issue:** #21
 **Prioridade:** Alta
 **Story Points:** 5
 **Sprint:** Sprint 02

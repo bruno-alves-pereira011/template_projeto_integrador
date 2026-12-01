@@ -1,8 +1,8 @@
 # User Story: [US-022] Enviar e responder orçamento da contratação
 
 **Epic:** EPIC-005 Pós-contratação e engajamento
-**GitHub Epic Issue:** -
-**GitHub US Issue:** -
+**GitHub Epic Issue:** #43 (EPIC-005)
+**GitHub US Issue:** #72
 **Prioridade:** Alta
 **Story Points:** 5
 **Sprint:** Sprint 05
