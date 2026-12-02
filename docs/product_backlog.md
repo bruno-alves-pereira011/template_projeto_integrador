@@ -140,6 +140,23 @@ Use `Spec`, `Contract` e `BDD` para rastrear os artefatos tecnicos quando a User
 | (a refinar) | - | Pagamento simulado (forma + status pago, sem gateway) | - | Ideia | - | - | - | - |
 | US-027 | #77 | Favoritar profissional e ver "Meus favoritos" (HU05) | 3 | To Do | - | - | - | - |
 
+#### [EPIC-008] Seguranca do cadastro
+
+**Objetivo:** Toda conta nova com senha forte, CPF valido e unico (fechado para todos) e foto de perfil publica, que aparece onde a pessoa aparece no app.
+**Valor de negocio:** Alto
+**Estimativa:** 15 pts (US-028 a US-031)
+**Origem:** `docs/discovery/helpme-cadastro-seguro.md` e `docs/requirements/helpme-cadastro-seguro.md` (HEAVY PROCESS; G0 e G1 aprovados em 2026-12-01). Decisao D10 (substitui a parte de CPF da D6). Primeiro vertical slice: US-028 + US-029 (senha forte e CPF). Prototipo mesclado na `main` pelo PR #97 e migration `020_cadastro_seguro.sql` aplicada pelo PO em 2026-12-01 (cobre o banco da US-029 e parte da US-030/US-031); as stories conferem e completam esse codigo. Favoritos (US-027) passa para a `021`.
+**GitHub Epic Issue:** -
+
+##### User Stories
+
+| ID | Issue | Titulo | Story Points | Status | Sprint | Spec | Contract | BDD |
+|----|-------|--------|--------------|--------|--------|------|----------|-----|
+| US-028 | - | Senha forte no cadastro e na redefinicao de senha | 2 | Review | Sprint 05 | - | - | - |
+| US-029 | - | CPF obrigatorio no cadastro | 3 | To Do | Sprint 05 | - | - | - |
+| US-030 | - | Foto de perfil obrigatoria e tela "Complete seu cadastro" (depende da US-029) | 5 | To Do | - | - | - | - |
+| US-031 | - | Foto de perfil nas telas do app (depende da US-030) | 5 | To Do | - | - | - | - |
+
 ---
 
 ## Technical Debt & Bugs
@@ -192,6 +209,7 @@ Use `Spec`, `Contract` e `BDD` para rastrear os artefatos tecnicos quando a User
 ### Marco 3
 
 - [ ] EPIC-005 — orcamento, pagamento simulado, avaliacoes, favoritos, testes e deploy de teste
+- [ ] EPIC-008 — seguranca do cadastro: senha forte, CPF e foto de perfil (US-028 a US-031)
 
 ---
 
@@ -238,6 +256,11 @@ Use `Spec`, `Contract` e `BDD` para rastrear os artefatos tecnicos quando a User
 | FR33, FR34, BR27, BR28, BR29 | US-025 |
 | FR35, NFR15, A11 | US-026 |
 | FR36, FR37, FR38, FR39, BR30, BR31, BR32, BR33, NFR16, NFR17, NFR18 | US-027 |
+| FR42, FR43, FR44 (senha), BR40, NFR20, NFR22 | US-028 |
+| FR40, FR44 (CPF), FR48, BR34, BR35, NFR19, NFR24 | US-029 |
+| FR41, FR45, FR46, FR47, BR36, BR37, BR39, BR41, NFR21, A17, A18, A19 | US-030 |
+| FR49, FR50, FR51, FR52, BR38, NFR15 (atualizado) | US-031 |
+| NFR23 | US-028 a US-031 (criterio comum) |
 
 ---
 
@@ -268,10 +291,12 @@ Comecar por DEBT-003 → US-001 → US-002 → US-003: entrega a jornada princip
 - Diretorio publico; login so para contratar (Discovery rev. 1).
 - Contratacao direta pelo perfil substitui o pedido aberto para a categoria; Marco 2 inclui data/horario e chat; orcamento e pagamento simulado no Marco 3; gateway real fora (rev. 2).
 - `home-cliente.html` publica com link "Entrar"; `index.html` continua sendo o login.
+- 2026-12-01: EPIC-008 (seguranca do cadastro) aprovado pelo PO em HEAVY PROCESS: CPF e foto obrigatorios para contas novas, foto de perfil publica (inclusive nas avaliacoes), contas de teste existentes so com aviso. Decisao D10.
 
 ### Items Refinados
 
 - US-001 a US-010 — ver `docs/stories/`.
+- US-028 a US-031 (EPIC-008) — ver `docs/stories/`, geradas no Modo Backlog em 2026-12-01.
 
 ### Proximas sessoes
 

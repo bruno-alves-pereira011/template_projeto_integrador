@@ -251,6 +251,84 @@ try {
     const login = await abrir('index.html', "document.getElementById('login-form') && window.HelpMeAuth");
     check('T22', 'index.html (login) continua carregando sem erro de JS', login && excecoes.length === 0, excecoes.join(' | '));
 
+    // ================= US-028: REDEFINIR SENHA (critério 4) =================
+    // A página abre no modo "pedir link"; aqui o formulário de nova senha é mostrado direto e o
+    // updateUser é falso (registra no sessionStorage, porque o sucesso navega para o login).
+    const SENHA_FRACA_SERVIDOR = 'Senha fraca: use pelo menos 8 caracteres, com letra maiúscula, minúscula, número e símbolo.';
+    const prepararRedefinicao = async (respostaUpdate) => {
+        await abrir('redefinir-senha.html', "typeof avaliarSenha === 'function' && window.HelpMeAuth");
+        await js(UTIL);
+        await js(`(() => {
+            sessionStorage.removeItem('__update');
+            supabaseClient.auth.updateUser = async (args) => {
+                sessionStorage.setItem('__update', JSON.stringify(args)); return ${JSON.stringify(respostaUpdate)}; };
+            supabaseClient.auth.signOut = async () => ({ error: null });
+            document.getElementById('form-pedir-link').hidden = true;
+            document.getElementById('form-nova-senha').hidden = false;
+        })()`);
+    };
+    const enviarRedefinicao = async (nova, confirmacao) => {
+        await js(`__t.digitar('nova-senha', ${JSON.stringify(nova)}); __t.digitar('confirmar-senha', ${JSON.stringify(confirmacao)});
+                  document.getElementById('form-nova-senha').requestSubmit()`);
+        await sleep(300);
+    };
+
+    if (!temSupabase) {
+        bloquear('T23-T27', 'redefinição e weak_password', 'supabase-js não carregou do CDN (sem internet?)');
+    } else {
+        await prepararRedefinicao({ data: {}, error: null });
+        await enviarRedefinicao('abc', 'abc');
+        const regrasRedef = await js(`[...document.querySelectorAll('#regras-senha li')].map((li) => ({ id: li.dataset.regra, ok: li.classList.contains('ok'), falhou: li.classList.contains('falhou') }))`);
+        check('T23', 'redefinição: senha fraca bloqueada, lista marca o que falta, nada enviado',
+            (await js(`__t.erro('erro-nova-senha')`)).startsWith('Senha fraca') &&
+            regrasRedef.find((r) => r.id === 'tamanho').falhou && regrasRedef.find((r) => r.id === 'minuscula').ok &&
+            (await js(`sessionStorage.getItem('__update')`)) === null, JSON.stringify(regrasRedef));
+
+        await enviarRedefinicao('Casa#Verde42', 'Casa#Verde43');
+        check('T24', 'redefinição: confirmação diferente bloqueada e nada enviado',
+            (await js(`__t.erro('erro-confirmar-senha')`)).includes('não conferem') && (await js(`sessionStorage.getItem('__update')`)) === null);
+
+        await enviarRedefinicao('Casa#Verde42', 'Casa#Verde42');
+        let enviadoRedef = null;
+        for (let i = 0; i < 20 && !enviadoRedef; i++) { await sleep(100); try { enviadoRedef = JSON.parse(await js(`sessionStorage.getItem('__update')`) || 'null'); } catch { /* navegando */ } }
+        check('T25', 'redefinição: senha forte vai ao updateUser sem alteração', enviadoRedef && enviadoRedef.password === 'Casa#Verde42', JSON.stringify(enviadoRedef));
+
+        // Critério 5: o servidor recusa (política do Supabase Auth) e a tela traduz no campo.
+        const respostaFraca = { data: { user: null, session: null }, error: { code: 'weak_password', status: 422, message: 'Password should contain at least one character of each: abcdefghijklmnopqrstuvwxyz, ABCDEFGHIJKLMNOPQRSTUVWXYZ, 0123456789, !@#$%^&*()_+-=[]{};\'\\:"|<>?,./`~.' } };
+        await prepararRedefinicao(respostaFraca);
+        await enviarRedefinicao('Casa#Verde42', 'Casa#Verde42');
+        check('T26', 'redefinição: weak_password do servidor aparece no campo da senha', (await js(`__t.erro('erro-nova-senha')`)) === SENHA_FRACA_SERVIDOR, await js(`__t.erro('erro-nova-senha')`));
+
+        await abrir('cadastro.html', "typeof avaliarSenha === 'function'");
+        await js(UTIL);
+        await js(`__t.falsificar(${JSON.stringify(respostaFraca)});
+            __t.digitar('nome', 'Maria Teste'); __t.digitar('email', 'maria.teste@exemplo.com'); __t.digitar('cpf', '529.982.247-25');
+            __t.digitar('senha', 'Casa#Verde42'); __t.digitar('confirmar-senha', 'Casa#Verde42');
+            document.querySelector('input[name=tipo_usuario][value=cliente]').checked = true; __t.enviar()`);
+        await sleep(300);
+        check('T27', 'cadastro: weak_password do servidor aparece no campo da senha', (await js(`__t.erro('erro-senha')`)) === SENHA_FRACA_SERVIDOR, await js(`__t.erro('erro-senha')`));
+    }
+
+    // ================= US-028: 360px (critério 7) =================
+    await cdp('Emulation.setDeviceMetricsOverride', { width: 360, height: 740, deviceScaleFactor: 2, mobile: true });
+    const medir = `(() => {
+        const botoes = [...document.querySelectorAll('.btn-mostrar-senha')].filter((b) => b.offsetParent)
+            .map((b) => { const r = b.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height) }; });
+        return { largura: document.documentElement.scrollWidth, botoes };
+    })()`;
+    await abrir('cadastro.html', "typeof avaliarSenha === 'function'");
+    await js(UTIL);
+    await js(`__t.digitar('nome', 'Roberto Silva'); __t.digitar('senha', 'Roberto#2024 ')`); // lista com regras extras
+    const m1 = await js(medir);
+    check('T28', 'cadastro em 360px: sem rolagem horizontal, com a lista de regras aberta', m1.largura <= 360, JSON.stringify(m1));
+    check('T29', 'cadastro: botão "Mostrar" com pelo menos 44×44 px', m1.botoes.length >= 1 && m1.botoes.every((b) => b.w >= 44 && b.h >= 44), JSON.stringify(m1.botoes));
+    await abrir('redefinir-senha.html', "typeof avaliarSenha === 'function'");
+    await js(`document.getElementById('form-pedir-link').hidden = true; document.getElementById('form-nova-senha').hidden = false`);
+    const m2 = await js(medir);
+    check('T30', 'redefinição em 360px: sem rolagem horizontal e os dois "Mostrar" com 44×44 px',
+        m2.largura <= 360 && m2.botoes.length === 2 && m2.botoes.every((b) => b.w >= 44 && b.h >= 44), JSON.stringify(m2));
+    await cdp('Emulation.clearDeviceMetricsOverride');
+
     // ================= MEU PERFIL =================
     // Sem sessão: precisa só carregar sem quebrar e mandar para o login.
     await cdp('Page.navigate', { url: `${BASE}/meu-perfil.html` });
