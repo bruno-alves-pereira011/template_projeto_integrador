@@ -6,8 +6,8 @@
 **Origem do contexto:** híbrido (código existente em `helpme-app/` + insumos em `arquivos/` + usuário)
 **Confiança do contexto:** alta
 **Contexto processado:** sim
-**Estado operacional:** Sprint 04 ativa (23/11 a 30/11/2026). 20 das 21 stories em Done; só a US-011 em Review (falta a Redirect URL no Supabase e o teste com e-mail real). `main` é a única branch.
-**Última atualização:** 2026-11-27
+**Estado operacional:** Sprint 05 ativa (01/12 a 08/12/2026), replanejada em 01/12: revisão cruzada das entregas em Review (US-022, US-023, US-025, US-026, DEBT-012) e o primeiro vertical slice do EPIC-008 (US-028 + US-029). Branch de trabalho do EPIC-008: `feat/SEC-001-cadastro-seguro`.
+**Última atualização:** 2026-12-01 (`docs/sprints/sprint_planning_05.md`, replanejamento)
 
 ## GitHub Planning Defaults
 
@@ -92,7 +92,8 @@ Após o primeiro /sprint-planning de um projeto derivado, atualizar este manifes
   - Dívidas abertas: DEBT-001 (README com rastreabilidade, DoD do Marco 2), DEBT-002 (revisão final independente), DEBT-007 (fixar versão da CDN do supabase-js) e os itens 5 a 19 da banca do DEBT-010.
   - DEBT-003 a DEBT-006, DEBT-009, DEBT-010 (itens 1 a 4) e DEBT-011 em Done.
   - Marco 3: EPIC-005 (pós-contratação e avaliações) ainda não começou.
-- **Banco (Supabase `btjjbtjxcbvswgezpwgc`):** migrations 001 a 014 aplicadas pelo PO no SQL Editor; roteiros de teste em `supabase/testes/`. DDL e escrita no banco são sempre do PO.
+- **Banco (Supabase `btjjbtjxcbvswgezpwgc`):** migrations 001 a 019 aplicadas pelo PO no SQL Editor (conferido por leitura em 2026-12-01); roteiros de teste em `supabase/testes/`. DDL e escrita no banco são sempre do PO. Próxima migration: `020_cpf.sql` (US-029), se aplicada antes da `favoritos` (US-027, que vira `021`).
+- **EPIC-008 — Segurança do cadastro (2026-12-01):** `/scope-idea` HEAVY PROCESS com G0 e G1 aprovados (`docs/discovery/helpme-cadastro-seguro.md`, `docs/requirements/helpme-cadastro-seguro.md`); decisão **D10** substitui a parte de CPF da D6; stories US-028 a US-031 (15 pts). US-028 e US-029 na Sprint 05; US-030 e US-031 para a Sprint 06 em diante.
 - **Segurança (DEBT-010):** telefone pessoal fechado (014), limites de tamanho no banco e senhas das contas de teste e do admin trocadas em 26/11, fora do repositório. Os testes automatizados (`supabase/testes/*.mjs`, Node) pedem a senha em `HELPME_SENHA`.
 - **Repositório:** só a `main`, local e no GitHub; todas as branches de feature foram mescladas e apagadas em 27/11.
 - **Discovery e requisitos:** `docs/discovery/helpme-mvp-marco2.md` e `docs/requirements/helpme-mvp-marco2.md` (rev. 3). Decisões em `docs/DECISOES.md`.

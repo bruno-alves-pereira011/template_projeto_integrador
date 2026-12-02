@@ -5,7 +5,8 @@
 **GitHub US Issue:** -
 **Prioridade:** Alta
 **Story Points:** 3
-**Sprint:** - (sugerida: primeiro vertical slice, junto com a US-028)
+**Sprint:** Sprint 05 (replanejamento de 01/12)
+**Assignee:** Lucas dos Santos Felipe
 **Status:** To Do
 **Behavior Change Esperado:** YES
 

@@ -9,6 +9,7 @@
 **GitHub Sprint Milestone:** Milestone [Sprint: 05](https://github.com/bruno-alves-pereira011/template_projeto_integrador/milestone/1)
 
 **Status do planejamento:** APROVADO pelo PO em 2026-11-27 (escopo e datas). **Pendente:** nomear as duplas 1 (orçamento) e 2 (avaliação) antes de 01/12.
+**Replanejamento:** 2026-12-01, aprovado pelo PO: entram US-028 e US-029 (EPIC-008, 5 pts). Ver a seção "Replanejamento de 01/12".
 
 ---
 
@@ -137,19 +138,76 @@ Ordem: US-022 → US-023 (cadeia do orçamento, 8 pts) e, em paralelo, US-025 �
 
 ---
 
+## Replanejamento de 01/12 (EPIC-008 — Segurança do cadastro)
+
+**Motivo:** as entregas originais da sprint (US-022, US-023, US-025, US-026, DEBT-012) já estão em Review desde 27/11. A retrospectiva da Sprint 04 (rascunho) propôs replanejar a sprint em 01/12. O PO escolheu incluir o primeiro vertical slice do EPIC-008, decidido no `/scope-idea` de 01/12 (HEAVY PROCESS; G0 e G1 aprovados; decisão D10).
+
+**Sprint Goal (complemento):** toda conta nova do HelpMe nasce com senha forte e CPF válido, único e protegido.
+
+**Prioridade dentro da sprint:**
+1. Revisão cruzada das entregas em Review (US-022, US-023, US-025, US-026, DEBT-012) por quem não escreveu. Sem pontos novos.
+2. US-028 e US-029.
+3. Pendências da Sprint 04 (DEBT-001, DEBT-002, US-011).
+
+**Pontos:** 15 (originais, em Review) + 5 (novos) = 20 planejados. A capacidade é 16, mas os 15 originais já foram implementados e só falta revisar.
+
+### [US-028] Senha forte no cadastro e na redefinição de senha
+
+- **Prioridade:** Alta
+- **GitHub Epic Issue:** - (EPIC-008)
+- **GitHub US Issue:** -
+- **Story Points:** 2
+- **Assignee:** Lucas dos Santos Felipe
+- **Nivel ScrumAIDev:** 1
+- **Exige Spec governada?** Não · **Exige Contract governado?** Não
+- **BDD:** N/A (testes de regras e de tela)
+- **Behavior change esperado:** YES
+- **Dependência:** nenhuma técnica; **passo do PO:** configurar a política de senha no Supabase Auth (Critério 6)
+- **Critérios de Aceitação:** ver `docs/stories/US-028_senha-forte.md`. Resumo:
+  - [ ] Senha de 8 a 72 caracteres, com maiúscula, minúscula, número e símbolo; recusa senha comum, nome ou e-mail dentro da senha e o mesmo caractere 4 vezes seguidas (BR40)
+  - [ ] Lista de regras ao vivo e campo de confirmação no cadastro; mesma regra na redefinição
+  - [ ] Supabase Auth recusa `abcdefgh` pela API depois da configuração do PO
+
+### [US-029] CPF obrigatório no cadastro
+
+- **Prioridade:** Alta
+- **GitHub Epic Issue:** - (EPIC-008)
+- **GitHub US Issue:** -
+- **Story Points:** 3
+- **Assignee:** Lucas dos Santos Felipe
+- **Nivel ScrumAIDev:** 1
+- **Exige Spec governada?** Não · **Exige Contract governado?** Não
+- **BDD:** N/A (roteiro SQL + testes de tela)
+- **Behavior change esperado:** YES
+- **Dependência:** nenhuma técnica; **PO aplica a migration e publica o front no mesmo momento** (NFR24)
+- **Critérios de Aceitação:** ver `docs/stories/US-029_cpf-obrigatorio.md`. Resumo:
+  - [ ] CPF obrigatório no cadastro, validado na tela e no banco; CPF repetido é recusado
+  - [ ] Ninguém lê o CPF pela API; ele não fica nos metadados do Auth nem no token; o dono vê só mascarado
+  - [ ] Conta antiga informa o CPF uma vez; depois não troca
+  - [ ] Testes existentes passam sem mudar o seed (NFR23)
+
+**Migration:** a `020_cadastro_seguro.sql` do protótipo é dividida em três, uma por story. A parte da US-029 vira **`020_cpf.sql`**, se for aplicada antes da US-027 (regra da Sprint 03: o número final é a ordem de aplicação no Supabase real). Nesse caso, a US-027 passa para `021_favoritos.sql` e a lista de arquivos dela é atualizada quando ela for planejada.
+
+**Base de código:** branch `feat/SEC-001-cadastro-seguro`, cujo protótipo já cobre boa parte das duas stories (61 testes passando). O PR é aberto pelo responsável e revisado por outra pessoa antes de Done (action items da Sprint 03 e da Sprint 04).
+
+---
+
 ## Fora desta sprint
 
 | Item | Pts | Destino sugerido |
 |------|-----|------------------|
 | Pagamento simulado e favoritos (EPIC-005) | - | Refinar antes da Sprint 06 |
 | Itens 6 a 19 da banca (DEBT-010) e DEBT-007 | - | Sprint 06 ou dívida técnica dedicada |
+| US-030 — Foto de perfil obrigatória e "Complete seu cadastro" (EPIC-008) | 5 | Sprint 06 (depende da US-029) |
+| US-031 — Foto de perfil nas telas (EPIC-008) | 5 | Sprint 06 ou 07 (depende da US-030) |
+| US-027 — Favoritos | 3 | Sprint 06 (migration renumerada para `021` se a `020_cpf` entrar antes) |
 
 ---
 
 ## Rastreabilidade da Sprint
 
 - **Backlog fonte:** `docs/product_backlog.md`
-- **Discovery / Requirements:** `docs/discovery/helpme-marco3-orcamento-avaliacao.md`, `docs/requirements/helpme-marco3-orcamento-avaliacao.md` (G0 e G1 em 2026-11-27)
+- **Discovery / Requirements:** `docs/discovery/helpme-marco3-orcamento-avaliacao.md`, `docs/requirements/helpme-marco3-orcamento-avaliacao.md` (G0 e G1 em 2026-11-27); replanejamento: `docs/discovery/helpme-cadastro-seguro.md`, `docs/requirements/helpme-cadastro-seguro.md` (G0 e G1 em 2026-12-01)
 - **TODO técnico:** N/A
 - **Specs / Contracts:** nenhum
 - **BDD a criar/atualizar:** N/A (roteiros SQL)
@@ -180,6 +238,10 @@ Ordem: US-022 → US-023 (cadeia do orçamento, 8 pts) e, em paralelo, US-025 �
 | Trabalho concentrado em uma pessoa (Sprints 02 a 04: 1 autor de commits) | Alto | Cada dupla abre o PR da própria story; ninguém com mais da metade dos pontos |
 | 1 contratação `aceita` sem orçamento no banco real | Baixo | Avisar as partes ou enviar o valor antes da migration da US-023 |
 | Migrations aplicadas só pelo PO | Médio | Rodar cada migration no mesmo dia do PR |
+| Replanejamento sobe a sprint para 20 pts (capacidade 16) | Médio | Os 15 originais só precisam de revisão; a revisão cruzada vem antes da US-028 e da US-029; nada de story nova depois de 04/12 |
+| US-029 muda o trigger do cadastro: o cadastro antigo (sem CPF) para de funcionar | Alto | PO aplica a migration e publica o front no mesmo momento (NFR24); o PR avisa isso no topo |
+| Política de senha do Supabase Auth só pelo painel (PO) | Médio | Passo listado no Critério 6 da US-028; conferido pela API antes do Done |
+| Colisão de número de migration com a US-027 | Baixo | Número final pela ordem de aplicação (`020_cpf` → US-027 vira `021`) |
 
 ---
 
@@ -190,6 +252,7 @@ Ordem: US-022 → US-023 (cadeia do orçamento, 8 pts) e, em paralelo, US-025 �
 - **2026-12-01 — publicação no GitHub (Nível 1):** o PO revogou a dispensa de 2026-11-06 e publicou o planejamento: Epics #42, #43, #65–#69; US #14–#32 (existentes, títulos alinhados ao local) e #70–#77; DEBT-012 #78; tasks #79–#95 como sub-issues; sprint no Milestone `Sprint: 05`. Labels do repositório (`epic`, `user-story`, `divida-tecnica`, `task`). Os arquivos locais continuam a fonte primária; as issues são espelho. M3-01 a M3-04 (#44–#47) ficam como histórico, citados nas US novas.
 - **2026-12-01 — US-024 entra na sprint (+2 pts):** a condição do planejamento ("entra se sobrar capacidade depois da US-022") foi atendida com a US-022 em Review. Só front, sem migration; breakdown em `docs/tasks/breakdown_US-024.md`.
 - **2026-11-27 — aprovação:** PO aprovou datas (01/12 a 08/12) e escopo (15 pts) no Review & Adjust. Responsáveis das duplas ainda a definir.
+- **2026-12-01 — replanejamento:** PO escolheu incluir o primeiro vertical slice do EPIC-008 (US-028 + US-029, 5 pts) nesta sprint, em vez de abrir a Sprint 06, e as atribuiu a Lucas dos Santos Felipe. Origem: `/scope-idea` HEAVY PROCESS de 01/12 (`docs/discovery/helpme-cadastro-seguro.md`, `docs/requirements/helpme-cadastro-seguro.md`, D10).
 
 ---
 
