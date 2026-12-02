@@ -67,7 +67,7 @@ Reverte a parte de CPF da D6 (decisão D10, 2026-12-01). Hoje a mesma pessoa cri
 - **Padrao de erro aplicavel:** N/A
 - **BDD previsto:** N/A (roteiro SQL + testes de tela)
 - **Gates opcionais aplicaveis:** N/A; roteiro SQL em `supabase/testes/` (NFR19)
-- **Touch List preliminar:** supabase/migrations/0NN_cpf.sql (novo; número no sprint-planning), supabase/testes/0NN_cpf.sql (novo), supabase/README.md, helpme-app/js/servicos/cpf.js (novo), helpme-app/cadastro.html, helpme-app/js/telas/auth.js, helpme-app/meu-perfil.html, helpme-app/js/telas/meu-perfil.js, helpme-app/completar-perfil.html, helpme-app/js/telas/completar-perfil.js, supabase/testes/sec001_regras.mjs, supabase/testes/sec001_telas.mjs
+- **Touch List preliminar:** supabase/migrations/020_cadastro_seguro.sql (já na `main` e aplicada em 01/12), supabase/testes/020_cadastro_seguro.sql, supabase/README.md, helpme-app/js/servicos/cpf.js (novo), helpme-app/cadastro.html, helpme-app/js/telas/auth.js, helpme-app/meu-perfil.html, helpme-app/js/telas/meu-perfil.js, helpme-app/completar-perfil.html, helpme-app/js/telas/completar-perfil.js, supabase/testes/sec001_regras.mjs, supabase/testes/sec001_telas.mjs
 - **Task Issues previstas:** N/A
 
 ---
@@ -84,7 +84,7 @@ Padrão visual atual (`auth.css`): campo CPF logo depois do e-mail; no perfil, o
 
 - **Componentes afetados:** ver Touch List.
 - **APIs necessarias:** Supabase Auth (`signUp` com `options.data.cpf`) e RPC `meu_cpf_mascarado()`.
-- **Database changes:** Migration nova (separada da `020_cadastro_seguro.sql` do protótipo):
+- **Database changes:** já aplicadas pela `020_cadastro_seguro.sql` (PR #97, aplicada pelo PO em 01/12); falta só rodar o roteiro. Conteúdo:
   - `cpf_valido(text)`;
   - `usuarios.cpf` com check e índice único parcial;
   - `revoke select (cpf)`;
@@ -100,7 +100,8 @@ Padrão visual atual (`auth.css`): campo CPF logo depois do e-mail; no perfil, o
 ### Dependencias
 
 - [ ] PO aplica a migration no SQL Editor e publica o front no mesmo momento (NFR24).
-- [ ] Número da migration decidido no `/sprint-planning` (a US-027 já planejou a `020_favoritos.sql`).
+- [x] Número da migration: `020_cadastro_seguro.sql`, já aplicada (US-027 vira `021`).
+- [ ] PO roda `supabase/testes/020_cadastro_seguro.sql` no SQL Editor (todas as linhas "ok").
 
 ### Consideracoes de Performance
 
@@ -161,7 +162,7 @@ Padrão visual atual (`auth.css`): campo CPF logo depois do e-mail; no perfil, o
 
 ### Sugestoes de Implementacao
 
-O protótipo (`feat/SEC-001-cadastro-seguro`) já tem `cpf.js`, o campo no cadastro, o CPF no "Meu perfil" e a parte de CPF da `020_cadastro_seguro.sql` e do roteiro `supabase/testes/020_cadastro_seguro.sql` (P1 a P10, P13). Falta separar essa parte numa migration própria e levar o CPF mascarado para o "Completar perfil" do profissional.
+O protótipo (`feat/SEC-001-cadastro-seguro`) já tem `cpf.js`, o campo no cadastro, o CPF no "Meu perfil" e a parte de CPF da `020_cadastro_seguro.sql` e do roteiro `supabase/testes/020_cadastro_seguro.sql` (P1 a P10, P13). **Atualização 01/12:** esse protótipo foi mesclado na `main` (PR #97) e a `020` aplicada; a migration não será mais separada. Falta conferir o código da `main` contra os critérios, rodar o roteiro e levar o CPF mascarado para o "Completar perfil" do profissional.
 
 ### Riscos Identificados
 

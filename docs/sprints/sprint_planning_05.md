@@ -186,7 +186,7 @@ Ordem: US-022 → US-023 (cadeia do orçamento, 8 pts) e, em paralelo, US-025 �
   - [ ] Conta antiga informa o CPF uma vez; depois não troca
   - [ ] Testes existentes passam sem mudar o seed (NFR23)
 
-**Migration:** a `020_cadastro_seguro.sql` do protótipo é dividida em três, uma por story. A parte da US-029 vira **`020_cpf.sql`**, se for aplicada antes da US-027 (regra da Sprint 03: o número final é a ordem de aplicação no Supabase real). Nesse caso, a US-027 passa para `021_favoritos.sql` e a lista de arquivos dela é atualizada quando ela for planejada.
+**Migration (atualizado em 01/12, depois do replanejamento):** o protótipo foi mesclado na `main` pelo PR #97 e o PO aplicou a **`020_cadastro_seguro.sql`** no banco real em 01/12 (conferido por leitura). Ela já contém tudo de banco da US-029 (CPF, trigger do cadastro, privilégio de coluna, `meu_cpf_mascarado()`, correções do linter) e parte da US-030 e da US-031 (bucket `avatars`, `usuarios.foto_path`, `foto_path` na view). A divisão em três migrations foi abandonada. Falta rodar o roteiro `supabase/testes/020_cadastro_seguro.sql` no SQL Editor (PO). A US-027 passa para **`021_favoritos.sql`**; US-030 e US-031 terão migrations novas só com o que faltar.
 
 **Base de código:** branch `feat/SEC-001-cadastro-seguro`, cujo protótipo já cobre boa parte das duas stories (61 testes passando). O PR é aberto pelo responsável e revisado por outra pessoa antes de Done (action items da Sprint 03 e da Sprint 04).
 
@@ -200,7 +200,7 @@ Ordem: US-022 → US-023 (cadeia do orçamento, 8 pts) e, em paralelo, US-025 �
 | Itens 6 a 19 da banca (DEBT-010) e DEBT-007 | - | Sprint 06 ou dívida técnica dedicada |
 | US-030 — Foto de perfil obrigatória e "Complete seu cadastro" (EPIC-008) | 5 | Sprint 06 (depende da US-029) |
 | US-031 — Foto de perfil nas telas (EPIC-008) | 5 | Sprint 06 ou 07 (depende da US-030) |
-| US-027 — Favoritos | 3 | Sprint 06 (migration renumerada para `021` se a `020_cpf` entrar antes) |
+| US-027 — Favoritos | 3 | Sprint 06 (migration renumerada para `021_favoritos.sql`: a `020` foi a do cadastro seguro) |
 
 ---
 
@@ -241,7 +241,8 @@ Ordem: US-022 → US-023 (cadeia do orçamento, 8 pts) e, em paralelo, US-025 �
 | Replanejamento sobe a sprint para 20 pts (capacidade 16) | Médio | Os 15 originais só precisam de revisão; a revisão cruzada vem antes da US-028 e da US-029; nada de story nova depois de 04/12 |
 | US-029 muda o trigger do cadastro: o cadastro antigo (sem CPF) para de funcionar | Alto | PO aplica a migration e publica o front no mesmo momento (NFR24); o PR avisa isso no topo |
 | Política de senha do Supabase Auth só pelo painel (PO) | Médio | Passo listado no Critério 6 da US-028; conferido pela API antes do Done |
-| Colisão de número de migration com a US-027 | Baixo | Número final pela ordem de aplicação (`020_cpf` → US-027 vira `021`) |
+| Colisão de número de migration com a US-027 | Resolvido | A `020_cadastro_seguro` foi aplicada primeiro; US-027 vira `021_favoritos` |
+| Protótipo do EPIC-008 mesclado na `main` antes das stories (PR #97) e `020` aplicada | Médio | US-028 e US-029 conferem o código da `main` contra os critérios e corrigem o que faltar; roteiro SQL da `020` rodado pelo PO antes do Done da US-029 |
 
 ---
 

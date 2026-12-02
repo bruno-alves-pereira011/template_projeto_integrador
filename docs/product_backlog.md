@@ -145,7 +145,7 @@ Use `Spec`, `Contract` e `BDD` para rastrear os artefatos tecnicos quando a User
 **Objetivo:** Toda conta nova com senha forte, CPF valido e unico (fechado para todos) e foto de perfil publica, que aparece onde a pessoa aparece no app.
 **Valor de negocio:** Alto
 **Estimativa:** 15 pts (US-028 a US-031)
-**Origem:** `docs/discovery/helpme-cadastro-seguro.md` e `docs/requirements/helpme-cadastro-seguro.md` (HEAVY PROCESS; G0 e G1 aprovados em 2026-12-01). Decisao D10 (substitui a parte de CPF da D6). Primeiro vertical slice: US-028 + US-029 (senha forte e CPF). Prototipo na branch `feat/SEC-001-cadastro-seguro` (spike, a ajustar as stories; migration rascunho `020_cadastro_seguro.sql` sera dividida em tres, uma por story, numeradas no `/sprint-planning` por causa da `020_favoritos` da US-027).
+**Origem:** `docs/discovery/helpme-cadastro-seguro.md` e `docs/requirements/helpme-cadastro-seguro.md` (HEAVY PROCESS; G0 e G1 aprovados em 2026-12-01). Decisao D10 (substitui a parte de CPF da D6). Primeiro vertical slice: US-028 + US-029 (senha forte e CPF). Prototipo mesclado na `main` pelo PR #97 e migration `020_cadastro_seguro.sql` aplicada pelo PO em 2026-12-01 (cobre o banco da US-029 e parte da US-030/US-031); as stories conferem e completam esse codigo. Favoritos (US-027) passa para a `021`.
 **GitHub Epic Issue:** -
 
 ##### User Stories

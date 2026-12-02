@@ -76,7 +76,7 @@ Decisões do PO no Discovery (Q3 e Q4): foto obrigatória para toda conta nova; 
 - **Padrao de erro aplicavel:** N/A
 - **BDD previsto:** N/A (roteiro SQL + testes de tela)
 - **Gates opcionais aplicaveis:** N/A; roteiro SQL em `supabase/testes/` (NFR19)
-- **Touch List preliminar:** supabase/migrations/0NN_foto_perfil.sql (novo), supabase/testes/0NN_foto_perfil.sql (novo), supabase/README.md, helpme-app/js/servicos/foto-perfil.js (novo), helpme-app/js/servicos/sessao.js, helpme-app/completar-cadastro.html (novo), helpme-app/js/telas/completar-cadastro.js (novo), helpme-app/cadastro.html, helpme-app/js/telas/auth.js, helpme-app/meu-perfil.html, helpme-app/js/telas/meu-perfil.js, helpme-app/completar-perfil.html, helpme-app/js/telas/completar-perfil.js, helpme-app/js/telas/navegacao.js, helpme-app/assets/css/auth.css, supabase/testes/sec001_telas.mjs
+- **Touch List preliminar:** supabase/migrations/0NN_situacao_cadastro.sql (novo, só data de corte e função de situação; bucket, políticas e `foto_path` já estão na `020`), supabase/testes/0NN_situacao_cadastro.sql (novo), supabase/README.md, helpme-app/js/servicos/foto-perfil.js (novo), helpme-app/js/servicos/sessao.js, helpme-app/completar-cadastro.html (novo), helpme-app/js/telas/completar-cadastro.js (novo), helpme-app/cadastro.html, helpme-app/js/telas/auth.js, helpme-app/meu-perfil.html, helpme-app/js/telas/meu-perfil.js, helpme-app/completar-perfil.html, helpme-app/js/telas/completar-perfil.js, helpme-app/js/telas/navegacao.js, helpme-app/assets/css/auth.css, supabase/testes/sec001_telas.mjs
 - **Task Issues previstas:** N/A
 
 ---
@@ -93,9 +93,9 @@ Padrão visual atual (`auth.css`): prévia redonda de 72px ao lado do botão de 
 
 - **Componentes afetados:** ver Touch List.
 - **APIs necessarias:** Supabase Storage (`upload`, `remove`, `getPublicUrl`); RPC nova de situação do cadastro (tem CPF, tem foto, conta nova ou existente) lida por `sessao.js`.
-- **Database changes:** Migration nova:
-  - `usuarios.foto_path` com check de pasta do dono e `grant select (foto_path)`;
-  - bucket `avatars` e políticas de `storage.objects` por pasta;
+- **Database changes:**
+  - **já na `020_cadastro_seguro.sql` (aplicada em 01/12):** `usuarios.foto_path` com check de pasta do dono e `grant select (foto_path)`; bucket `avatars` e políticas de `storage.objects` por pasta;
+  - **migration nova:**
   - data de corte da BR37 gravada na migration;
   - função de situação do cadastro (`security definer`, `search_path` fixo, só sobre quem chama);
   - autoconferência.

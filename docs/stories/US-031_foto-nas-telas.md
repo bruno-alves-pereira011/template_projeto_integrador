@@ -64,7 +64,7 @@ Decisão do PO (Q5 do Discovery e G0): a foto de perfil é **pública**, de clie
 - **Padrao de erro aplicavel:** N/A
 - **BDD previsto:** N/A (roteiro SQL + testes de tela)
 - **Gates opcionais aplicaveis:** N/A; roteiro SQL em `supabase/testes/` (NFR19)
-- **Touch List preliminar:** supabase/migrations/0NN_foto_nas_telas.sql (novo), supabase/testes/0NN_foto_nas_telas.sql (novo), supabase/README.md, helpme-app/js/servicos/foto-perfil.js (avatar com inicial), helpme-app/js/servicos/contratacao-comum.js, helpme-app/js/telas/profissionais.js, helpme-app/js/telas/perfil-profissional.js, helpme-app/js/telas/contratacoes.js, helpme-app/js/telas/espera-cliente.js, helpme-app/js/telas/servico-andamento.js, helpme-app/js/telas/chat.js, HTML e CSS dessas telas
+- **Touch List preliminar:** supabase/migrations/0NN_foto_nas_telas.sql (novo, só as duas funções; `foto_path` na view já está na `020`), supabase/testes/0NN_foto_nas_telas.sql (novo), supabase/README.md, helpme-app/js/servicos/foto-perfil.js (avatar com inicial), helpme-app/js/servicos/contratacao-comum.js, helpme-app/js/telas/profissionais.js, helpme-app/js/telas/perfil-profissional.js, helpme-app/js/telas/contratacoes.js, helpme-app/js/telas/espera-cliente.js, helpme-app/js/telas/servico-andamento.js, helpme-app/js/telas/chat.js, HTML e CSS dessas telas
 - **Task Issues previstas:** N/A
 
 ---
@@ -82,7 +82,7 @@ Foto redonda: cerca de 48px nos cards, 96px no perfil público, 40px no cabeçal
 - **Componentes afetados:** ver Touch List.
 - **APIs necessarias:** view `profissionais_publicos`, RPCs `contato_contraparte` e `avaliacoes_do_profissional`, Storage `getPublicUrl`.
 - **Database changes:** Migration nova:
-  - `profissionais_publicos` com `foto_path` no fim (mantendo `security_invoker`);
+  - `profissionais_publicos` com `foto_path` no fim: **já feito pela `020`** (aplicada em 01/12);
   - `contato_contraparte` e `avaliacoes_do_profissional` com a coluna de foto. A mudança de tipo de retorno exige `drop` + `create`, com os grants refeitos;
   - autoconferência.
 - **Referencias do modelo de dados:** `014_privacidade_limites.sql` (view e `telefone_publico`), `019_avaliacoes_publicas.sql` (função de avaliações), função `contato_contraparte` (US-009)
