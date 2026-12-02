@@ -38,7 +38,7 @@
             <p>Entre para contratar ou atender serviços.</p>
         </header>
 
-        <form id="login-form" class="login-form" novalidate>
+        <form method="post" id="login-form" class="login-form" novalidate>
             <!-- Mensagens gerais (credenciais inválidas, e-mail não confirmado, rede). -->
             <p id="login-mensagem" class="mensagem" role="alert" hidden></p>
 
@@ -68,7 +68,7 @@
     </main>
 
     <!-- 1. Biblioteca oficial do Supabase -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
     <!-- 2. Conexão (cria a global supabaseClient) -->
     <script src="js/servicos/supabase-config.js"></script>
     <!-- 3. Roteamento por tipo/situação (destinoDoUsuario, voltarSeguro) -->
