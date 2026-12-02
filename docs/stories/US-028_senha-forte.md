@@ -48,7 +48,7 @@ Hoje o front exige só 6 caracteres e o servidor aceita qualquer senha: em 2026-
 - [x] **Critério 3:** O cadastro tem o campo "Confirme a senha". Senhas diferentes: "As senhas não conferem. Digite a mesma senha nos dois campos." e nada é enviado (FR42).
 - [x] **Critério 4:** A redefinição de senha (`redefinir-senha.html`) usa a mesma regra e a mesma lista, comparando com o e-mail da conta em recuperação (FR43).
 - [x] **Critério 5:** Senha recusada pelo servidor (`weak_password`) mostra: "Senha fraca: use pelo menos 8 caracteres, com letra maiúscula, minúscula, número e símbolo." (FR44).
-- [ ] **Critério 6 (passo do PO):** No painel do Supabase (Authentication → Sign In / Providers → Email), mínimo **8** e exigência de **minúsculas, maiúsculas, números e símbolos**. Depois disso, cadastro pela API com `abcdefgh` é recusado (NFR20).
+- [x] **Critério 6 (passo do PO):** No painel do Supabase (Authentication → Sign In / Providers → Email), mínimo **8** e exigência de **minúsculas, maiúsculas, números e símbolos**. Depois disso, cadastro pela API com `abcdefgh` é recusado (NFR20).
 - [x] **Critério 7:** **Mobile (NFR04):** a lista de regras cabe em 360px sem rolagem horizontal; botões "Mostrar" com 44px.
 - [x] **Critério 8:** **Acessibilidade (NFR05):** campos com `<label>`, erros ligados por `aria-describedby`, foco visível.
 - [x] **Critério 9:** **Segurança (NFR01):** a senha não leva `trim` antes de ser enviada e nunca aparece no console.
@@ -164,6 +164,7 @@ Medidor de força por pontuação (estilo zxcvbn): descartado, porque exigiria d
 
 - 2026-12-01: story gerada no Modo Backlog a partir de `docs/requirements/helpme-cadastro-seguro.md` (REQUIREMENTS_READY), aprovada pelo PO.
 - 2026-12-01: `/feature-development` — o código já estava na `main` (PR #97); conferido contra os critérios (`docs/tasks/breakdown_US-028.md`), testes T23–T30 adicionados e `maxlength` na confirmação da redefinição. Regras 39/39 e tela 30/30. **Falta:** critério 6 (PO configura o Supabase Auth) e revisão por quem não escreveu.
+- 2026-12-01: PO configurou o Supabase Auth (mínimo 8; minúsculas, maiúsculas, números e símbolos). Conferido pela API sem criar conta (cadastro sem CPF): `abcdefgh`, `Abc12!` e `Abcdefg1` → 422 `weak_password`; `Casa#Verde42` passa da senha e para no trigger da 020 (sem CPF). 0 contas criadas. **Falta só:** revisão por quem não escreveu.
 
 ---
 

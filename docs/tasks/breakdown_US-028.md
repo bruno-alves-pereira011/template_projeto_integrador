@@ -37,7 +37,7 @@
 | 3 — Confirmação no cadastro | Atende (T09) | — |
 | 4 — Mesma regra na redefinição | Código atende; **teste cobre só o carregamento** (T20) | TASK-002 |
 | 5 — Mensagem de `weak_password` do servidor | Código atende; **sem teste** | TASK-002 |
-| 6 — Supabase Auth exige 8 + tipos | **Pendente** (passo do PO) | TASK-003 |
+| 6 — Supabase Auth exige 8 + tipos | Feito pelo PO em 01/12 e conferido pela API | TASK-003 |
 | 7 — 360px e "Mostrar" com 44px | CSS atende; **sem teste** | TASK-002 |
 | 8 — `<label>`, `aria-describedby`, foco | Atende | — |
 | 9 — Senha sem `trim` e fora do console | Atende (conferido por busca no código) | — |
@@ -77,6 +77,6 @@
 | T04–T07, T09, T10 | Cadastro: lista ao vivo, nome na senha, vazio, confirmação diferente, senha fraca | Erro no campo; nada enviado | Passou |
 | T20, T22 | Redefinir senha e login carregam sem erro de JS | Sem exceção | Passou |
 | T23–T30 | Novos (TASK-002): redefinição, `weak_password`, 360px e 44px | Todos passam | Passou |
-| API | Depois da TASK-003: cadastro com `abcdefgh` | `weak_password` | A preencher (PO) |
+| API | Depois da TASK-003: cadastro com `abcdefgh` | `weak_password` | Passou |
 
-**Resultados (2026-12-01, `feat/US-028-senha-forte`):** regras **39/39** (`node supabase/testes/sec001_regras.mjs`); tela **30/30** (`node supabase/testes/sec001_telas.mjs`, Chrome sem janela, Auth falso: nenhuma conta criada), incluindo T23–T30 novos. TASK-001 e TASK-002 feitas. **Pendentes:** TASK-003 (PO configura o Supabase Auth e confere `abcdefgh` pela API) e revisão por quem não escreveu o código.
+**Resultados (2026-12-01, `feat/US-028-senha-forte`):** regras **39/39** (`node supabase/testes/sec001_regras.mjs`); tela **30/30** (`node supabase/testes/sec001_telas.mjs`, Chrome sem janela, Auth falso: nenhuma conta criada), incluindo T23–T30 novos. TASK-001 e TASK-002 feitas. **TASK-003 (01/12):** PO configurou o Supabase Auth. Conferência pela API, com cadastro sem CPF para não criar conta: `abcdefgh` → 422 `weak_password` (tipos); `Abc12!` → 422 (mínimo 8); `Abcdefg1` → 422 (símbolo); `Casa#Verde42` → passa da política e é recusada pelo trigger da `020` por falta de CPF. Leitura no banco: 0 contas criadas. **Pendente:** revisão por quem não escreveu o código.
