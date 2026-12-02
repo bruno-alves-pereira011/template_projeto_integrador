@@ -11,6 +11,9 @@
 //   4. Realtime: qualquer mudança nas contratações da pessoa recarrega a lista.
 //   5. Cliente (US-025): contratação concluída ganha "Avaliar profissional" (ou "Ver minha avaliação", se
 //      ele já avaliou aquele profissional), que leva ao bloco de avaliação do serviço em andamento.
+//   6. Orçamento (US-024 / FR32): cada aceita mostra a situação do orçamento ("Valor para aprovar: R$ X"...).
+//      Os orçamentos de todas as aceitas vêm numa consulta só; o RLS da 015 só devolve os das partes.
+//      Falha nessa consulta não derruba a lista: os cards só aparecem sem a situação.
 // SEGURANÇA: o trigger validar_contratacao (BR06) recusa qualquer outra transição, inclusive pelo console.
 
 (function () {
@@ -50,6 +53,7 @@
     let consultaAtual = 0;       // descarta respostas antigas (Realtime + "Tentar novamente")
     let recargaAgendada = null;  // junta vários eventos do Realtime em uma recarga só
     let avaliados = new Set();   // profissionais que o cliente já avaliou (US-025)
+    let orcamentosPorContratacao = new Map(); // contratacao_id -> orçamentos em ordem de envio (US-024)
 
     // ==========================================
     // REGRAS PURAS (sem DOM/banco)
@@ -71,6 +75,33 @@
         grupos['grupo-encerradas'].sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at));
 
         return grupos;
+    }
+
+    // Situação do orçamento de uma contratação aceita (US-024), conforme quem está vendo.
+    // orcamentos: os da contratação, do mais antigo para o mais novo.
+    // tipo: 'sua-vez' (a ação é de quem vê), 'esperando' (é da outra parte) ou 'aprovado'.
+    function situacaoOrcamento(orcamentos, papelQueVe) {
+        const lista = orcamentos || [];
+        const aprovado = lista.find((o) => o.situacao === 'aprovado');
+        if (aprovado) {
+            return { tipo: 'aprovado', texto: `Valor aprovado: ${formatarReais(aprovado.valor_centavos)}` };
+        }
+
+        const aguardando = lista.find((o) => o.situacao === 'aguardando');
+        if (aguardando) {
+            const valor = formatarReais(aguardando.valor_centavos);
+            return papelQueVe === 'cliente'
+                ? { tipo: 'sua-vez', texto: `Valor para aprovar: ${valor}` }
+                : { tipo: 'esperando', texto: `Aguardando o cliente (${valor})` };
+        }
+
+        if (papelQueVe === 'cliente') {
+            return { tipo: 'esperando', texto: 'Aguardando valor do profissional' };
+        }
+        const ultimo = lista[lista.length - 1];
+        return ultimo && ultimo.situacao === 'recusado'
+            ? { tipo: 'sua-vez', texto: 'Valor recusado — envie outro' }
+            : { tipo: 'sua-vez', texto: 'Enviar orçamento' };
     }
 
     // Traduz erros do banco/rede. Detalhe técnico fica no console.
@@ -148,6 +179,15 @@
         selo.classList.add('status-' + c.status);
 
         card.querySelector('.card-data').textContent = `Para: ${textoDataContratacao(c.data_desejada)}`;
+
+        // Situação do orçamento (US-024): só nas aceitas e só se a consulta dos orçamentos deu certo.
+        const linhaOrcamento = card.querySelector('.card-orcamento');
+        if (c.status === 'aceita' && orcamentosPorContratacao) {
+            const situacao = situacaoOrcamento(orcamentosPorContratacao.get(c.id), papel);
+            linhaOrcamento.textContent = situacao.texto;
+            linhaOrcamento.classList.add('orcamento-' + situacao.tipo);
+            linhaOrcamento.hidden = false;
+        }
         card.querySelector('.card-descricao').textContent = c.descricao;
         card.querySelector('.texto-endereco').textContent = c.endereco;
 
@@ -246,6 +286,33 @@
         }
     }
 
+    // Orçamentos de todas as contratações aceitas numa consulta só (US-024, critério 3).
+    // Devolve Map(contratacao_id -> orçamentos), ou null se falhar (a lista aparece sem a situação).
+    async function buscarOrcamentosDasAceitas(contratacoes) {
+        const ids = contratacoes.filter((c) => c.status === 'aceita').map((c) => c.id);
+        const porContratacao = new Map();
+        if (!ids.length) return porContratacao;
+
+        try {
+            const { data, error } = await supabaseClient
+                .from('orcamentos')
+                .select('id, contratacao_id, valor_centavos, situacao, created_at')
+                .in('contratacao_id', ids)
+                .order('created_at', { ascending: true })
+                .order('id', { ascending: true });
+            if (error) throw error;
+
+            (data || []).forEach((o) => {
+                if (!porContratacao.has(o.contratacao_id)) porContratacao.set(o.contratacao_id, []);
+                porContratacao.get(o.contratacao_id).push(o);
+            });
+            return porContratacao;
+        } catch (falha) {
+            console.error('Erro ao ler os orçamentos (a lista aparece sem a situação do orçamento):', falha);
+            return null;
+        }
+    }
+
     async function carregar() {
         const minhaConsulta = ++consultaAtual;
         const coluna = papel === 'cliente' ? 'cliente_id' : 'profissional_id';
@@ -260,11 +327,14 @@
             if (error) throw error;
 
             const contratacoes = data || [];
-            const [nomes, jaAvaliados] = papel === 'cliente'
-                ? await Promise.all([buscarNomesProfissionais(contratacoes), buscarAvaliados(contratacoes)])
-                : [{}, new Set()];
+            const [nomes, jaAvaliados, orcamentos] = await Promise.all([
+                papel === 'cliente' ? buscarNomesProfissionais(contratacoes) : {},
+                papel === 'cliente' ? buscarAvaliados(contratacoes) : new Set(),
+                buscarOrcamentosDasAceitas(contratacoes)
+            ]);
             if (minhaConsulta !== consultaAtual) return;
             avaliados = jaAvaliados;
+            orcamentosPorContratacao = orcamentos;
 
             renderizar(contratacoes, nomes);
         } catch (falha) {
@@ -298,18 +368,23 @@
         await carregar();
     }
 
-    // Realtime: o RLS faz cada pessoa receber só eventos das próprias contratações;
-    // o filtro reduz o tráfego. Vários eventos seguidos viram uma recarga só.
+    // Realtime: o RLS faz cada pessoa receber só eventos das próprias contratações e dos
+    // orçamentos delas (US-024); o filtro das contratações reduz o tráfego. Vários eventos
+    // seguidos viram uma recarga só.
     function assinarRealtime() {
         const coluna = papel === 'cliente' ? 'cliente_id' : 'profissional_id';
+        const agendarRecarga = () => {
+            clearTimeout(recargaAgendada);
+            recargaAgendada = setTimeout(carregar, 300);
+        };
         supabaseClient
             .channel(`contratacoes-${papel}-${uid}`)
             .on('postgres_changes',
                 { event: '*', schema: 'public', table: 'contratacoes', filter: `${coluna}=eq.${uid}` },
-                () => {
-                    clearTimeout(recargaAgendada);
-                    recargaAgendada = setTimeout(carregar, 300);
-                })
+                agendarRecarga)
+            .on('postgres_changes',
+                { event: '*', schema: 'public', table: 'orcamentos' },
+                agendarRecarga)
             .subscribe();
     }
 

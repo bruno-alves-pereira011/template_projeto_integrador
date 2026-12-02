@@ -16,7 +16,7 @@
 
 - **Velocity anterior:** Sprint 04 — 27 pts implementados (16 planejados), em Done só depois da banca de 26/11. Sprint 03 — 15 implementados, 0 em Done dentro da sprint (`docs/retrospectives/sprint_03_retro.md`).
 - **Capacidade estimada:** 16 pontos (mesma das Sprints 02 a 04). Meta da retrospectiva da Sprint 03: **≥ 70% dos pontos em Done até o último dia**.
-- **Pontos planejados:** 15 (US-022 5 + US-023 3 + US-025 3 + US-026 3 + DEBT-012 1)
+- **Pontos planejados:** 15 (US-022 5 + US-023 3 + US-025 3 + US-026 3 + DEBT-012 1); 17 com a US-024 (+2), que entrou em 01/12
 - **Dias úteis disponíveis:** 6 (01, 02, 03, 04, 07 e 08/12)
 - **Impedimentos conhecidos:** DDL e escrita no banco só pelo PO (SQL Editor); senha das contas de teste fora do repositório (testes logados dependem dela).
 
@@ -122,7 +122,6 @@ Ordem: US-022 → US-023 (cadeia do orçamento, 8 pts) e, em paralelo, US-025 �
 
 | Item | Pts | Destino sugerido |
 |------|-----|------------------|
-| US-024 — Situação do orçamento em Minhas contratações | 2 | Sprint 06 (ou entra se sobrar capacidade depois da US-022) |
 | Pagamento simulado e favoritos (EPIC-005) | - | Refinar antes da Sprint 06 |
 | Itens 6 a 19 da banca (DEBT-010) e DEBT-007 | - | Sprint 06 ou dívida técnica dedicada |
 
@@ -169,6 +168,7 @@ Ordem: US-022 → US-023 (cadeia do orçamento, 8 pts) e, em paralelo, US-025 �
 
 - **2026-11-27:** rascunho gerado a partir do `/scope-idea` (NORMAL PROCESS) do orçamento e da avaliação: C0, G0 e G1 aprovados pelo PO; stories US-022 a US-026 aprovadas no Modo Backlog.
 - **Primeiro vertical slice:** US-022 + US-023 (orçamento de ponta a ponta).
+- **2026-12-01 — US-024 entra na sprint (+2 pts):** a condição do planejamento ("entra se sobrar capacidade depois da US-022") foi atendida com a US-022 em Review. Só front, sem migration; breakdown em `docs/tasks/breakdown_US-024.md`.
 - **2026-11-27 — aprovação:** PO aprovou datas (01/12 a 08/12) e escopo (15 pts) no Review & Adjust. Responsáveis das duplas ainda a definir.
 
 ---

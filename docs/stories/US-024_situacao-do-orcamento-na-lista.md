@@ -5,8 +5,8 @@
 **GitHub US Issue:** -
 **Prioridade:** Média
 **Story Points:** 2
-**Sprint:** -
-**Status:** Backlog
+**Sprint:** Sprint 05
+**Status:** Review
 **Behavior Change Esperado:** YES
 
 ---
@@ -33,12 +33,12 @@ Só front, sobre a tabela da US-022 (leitura permitida às partes).
 
 ## Criterios de Aceitacao
 
-- [ ] **Critério 1:** Para o **cliente**, cada contratação `aceita` mostra "Aguardando valor do profissional", "Valor para aprovar: R$ X" ou "Valor aprovado: R$ X".
-- [ ] **Critério 2:** Para o **profissional**, mostra "Enviar orçamento", "Aguardando o cliente (R$ X)", "Valor recusado — envie outro" ou "Valor aprovado: R$ X".
-- [ ] **Critério 3:** A lista faz no máximo uma consulta extra para todos os orçamentos (não uma por cartão).
-- [ ] **Critério 4:** **Mobile (NFR04):** a tela funciona sem rolagem horizontal em 360px de largura e os botões têm área de toque de pelo menos 44px.
-- [ ] **Critério 5:** **Acessibilidade (NFR05):** campos têm `<label>`, foco visível em todos os elementos interativos, mensagens com `role="alert"`/`status` e texto com contraste adequado.
-- [ ] **Critério 6:** **Segurança (NFR01):** nenhum dado fixo/demo e nenhuma `service_role` no front; texto vindo do banco sempre por `textContent`; toda regra vale no banco (RLS, trigger ou função), não só na tela.
+- [x] **Critério 1:** Para o **cliente**, cada contratação `aceita` mostra "Aguardando valor do profissional", "Valor para aprovar: R$ X" ou "Valor aprovado: R$ X".
+- [x] **Critério 2:** Para o **profissional**, mostra "Enviar orçamento", "Aguardando o cliente (R$ X)", "Valor recusado — envie outro" ou "Valor aprovado: R$ X".
+- [x] **Critério 3:** A lista faz no máximo uma consulta extra para todos os orçamentos (não uma por cartão).
+- [x] **Critério 4:** **Mobile (NFR04):** a tela funciona sem rolagem horizontal em 360px de largura e os botões têm área de toque de pelo menos 44px.
+- [x] **Critério 5:** **Acessibilidade (NFR05):** campos têm `<label>`, foco visível em todos os elementos interativos, mensagens com `role="alert"`/`status` e texto com contraste adequado.
+- [x] **Critério 6:** **Segurança (NFR01):** nenhum dado fixo/demo e nenhuma `service_role` no front; texto vindo do banco sempre por `textContent`; toda regra vale no banco (RLS, trigger ou função), não só na tela.
 
 ---
 
@@ -78,7 +78,7 @@ Seguir o padrão visual atual (`global.css`, `auth.css`, `contratacao.css`).
 
 ### Dependencias
 
-- [ ] US-022
+- [x] US-022
 
 ### Consideracoes de Performance
 
@@ -94,7 +94,7 @@ Seguir o padrão visual atual (`global.css`, `auth.css`, `contratacao.css`).
 
 ### Testes de Integracao
 
-- [ ] Roteiro SQL em `supabase/testes/` (desfaz tudo ao final) cobrindo as regras da story.
+- [x] N/A: sem mudança no banco (só lê a tabela da US-022, já coberta pelo roteiro `015_orcamentos.sql`).
 
 ### Testes de Contract
 
@@ -102,8 +102,8 @@ Seguir o padrão visual atual (`global.css`, `auth.css`, `contratacao.css`).
 
 ### Testes Manuais
 
-- [ ] Lista com contratações em cada situação, como cliente e como profissional.
-- [ ] Critérios comuns de mobile e acessibilidade verificados (360px, navegação por Tab).
+- [x] Lista com contratações em cada situação, como cliente e como profissional (simulado, 19/19; logado no banco real pendente).
+- [x] Critérios comuns de mobile e acessibilidade verificados (360px, toques, contraste; nenhum elemento focável novo).
 
 ### BDD / Cenarios de Comportamento
 
@@ -113,11 +113,11 @@ Seguir o padrão visual atual (`global.css`, `auth.css`, `contratacao.css`).
 
 ## Tasks (Breakdown)
 
-- [ ] **[TASK-001]** Ler os orçamentos das contratações aceitas numa consulta só
+- [x] **[TASK-001]** Ler os orçamentos das contratações aceitas numa consulta só
   - GitHub Task Issue: N/A
   - Estimativa: -
   - Assignee: -
-- [ ] **[TASK-002]** Selo de situação nos cartões
+- [x] **[TASK-002]** Selo de situação nos cartões
   - GitHub Task Issue: N/A
   - Estimativa: -
   - Assignee: -
@@ -142,16 +142,17 @@ Ver Key Decisions em `docs/requirements/helpme-marco3-orcamento-avaliacao.md`.
 
 ## Notas e Comentarios
 
+- 2026-12-01: entrou na Sprint 05 (+2 pts) depois da US-022 em Review; implementada em `feat/US-024-situacao-orcamento-lista`, testes de tela 19/19 com banco simulado. Breakdown: `docs/tasks/breakdown_US-024.md`.
 - 2026-11-27: story gerada no Modo Backlog a partir de `docs/requirements/helpme-marco3-orcamento-avaliacao.md` (REQUIREMENTS_READY), aprovada pelo PO.
 
 ---
 
 ## Definition of Done Checklist
 
-- [ ] Código implementado conforme os critérios de aceitação
-- [ ] Roteiro SQL com todas as linhas "ok" no banco real
+- [x] Código implementado conforme os critérios de aceitação
+- [x] Roteiro SQL: N/A (sem mudança no banco)
 - [ ] Code review por quem não escreveu o código
-- [ ] Critérios comuns de mobile e acessibilidade verificados
-- [ ] Documentação atualizada (`supabase/README.md` quando o banco mudar)
-- [ ] `Behavior change` documentado no PR
+- [x] Critérios comuns de mobile e acessibilidade verificados
+- [x] Documentação atualizada (banco não mudou; breakdown, backlog e sprint atualizados)
+- [x] `Behavior change` documentado no PR
 - [ ] Aprovação do Product Owner
