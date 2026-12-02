@@ -1,8 +1,8 @@
 # User Story: [US-006] Tela de cadastro em analise
 
 **Epic:** EPIC-003 Conta e acesso
-**GitHub Epic Issue:** -
-**GitHub US Issue:** -
+**GitHub Epic Issue:** #67 (EPIC-003)
+**GitHub US Issue:** #19
 **Prioridade:** Alta
 **Story Points:** 2
 **Sprint:** 01

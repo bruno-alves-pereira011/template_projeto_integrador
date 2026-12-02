@@ -9,9 +9,9 @@
 **Padrao de erro:** N/A (só leitura; falha na consulta dos orçamentos não derruba a lista, detalhe no console)
 **BDD associado:** N/A (testes de tela com sessão e banco simulados)
 **Behavior change:** YES
-**GitHub Epic Issue:** -
-**GitHub Parent US Issue:** -
-**GitHub Sprint Container:** - (publicação no GitHub dispensada pelo PO em 2026-11-06)
+**GitHub Epic Issue:** #43 (EPIC-005)
+**GitHub Parent US Issue:** #74
+**GitHub Sprint Container:** Milestone [Sprint: 05](https://github.com/bruno-alves-pereira011/template_projeto_integrador/milestone/1)
 
 ---
 
@@ -47,15 +47,18 @@
 ## Tasks Tecnicas
 
 #### [TASK-001] Ler os orçamentos das contratações aceitas numa consulta só
+- **GitHub Task Issue:** #86
 - **Estimativa:** 1 h
 - **Critério de conclusão:** critério 3; falha não impede a lista; Realtime de `orcamentos`.
 
 #### [TASK-002] Selo de situação nos cartões
+- **GitHub Task Issue:** #87
 - **Estimativa:** 1,5 h
 - **Dependências:** TASK-001
 - **Critério de conclusão:** critérios 1, 2, 4, 5 e 6.
 
 #### [TASK-003] Testes e documentação
+- **GitHub Task Issue:** #88
 - **Estimativa:** 0,5 h
 - **Critério de conclusão:** testes de tela passando; story, backlog e sprint atualizados.
 

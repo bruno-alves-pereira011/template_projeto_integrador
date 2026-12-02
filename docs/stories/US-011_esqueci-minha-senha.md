@@ -1,8 +1,8 @@
 # User Story: [US-011] Esqueci minha senha
 
 **Epic:** EPIC-007 Conta do cliente
-**GitHub Epic Issue:** -
-**GitHub US Issue:** -
+**GitHub Epic Issue:** #69 (EPIC-007)
+**GitHub US Issue:** #24
 **Prioridade:** Media
 **Story Points:** 3
 **Sprint:** Sprint 03

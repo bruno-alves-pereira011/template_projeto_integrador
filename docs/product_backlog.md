@@ -25,58 +25,58 @@ Use `Spec`, `Contract` e `BDD` para rastrear os artefatos tecnicos quando a User
 **Objetivo:** App rodando contra o Supabase real, sem modo demo, com configuracao e categorias em fonte unica.
 **Valor de negocio:** Alto
 **Estimativa:** 5 pontos (+ DEBT-003)
-**GitHub Epic Issue:** -
+**GitHub Epic Issue:** #65
 
 ##### User Stories
 
 | ID | Issue | Titulo | Story Points | Status | Sprint | Spec | Contract | BDD |
 |----|-------|--------|--------------|--------|--------|------|----------|-----|
-| US-001 | - | Ver categorias reais na home publica | 5 | Done | Sprint 01 | - | - | - |
+| US-001 | #14 | Ver categorias reais na home publica | 5 | Done | Sprint 01 | - | - | - |
 
 #### [EPIC-002] Diretorio e contato (HU01–HU03)
 
 **Objetivo:** Visitante encontra profissional aprovado por categoria e o contata por telefone/WhatsApp, sem login.
 **Valor de negocio:** Alto
 **Estimativa:** 10 pontos
-**GitHub Epic Issue:** -
+**GitHub Epic Issue:** #66
 
 ##### User Stories
 
 | ID | Issue | Titulo | Story Points | Status | Sprint | Spec | Contract | BDD |
 |----|-------|--------|--------------|--------|--------|------|----------|-----|
-| US-002 | - | Listar profissionais aprovados por categoria | 5 | Done | Sprint 01 | - | - | - |
-| US-003 | - | Ver perfil e contatar profissional | 5 | Done | Sprint 01 | - | - | - |
+| US-002 | #15 | Listar profissionais aprovados por categoria | 5 | Done | Sprint 01 | - | - | - |
+| US-003 | #16 | Ver perfil e contatar profissional | 5 | Done | Sprint 01 | - | - | - |
 
 #### [EPIC-003] Conta e acesso
 
 **Objetivo:** Cadastro, login com roteamento por tipo/status, perfil do profissional (18+, N categorias) e tela de analise.
 **Valor de negocio:** Alto
 **Estimativa:** 12 pontos
-**GitHub Epic Issue:** -
+**GitHub Epic Issue:** #67
 
 ##### User Stories
 
 | ID | Issue | Titulo | Story Points | Status | Sprint | Spec | Contract | BDD |
 |----|-------|--------|--------------|--------|--------|------|----------|-----|
-| US-004 | - | Cadastro e login com roteamento por tipo | 5 | Done | Sprint 01 | - | - | - |
-| US-005 | - | Completar e editar perfil do profissional | 5 | Done | Sprint 01 | - | - | - |
-| US-006 | - | Tela de cadastro em analise | 2 | Done | Sprint 01 | - | - | - |
+| US-004 | #17 | Cadastro e login com roteamento por tipo | 5 | Done | Sprint 01 | - | - | - |
+| US-005 | #18 | Completar e editar perfil do profissional | 5 | Done | Sprint 01 | - | - | - |
+| US-006 | #19 | Tela de cadastro em analise | 2 | Done | Sprint 01 | - | - | - |
 
 #### [EPIC-004] Contratacao no app
 
 **Objetivo:** Cliente contrata profissional pelo perfil (com data/horario), profissional aceita/recusa, ambos acompanham, conversam por chat e concluem.
 **Valor de negocio:** Alto
 **Estimativa:** 20 pontos
-**GitHub Epic Issue:** -
+**GitHub Epic Issue:** #68
 
 ##### User Stories
 
 | ID | Issue | Titulo | Story Points | Status | Sprint | Spec | Contract | BDD |
 |----|-------|--------|--------------|--------|--------|------|----------|-----|
-| US-007 | - | Contratar profissional pelo perfil | 5 | Done | Sprint 02 | - | - | docs/bdd/contratacao.feature |
-| US-008 | - | Aceitar ou recusar solicitacao recebida | 5 | Done | Sprint 02 | - | - | docs/bdd/contratacao.feature |
-| US-009 | - | Acompanhar, cancelar e concluir contratacao | 5 | Done | Sprint 02 | - | - | docs/bdd/contratacao.feature |
-| US-010 | - | Chat em tempo real na contratacao | 5 | Done | Sprint 03 (carry-over) | - | - | docs/bdd/contratacao.feature |
+| US-007 | #20 | Contratar profissional pelo perfil | 5 | Done | Sprint 02 | - | - | docs/bdd/contratacao.feature |
+| US-008 | #21 | Aceitar ou recusar solicitacao recebida | 5 | Done | Sprint 02 | - | - | docs/bdd/contratacao.feature |
+| US-009 | #22 | Acompanhar, cancelar e concluir contratacao | 5 | Done | Sprint 02 | - | - | docs/bdd/contratacao.feature |
+| US-010 | #23 | Chat em tempo real na contratacao | 5 | Done | Sprint 03 (carry-over) | - | - | docs/bdd/contratacao.feature |
 
 **Notas do Fluxo 3 (2026-10-16):** antes de US-007, fazer DEBT-004 (`main` estavel), DEBT-005 (decidir `refactor/ui-polish`) e DEBT-006 (remover legado de pedidos). US-008 troca `DESTINO_PROFISSIONAL_APROVADO` em `helpme-app/js/sessao.js` por `contratacoes.html`; US-009 inclui o item "Minhas contratacoes" no menu do cliente.
 
@@ -85,36 +85,36 @@ Use `Spec`, `Contract` e `BDD` para rastrear os artefatos tecnicos quando a User
 **Objetivo:** Area administrativa centralizada no app e triagem automatica dos profissionais em analise, substituindo a aprovacao manual pelo Table Editor (D2 → D6 proposta).
 **Valor de negocio:** Alto
 **Estimativa:** 29 pontos (+ 6 pontos Could)
-**GitHub Epic Issue:** -
+**GitHub Epic Issue:** #42
 **Origem:** `docs/discovery/helpme-mvp-marco2.md` (revisao 3). Discovery e Requirements rev. 3 aprovados (G0 e G1 em 2026-10-16). Stories aprovadas no Modo Backlog em 2026-10-16 (US-016 dividida em US-016 + US-021). Primeiro vertical slice: US-014 + US-015 + US-013.
 
 ##### User Stories
 
 | ID | Issue | Titulo | Story Points | Status | Sprint | Spec | Contract | BDD |
 |----|-------|--------|--------------|--------|--------|------|----------|-----|
-| US-014 | - | Papel de administrador e area admin | 5 | Done | Sprint 03 | - | - | docs/bdd/aprovacao_profissionais.feature |
-| US-015 | - | Fila de analise e aprovacao (individual e em lote) | 5 | Done | Sprint 03 | - | - | docs/bdd/aprovacao_profissionais.feature |
-| US-013 | - | Motivo da pendencia/recusa e reenvio para analise | 3 | Done | Sprint 04 | - | - | docs/bdd/aprovacao_profissionais.feature |
-| US-016 | - | Triagem automatica: checagens obrigatorias | 5 | Done | Sprint 04 | - | - | docs/bdd/aprovacao_profissionais.feature |
-| US-021 | - | Triagem automatica: sinais de suspeita e reanalise de aprovados | 3 | Done | Sprint 04 | - | - | docs/bdd/aprovacao_profissionais.feature |
-| US-017 | - | Painel de indicadores do administrador | 5 | Done | Sprint 04 | - | - | - |
-| US-018 | - | Gestao de categorias (criar, editar, desativar) | 3 | Done | Sprint 04 | - | - | - |
-| US-019 | - | Suspender/reativar profissional aprovado (Could) | 5 | Done | Sprint 04 | - | - | docs/bdd/aprovacao_profissionais.feature |
-| US-020 | - | Consulta somente-leitura de contratacoes, sem chat (Could) | 3 | Done | Sprint 04 | - | - | - |
+| US-014 | #27 | Papel de administrador e area admin | 5 | Done | Sprint 03 | - | - | docs/bdd/aprovacao_profissionais.feature |
+| US-015 | #28 | Fila de analise e aprovacao (individual e em lote) | 5 | Done | Sprint 03 | - | - | docs/bdd/aprovacao_profissionais.feature |
+| US-013 | #26 | Motivo da pendencia/recusa e reenvio para analise | 3 | Done | Sprint 04 | - | - | docs/bdd/aprovacao_profissionais.feature |
+| US-016 | #29 | Triagem automatica: checagens obrigatorias | 5 | Done | Sprint 04 | - | - | docs/bdd/aprovacao_profissionais.feature |
+| US-021 | #30 | Triagem automatica: sinais de suspeita e reanalise de aprovados | 3 | Done | Sprint 04 | - | - | docs/bdd/aprovacao_profissionais.feature |
+| US-017 | #31 | Painel de indicadores do administrador | 5 | Done | Sprint 04 | - | - | - |
+| US-018 | #32 | Gestao de categorias (criar, editar, desativar) | 3 | Done | Sprint 04 | - | - | - |
+| US-019 | #70 | Suspender/reativar profissional aprovado (Could) | 5 | Done | Sprint 04 | - | - | docs/bdd/aprovacao_profissionais.feature |
+| US-020 | #71 | Consulta somente-leitura de contratacoes, sem chat (Could) | 3 | Done | Sprint 04 | - | - | - |
 
 #### [EPIC-007] Conta do cliente
 
 **Objetivo:** Fechar lacunas de conta encontradas na revisao de 2026-10-16.
 **Valor de negocio:** Medio
 **Estimativa:** 5 pontos
-**GitHub Epic Issue:** -
+**GitHub Epic Issue:** #69
 
 ##### User Stories
 
 | ID | Issue | Titulo | Story Points | Status | Sprint | Spec | Contract | BDD |
 |----|-------|--------|--------------|--------|--------|------|----------|-----|
-| US-011 | - | Esqueci minha senha | 3 | Review | Sprint 03 | - | - | - |
-| US-012 | - | Meu perfil do cliente (nome e telefone) | 2 | Done | Sprint 03 | - | - | - |
+| US-011 | #24 | Esqueci minha senha | 3 | Review | Sprint 03 | - | - | - |
+| US-012 | #25 | Meu perfil do cliente (nome e telefone) | 2 | Done | Sprint 03 | - | - | - |
 
 ---
 
@@ -126,19 +126,19 @@ Use `Spec`, `Contract` e `BDD` para rastrear os artefatos tecnicos quando a User
 **Valor de negocio:** Medio
 **Estimativa:** 19 pts refinados (US-022 a US-026: orcamento + avaliacao; US-027: favoritos); pagamento simulado a refinar
 **Origem:** `docs/discovery/helpme-marco3-orcamento-avaliacao.md` e `docs/requirements/helpme-marco3-orcamento-avaliacao.md` (G0 e G1 aprovados em 2026-11-27). Primeiro vertical slice: US-022 + US-023 (orcamento de ponta a ponta). Favoritos: `docs/discovery/helpme-favoritos.md` e `docs/requirements/helpme-favoritos.md` (G0 e G1 aprovados em 2026-11-27), US-027.
-**GitHub Epic Issue:** -
+**GitHub Epic Issue:** #43
 
 ##### User Stories
 
 | ID | Issue | Titulo | Story Points | Status | Sprint | Spec | Contract | BDD |
 |----|-------|--------|--------------|--------|--------|------|----------|-----|
-| US-022 | - | Enviar e responder orcamento da contratacao | 5 | Review | Sprint 05 | - | - | - |
-| US-023 | - | Concluir so com valor aprovado e cancelar antes de aprovar | 3 | Review | Sprint 05 | - | - | - |
-| US-024 | - | Situacao do orcamento em Minhas contratacoes | 2 | Review | Sprint 05 | - | - | - |
-| US-025 | - | Avaliar o profissional depois do servico (HU04) | 3 | Review | Sprint 05 | - | - | - |
-| US-026 | - | Avaliacoes no perfil publico do profissional | 3 | Review | Sprint 05 | - | - | - |
+| US-022 | #72 | Enviar e responder orcamento da contratacao | 5 | Review | Sprint 05 | - | - | - |
+| US-023 | #73 | Concluir so com valor aprovado e cancelar antes de aprovar | 3 | Review | Sprint 05 | - | - | - |
+| US-024 | #74 | Situacao do orcamento em Minhas contratacoes | 2 | Review | Sprint 05 | - | - | - |
+| US-025 | #75 | Avaliar o profissional depois do servico (HU04) | 3 | Review | Sprint 05 | - | - | - |
+| US-026 | #76 | Avaliacoes no perfil publico do profissional | 3 | Review | Sprint 05 | - | - | - |
 | (a refinar) | - | Pagamento simulado (forma + status pago, sem gateway) | - | Ideia | - | - | - | - |
-| US-027 | - | Favoritar profissional e ver "Meus favoritos" (HU05) | 3 | To Do | - | - | - | - |
+| US-027 | #77 | Favoritar profissional e ver "Meus favoritos" (HU05) | 3 | To Do | - | - | - | - |
 
 ---
 

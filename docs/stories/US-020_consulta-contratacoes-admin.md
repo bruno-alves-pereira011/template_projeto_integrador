@@ -1,8 +1,8 @@
 # User Story: [US-020] Consulta somente-leitura de contratacoes pelo administrador
 
 **Epic:** EPIC-006 Administracao e aprovacao de profissionais
-**GitHub Epic Issue:** -
-**GitHub US Issue:** -
+**GitHub Epic Issue:** #42 (EPIC-006)
+**GitHub US Issue:** #71
 **Prioridade:** Baixa (Could)
 **Story Points:** 3
 **Sprint:** Sprint 04

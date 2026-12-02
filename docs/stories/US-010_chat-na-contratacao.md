@@ -1,8 +1,8 @@
 # User Story: [US-010] Chat em tempo real na contratacao
 
 **Epic:** EPIC-004 Contratacao no app
-**GitHub Epic Issue:** -
-**GitHub US Issue:** -
+**GitHub Epic Issue:** #68 (EPIC-004)
+**GitHub US Issue:** #23
 **Prioridade:** Alta
 **Story Points:** 5
 **Sprint:** Sprint 03 (carry-over: so o Gate Done; ver `docs/tasks/testes_contratacao.md`)

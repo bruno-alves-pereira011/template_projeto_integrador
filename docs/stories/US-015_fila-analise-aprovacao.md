@@ -1,8 +1,8 @@
 # User Story: [US-015] Fila de analise e aprovacao de profissionais
 
 **Epic:** EPIC-006 Administracao e aprovacao de profissionais
-**GitHub Epic Issue:** -
-**GitHub US Issue:** -
+**GitHub Epic Issue:** #42 (EPIC-006)
+**GitHub US Issue:** #28
 **Prioridade:** Alta
 **Story Points:** 5
 **Sprint:** Sprint 03

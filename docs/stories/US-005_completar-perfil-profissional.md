@@ -1,8 +1,8 @@
 # User Story: [US-005] Completar e editar perfil do profissional
 
 **Epic:** EPIC-003 Conta e acesso
-**GitHub Epic Issue:** -
-**GitHub US Issue:** -
+**GitHub Epic Issue:** #67 (EPIC-003)
+**GitHub US Issue:** #18
 **Prioridade:** Alta
 **Story Points:** 5
 **Sprint:** 01

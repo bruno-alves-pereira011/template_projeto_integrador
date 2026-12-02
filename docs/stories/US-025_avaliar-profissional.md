@@ -1,8 +1,8 @@
 # User Story: [US-025] Avaliar o profissional depois do serviço
 
 **Epic:** EPIC-005 Pós-contratação e engajamento
-**GitHub Epic Issue:** -
-**GitHub US Issue:** -
+**GitHub Epic Issue:** #43 (EPIC-005)
+**GitHub US Issue:** #75
 **Prioridade:** Alta
 **Story Points:** 3
 **Sprint:** Sprint 05

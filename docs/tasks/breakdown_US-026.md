@@ -9,9 +9,9 @@
 **Padrao de erro:** N/A (falha ao ler as avaliações vira um aviso fixo na própria seção, com "Tentar de novo"; detalhe só no console)
 **BDD associado:** N/A (roteiro SQL `supabase/testes/019_avaliacoes_publicas.sql` + teste de tela)
 **Behavior change:** YES (o perfil público passa a listar avaliações com o primeiro nome do autor)
-**GitHub Epic Issue:** -
-**GitHub Parent US Issue:** -
-**GitHub Sprint Container:** - (publicação no GitHub dispensada pelo PO em 2026-11-06)
+**GitHub Epic Issue:** #43 (EPIC-005)
+**GitHub Parent US Issue:** #76
+**GitHub Sprint Container:** Milestone [Sprint: 05](https://github.com/bruno-alves-pereira011/template_projeto_integrador/milestone/1)
 
 ---
 
@@ -47,10 +47,12 @@ A política `avaliacoes: leitura publica` (001) deixa qualquer visitante ler a t
 ## Tasks Tecnicas
 
 #### [TASK-001] Migration `019` e roteiro P1–P10
+- **GitHub Task Issue:** #92
 - **Estimativa:** 1,5 h
 - **Critério de conclusão:** critério 3; roteiro com todas as linhas "ok" no banco real.
 
 #### [TASK-002] Seção "Avaliações" em `profissional.html`
+- **GitHub Task Issue:** #93
 - **Estimativa:** 2,5 h
 - **Dependências:** TASK-001
 - **Critério de conclusão:** critérios 1, 2, 4, 5, 6 e 7.

@@ -9,9 +9,9 @@
 **Padrao de erro:** N/A (violação de constraint, `23514`; o formulário já impede o caso, então não há texto novo na tela)
 **BDD associado:** N/A (roteiro SQL `supabase/testes/017_contratacao_campos_obrigatorios.sql` + `contratacao_api.mjs` US7-09)
 **Behavior change:** YES (só na API: o banco passa a recusar o que antes só o formulário recusava)
-**GitHub Epic Issue:** -
-**GitHub Parent US Issue:** -
-**GitHub Sprint Container:** - (publicação no GitHub dispensada pelo PO em 2026-11-06)
+**GitHub Epic Issue:** - (dívida técnica, sem Epic)
+**GitHub Parent US Issue:** #78
+**GitHub Sprint Container:** Milestone [Sprint: 05](https://github.com/bruno-alves-pereira011/template_projeto_integrador/milestone/1)
 
 ---
 
@@ -42,10 +42,12 @@
 ## Tasks Tecnicas
 
 #### [TASK-001] Migration `017` e roteiro E1–E8
+- **GitHub Task Issue:** #94
 - **Estimativa:** 1 h
 - **Critério de conclusão:** roteiro com todas as linhas "ok" no banco real.
 
 #### [TASK-002] `contratacao_api.mjs` US7-09
+- **GitHub Task Issue:** #95
 - **Estimativa:** 0,5 h
 - **Critério de conclusão:** US7-09 deixa de ser "[observacao]" e espera `400` com código `23514`; API 67/67 no banco real.
 

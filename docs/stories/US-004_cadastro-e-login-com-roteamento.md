@@ -1,8 +1,8 @@
 # User Story: [US-004] Cadastro e login com roteamento por tipo
 
 **Epic:** EPIC-003 Conta e acesso
-**GitHub Epic Issue:** -
-**GitHub US Issue:** -
+**GitHub Epic Issue:** #67 (EPIC-003)
+**GitHub US Issue:** #17
 **Prioridade:** Alta
 **Story Points:** 5
 **Sprint:** 01
