@@ -73,10 +73,10 @@
 
 | ID | Cenário | Esperado | Gate |
 |---|---|---|---|
-| S01–S17 | Regras puras da senha (`sec001_regras.mjs`) | Todos passam | A preencher |
-| T04–T07, T09, T10 | Cadastro: lista ao vivo, nome na senha, vazio, confirmação diferente, senha fraca | Erro no campo; nada enviado | A preencher |
-| T20, T22 | Redefinir senha e login carregam sem erro de JS | Sem exceção | A preencher |
-| T23–T30 | Novos (TASK-002): redefinição, `weak_password`, 360px e 44px | Todos passam | A preencher |
+| S01–S17 | Regras puras da senha (`sec001_regras.mjs`) | Todos passam | Passou |
+| T04–T07, T09, T10 | Cadastro: lista ao vivo, nome na senha, vazio, confirmação diferente, senha fraca | Erro no campo; nada enviado | Passou |
+| T20, T22 | Redefinir senha e login carregam sem erro de JS | Sem exceção | Passou |
+| T23–T30 | Novos (TASK-002): redefinição, `weak_password`, 360px e 44px | Todos passam | Passou |
 | API | Depois da TASK-003: cadastro com `abcdefgh` | `weak_password` | A preencher (PO) |
 
-**Resultados:** (a preencher)
+**Resultados (2026-12-01, `feat/US-028-senha-forte`):** regras **39/39** (`node supabase/testes/sec001_regras.mjs`); tela **30/30** (`node supabase/testes/sec001_telas.mjs`, Chrome sem janela, Auth falso: nenhuma conta criada), incluindo T23–T30 novos. TASK-001 e TASK-002 feitas. **Pendentes:** TASK-003 (PO configura o Supabase Auth e confere `abcdefgh` pela API) e revisão por quem não escreveu o código.

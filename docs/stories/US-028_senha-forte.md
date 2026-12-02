@@ -7,7 +7,7 @@
 **Story Points:** 2
 **Sprint:** Sprint 05 (replanejamento de 01/12)
 **Assignee:** Lucas dos Santos Felipe
-**Status:** To Do
+**Status:** Review
 **Behavior Change Esperado:** YES
 
 ---
@@ -35,7 +35,7 @@ Hoje o front exige só 6 caracteres e o servidor aceita qualquer senha: em 2026-
 
 ## Criterios de Aceitacao
 
-- [ ] **Critério 1:** No cadastro, a senha só é aceita se cumprir a BR40:
+- [x] **Critério 1:** No cadastro, a senha só é aceita se cumprir a BR40:
   - 8 a 72 caracteres;
   - pelo menos uma maiúscula, uma minúscula, um número e um símbolo;
   - sem espaço no começo ou no fim;
@@ -44,14 +44,14 @@ Hoje o front exige só 6 caracteres e o servidor aceita qualquer senha: em 2026-
   - não ter o mesmo caractere 4 vezes seguidas.
 
   O erro aparece junto ao campo e diz o que falta (FR42, FR44).
-- [ ] **Critério 2:** Uma lista com as 5 regras básicas fica abaixo do campo e marca cada uma enquanto a pessoa digita. As regras extras (senha comum, nome na senha, repetição, tamanho máximo) aparecem só quando falham. O estado é anunciado ao leitor de tela (`aria-live`) e aparece também por símbolo (○ ✓ ✕), não só por cor (FR42, NFR22).
-- [ ] **Critério 3:** O cadastro tem o campo "Confirme a senha". Senhas diferentes: "As senhas não conferem. Digite a mesma senha nos dois campos." e nada é enviado (FR42).
-- [ ] **Critério 4:** A redefinição de senha (`redefinir-senha.html`) usa a mesma regra e a mesma lista, comparando com o e-mail da conta em recuperação (FR43).
-- [ ] **Critério 5:** Senha recusada pelo servidor (`weak_password`) mostra: "Senha fraca: use pelo menos 8 caracteres, com letra maiúscula, minúscula, número e símbolo." (FR44).
+- [x] **Critério 2:** Uma lista com as 5 regras básicas fica abaixo do campo e marca cada uma enquanto a pessoa digita. As regras extras (senha comum, nome na senha, repetição, tamanho máximo) aparecem só quando falham. O estado é anunciado ao leitor de tela (`aria-live`) e aparece também por símbolo (○ ✓ ✕), não só por cor (FR42, NFR22).
+- [x] **Critério 3:** O cadastro tem o campo "Confirme a senha". Senhas diferentes: "As senhas não conferem. Digite a mesma senha nos dois campos." e nada é enviado (FR42).
+- [x] **Critério 4:** A redefinição de senha (`redefinir-senha.html`) usa a mesma regra e a mesma lista, comparando com o e-mail da conta em recuperação (FR43).
+- [x] **Critério 5:** Senha recusada pelo servidor (`weak_password`) mostra: "Senha fraca: use pelo menos 8 caracteres, com letra maiúscula, minúscula, número e símbolo." (FR44).
 - [ ] **Critério 6 (passo do PO):** No painel do Supabase (Authentication → Sign In / Providers → Email), mínimo **8** e exigência de **minúsculas, maiúsculas, números e símbolos**. Depois disso, cadastro pela API com `abcdefgh` é recusado (NFR20).
-- [ ] **Critério 7:** **Mobile (NFR04):** a lista de regras cabe em 360px sem rolagem horizontal; botões "Mostrar" com 44px.
-- [ ] **Critério 8:** **Acessibilidade (NFR05):** campos com `<label>`, erros ligados por `aria-describedby`, foco visível.
-- [ ] **Critério 9:** **Segurança (NFR01):** a senha não leva `trim` antes de ser enviada e nunca aparece no console.
+- [x] **Critério 7:** **Mobile (NFR04):** a lista de regras cabe em 360px sem rolagem horizontal; botões "Mostrar" com 44px.
+- [x] **Critério 8:** **Acessibilidade (NFR05):** campos com `<label>`, erros ligados por `aria-describedby`, foco visível.
+- [x] **Critério 9:** **Segurança (NFR01):** a senha não leva `trim` antes de ser enviada e nunca aparece no console.
 
 ---
 
@@ -163,6 +163,7 @@ Medidor de força por pontuação (estilo zxcvbn): descartado, porque exigiria d
 ## Notas e Comentarios
 
 - 2026-12-01: story gerada no Modo Backlog a partir de `docs/requirements/helpme-cadastro-seguro.md` (REQUIREMENTS_READY), aprovada pelo PO.
+- 2026-12-01: `/feature-development` — o código já estava na `main` (PR #97); conferido contra os critérios (`docs/tasks/breakdown_US-028.md`), testes T23–T30 adicionados e `maxlength` na confirmação da redefinição. Regras 39/39 e tela 30/30. **Falta:** critério 6 (PO configura o Supabase Auth) e revisão por quem não escreveu.
 
 ---
 
