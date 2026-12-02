@@ -35,7 +35,7 @@
 | 2 — Vazio / inválido bloqueados na tela | Atende (T07, T08; C01–C11) | — |
 | 3 — Recusa do servidor no campo, sem dizer o motivo | Atende (T11, T12) | — |
 | 4 — CPF mascarado / informar uma vez | "Meu perfil" atende; **"Completar perfil" do profissional não tinha** | TASK-001 |
-| 5 — Regras no banco | Migration aplicada; **roteiro SQL não rodado** | TASK-004 (leitura) + PO |
+| 5 — Regras no banco | Migration aplicada; roteiro rodado pelo PO em 01/12 (P1–P13 "ok") | TASK-004 |
 | 6 — Implantação coordenada | A `020` e o front entraram juntos na `main` (PR #97) | Registrar no PR |
 | 7 — Regressão sem mudar o seed | **Não rodado** (precisa de `HELPME_SENHA`) | PO |
 | 8 — Acessibilidade e mobile | Atende (`<label>`, `aria-describedby`, `inputmode="numeric"`) | — |
@@ -62,7 +62,7 @@
 
 #### [TASK-004] Banco real: leitura e roteiro
 - **Estimativa:** 0,5 h
-- **Status:** Leitura Done; roteiro **pendente (PO)**
+- **Status:** Done (leitura pelo agente; roteiro pelo PO em 01/12, P1–P13 "ok")
 - **Critério de conclusão:** leitura sem escrita (feita) e `supabase/testes/020_cadastro_seguro.sql` com todas as linhas "ok" no SQL Editor (PO).
 
 #### [TASK-005] Regressão (PO ou quem tiver `HELPME_SENHA`)
@@ -81,7 +81,7 @@
 | T31–T35 | "Meu perfil" com banco falso | Confere | Passou |
 | T36–T38 | "Completar perfil" com banco falso | Confere | Passou |
 | Leitura | Banco real, sem escrita | Ver abaixo | Passou |
-| P1–P13 | `020_cadastro_seguro.sql` no SQL Editor | Todas "ok" | **Pendente (PO)** |
+| P1–P13 | `020_cadastro_seguro.sql` no SQL Editor | Todas "ok" | Passou (PO, 01/12) |
 | Regressão | `contratacao_api.mjs`, `contratacao_telas.mjs` | Passam | **Pendente** |
 
 **Resultados (2026-12-01, `feat/US-029-cpf-obrigatorio`):**
