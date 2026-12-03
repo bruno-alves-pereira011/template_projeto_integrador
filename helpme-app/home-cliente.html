@@ -21,7 +21,7 @@
     <!-- Fontes (mesmas dos protótipos) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
 
     <!-- Conectando as folhas de estilo (CSS) -->
     <link rel="stylesheet" href="assets/css/global.css">
@@ -71,10 +71,16 @@
         </div>
 
         <!-- Enquanto a consulta ao banco não termina -->
-        <p id="categorias-carregando" class="subtitulo" role="status">Carregando serviços...</p>
+        <div id="categorias-carregando" class="esqueleto quadro-esqueleto" role="status">
+            <span class="visualmente-oculto">Carregando serviços...</span>
+            <span class="esqueleto-bloco esqueleto-linha" aria-hidden="true"></span>
+            <span class="esqueleto-bloco esqueleto-linha" aria-hidden="true"></span>
+            <span class="esqueleto-bloco esqueleto-linha" aria-hidden="true"></span>
+            <span class="esqueleto-bloco esqueleto-linha" aria-hidden="true"></span>
+        </div>
 
         <!-- Os cards de categorias são inseridos aqui pelo js/telas/cliente.js -->
-        <section id="lista-categorias" class="grade-categorias" aria-label="Categorias de serviço"></section>
+        <section id="lista-categorias" class="grade-categorias quadro-servicos" aria-label="Categorias de serviço"></section>
 
         <!-- Erro ao consultar o Supabase: mensagem amigável em vez de lista vazia -->
         <div id="categorias-erro" class="feed-vazio" role="alert" hidden>
@@ -96,17 +102,17 @@
         </div>
     </main>
 
-    <!-- Modelo de card (clonado pelo JS para cada categoria) -->
+    <!-- Modelo de linha do quadro de serviços (clonado pelo JS para cada categoria — US-032).
+         As classes .card-categoria, .avatar-categoria, .card-categoria-nome e -descricao são as que o
+         js/telas/cliente.js preenche; não renomear. -->
     <template id="modelo-card-categoria">
-        <a class="card-categoria">
-            <div class="card-topo">
-                <span class="avatar-categoria"></span>
+        <a class="card-categoria linha-servico-categoria">
+            <span class="avatar-categoria" aria-hidden="true"></span>
+            <div class="linha-servico-textos">
                 <h2 class="card-categoria-nome"></h2>
+                <p class="card-categoria-descricao"></p>
             </div>
-
-            <p class="card-categoria-descricao"></p>
-
-            <span class="btn-solicitar">Ver profissionais</span>
+            <svg class="linha-servico-seta" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
         </a>
     </template>
 

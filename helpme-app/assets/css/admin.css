@@ -10,7 +10,7 @@
     margin-left: 0.4rem;
     padding: 0.1rem 0.5rem;
     border-radius: 999px;
-    background: var(--painel-verde);
+    background: var(--cor-primaria);
     color: #fff;
     font-size: 0.75rem;
     font-weight: 700;
@@ -25,7 +25,7 @@
 
 .menu-item-em-breve:hover {
     background: none;
-    color: var(--painel-texto-suave);
+    color: var(--cor-texto-suave);
 }
 
 .selo-em-breve {
@@ -33,8 +33,8 @@
     margin-left: auto;
     padding: 0.1rem 0.5rem;
     border-radius: 999px;
-    background: #fdf3e9;
-    color: #6b3a12;
+    background: var(--cor-alerta-fundo);
+    color: var(--cor-alerta-texto);
     font-size: 0.75rem;
     font-weight: 700;
     white-space: nowrap;
@@ -54,21 +54,21 @@
     align-items: flex-start;
     gap: 0.5rem;
     padding: 1.25rem;
-    border: 1px solid var(--painel-borda);
+    border: 1px solid var(--cor-borda);
     border-radius: 12px;
-    background: #fff;
+    background: var(--cor-branco);
 }
 
 .card-admin h2 {
     margin: 0;
-    font-family: 'Manrope', sans-serif;
+    font-family: var(--fonte-titulo);
     font-size: 1.05rem;
-    color: var(--painel-verde-escuro);
+    color: var(--cor-texto);
 }
 
 .card-admin p {
     margin: 0;
-    color: var(--painel-texto-suave);
+    color: var(--cor-texto-suave);
 }
 
 .card-admin .selo-em-breve {
@@ -99,14 +99,14 @@ body.painel .btn-secundario {
 }
 
 .btn-perigo:hover {
-    background: #9e2f23;
+    background: var(--cor-perigo-escura);
 }
 
 .btn-link-admin {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-    color: var(--painel-verde);
+    color: var(--cor-primaria);
     font-weight: 700;
     text-decoration: none;
 }
@@ -120,7 +120,7 @@ body.painel .btn-secundario {
 }
 
 .texto-suave {
-    color: var(--painel-texto-suave);
+    color: var(--cor-texto-suave);
 }
 
 /* Selos de triagem (BR12): texto + cor, nunca só cor. */
@@ -133,19 +133,19 @@ body.painel .btn-secundario {
     white-space: nowrap;
 }
 
-.triagem-verde     { background: #e1f3e8; color: #1f6b3d; }
-.triagem-pendencia { background: #fdf3e9; color: #6b3a12; }
-.triagem-suspeito  { background: #fdecea; color: #8e2a20; }
-.triagem-sem       { background: #eceeed; color: #3f4947; }
+.triagem-verde     { background: var(--cor-ok-fundo); color: var(--cor-ok-texto); }
+.triagem-pendencia { background: var(--cor-alerta-fundo); color: var(--cor-alerta-texto); }
+.triagem-suspeito  { background: var(--cor-erro-fundo); color: var(--cor-erro-texto); }
+.triagem-sem       { background: var(--cor-neutro-fundo); color: var(--cor-neutro-texto); }
 
 .selo-status-admin {
     font-weight: 700;
 }
 
-.status-admin-pendente { color: #6b3a12; }
-.status-admin-aprovado { color: #1f6b3d; }
-.status-admin-recusado { color: #8e2a20; }
-.status-admin-suspenso { color: #6b3a12; }
+.status-admin-pendente { color: var(--cor-alerta-texto); }
+.status-admin-aprovado { color: var(--cor-ok-texto); }
+.status-admin-recusado { color: var(--cor-erro-texto); }
+.status-admin-suspenso { color: var(--cor-alerta-texto); }
 
 /* Barra com filtro + aprovação em lote */
 .barra-fila {
@@ -171,7 +171,7 @@ body.painel .btn-secundario {
 
 .aviso-fila {
     margin: 0 0 1rem;
-    color: var(--painel-texto-suave);
+    color: var(--cor-texto-suave);
 }
 
 .lista-fila {
@@ -185,21 +185,21 @@ body.painel .btn-secundario {
     flex-direction: column;
     gap: 0.35rem;
     padding: 1rem 1.25rem;
-    border: 1px solid var(--painel-borda);
+    border: 1px solid var(--cor-borda);
     border-radius: 12px;
-    background: #fff;
+    background: var(--cor-branco);
     min-width: 0;
 }
 
 /* US-021: suspeito em destaque na fila (além do selo vermelho). */
 .card-fila.card-fila-suspeito {
-    border-left: 4px solid #8e2a20;
+    border-left: 4px solid var(--cor-erro-texto);
     background: #fffafa;
 }
 
 .card-fila p {
     margin: 0;
-    color: var(--painel-texto-suave);
+    color: var(--cor-texto-suave);
     overflow-wrap: anywhere;
 }
 
@@ -217,9 +217,9 @@ body.painel .btn-secundario {
     gap: 0.6rem;
     min-height: 44px;
     min-width: 0;
-    font-family: 'Manrope', sans-serif;
+    font-family: var(--fonte-titulo);
     font-weight: 700;
-    color: var(--painel-verde-escuro);
+    color: var(--cor-primaria-escura);
     cursor: pointer;
     overflow-wrap: anywhere;
 }
@@ -228,7 +228,7 @@ body.painel .btn-secundario {
     width: 22px;
     height: 22px;
     flex-shrink: 0;
-    accent-color: var(--painel-verde);
+    accent-color: var(--cor-primaria);
 }
 
 .selecao-fila input:disabled {
@@ -238,7 +238,7 @@ body.painel .btn-secundario {
 .card-fila-motivos {
     margin: 0.25rem 0 0;
     padding-left: 1.1rem;
-    color: #6b3a12;
+    color: var(--cor-alerta-texto);
     font-size: 0.9rem;
 }
 
@@ -248,9 +248,9 @@ body.painel .btn-secundario {
     margin: 0 0 1rem;
     padding: 0.9rem 1rem;
     border-radius: 10px;
-    border: 1px solid #b9d4cf;
-    background: var(--painel-verde-claro);
-    color: var(--painel-verde-escuro);
+    border: 1px solid var(--cor-primaria-borda);
+    background: var(--cor-primaria-clara);
+    color: var(--cor-primaria-escura);
     font-weight: 600;
 }
 
@@ -266,16 +266,16 @@ body.painel .btn-secundario {
 
 .resultado-parcial,
 .aviso-aviso {
-    border-color: #f2d2b4;
-    background: #fdf3e9;
-    color: #6b3a12;
+    border-color: var(--cor-alerta-borda);
+    background: var(--cor-alerta-fundo);
+    color: var(--cor-alerta-texto);
 }
 
 .resultado-erro,
 .aviso-erro {
-    border-color: #f5c2bd;
-    background: #fdecea;
-    color: #8e2a20;
+    border-color: var(--cor-erro-borda);
+    background: var(--cor-erro-fundo);
+    color: var(--cor-erro-texto);
 }
 
 /* Detalhe */
@@ -329,8 +329,8 @@ body.painel .btn-secundario {
     overflow-wrap: anywhere;
 }
 
-.checagem-ok     { color: #1f6b3d; }
-.checagem-falhou { color: #8e2a20; font-weight: 600; }
+.checagem-ok     { color: var(--cor-ok-texto); }
+.checagem-falhou { color: var(--cor-erro-texto); font-weight: 600; }
 
 .form-recusa {
     display: flex;
@@ -339,7 +339,7 @@ body.painel .btn-secundario {
     width: 100%;
     margin-top: 1rem;
     padding-top: 1rem;
-    border-top: 1px solid var(--painel-borda);
+    border-top: 1px solid var(--cor-borda);
     font-weight: 600;
 }
 
@@ -369,7 +369,7 @@ body.painel .btn-secundario {
 .painel select:focus-visible,
 .painel textarea:focus-visible,
 .painel input:focus-visible {
-    outline: 3px solid var(--painel-verde-escuro);
+    outline: 3px solid var(--cor-primaria-escura);
     outline-offset: 2px;
 }
 
@@ -410,9 +410,9 @@ body.painel .btn-secundario {
 
 .indicadores-cabecalho h2 {
     margin: 0;
-    font-family: 'Manrope', sans-serif;
+    font-family: var(--fonte-titulo);
     font-size: 1.25rem;
-    color: var(--painel-verde-escuro);
+    color: var(--cor-texto);
 }
 
 .indicadores-cabecalho p {
@@ -421,9 +421,9 @@ body.painel .btn-secundario {
 
 .grupo-kpi-titulo {
     margin: 1.5rem 0 0.6rem;
-    font-family: 'Manrope', sans-serif;
+    font-family: var(--fonte-titulo);
     font-size: 1rem;
-    color: var(--painel-texto);
+    color: var(--cor-texto);
 }
 
 .grade-kpi {
@@ -438,52 +438,52 @@ body.painel .btn-secundario {
     gap: 0.25rem;
     min-width: 0;
     padding: 1rem 1.1rem;
-    border: 1px solid var(--painel-borda);
+    border: 1px solid var(--cor-borda);
     border-radius: 12px;
-    background: #fff;
-    color: var(--painel-texto);
+    background: var(--cor-branco);
+    color: var(--cor-texto);
     text-decoration: none;
 }
 
 .kpi-rotulo {
     font-size: 0.9rem;
     font-weight: 600;
-    color: var(--painel-texto-suave);
+    color: var(--cor-texto-suave);
 }
 
 .kpi-valor {
-    font-family: 'Manrope', sans-serif;
+    font-family: var(--fonte-titulo);
     font-size: 2rem;
     font-weight: 700;
     line-height: 1.1;
-    color: var(--painel-texto);
+    color: var(--cor-texto);
     font-variant-numeric: tabular-nums;
 }
 
 .kpi-nota {
     font-size: 0.85rem;
-    color: var(--painel-texto-suave);
+    color: var(--cor-texto-suave);
     overflow-wrap: anywhere;
 }
 
 .kpi-link {
     min-height: 44px;
-    border-color: #b9d4cf;
+    border-color: var(--cor-primaria-borda);
 }
 
 .kpi-link .kpi-nota {
-    color: var(--painel-verde);
+    color: var(--cor-primaria);
     font-weight: 600;
 }
 
 .kpi-link:hover {
-    border-color: var(--painel-verde);
-    background: var(--painel-verde-claro);
+    border-color: var(--cor-primaria);
+    background: var(--cor-primaria-clara);
 }
 
 .kpi-link:focus-visible,
 #btn-atualizar-indicadores:focus-visible {
-    outline: 3px solid var(--painel-verde-escuro);
+    outline: 3px solid var(--cor-primaria-escura);
     outline-offset: 2px;
 }
 
@@ -503,8 +503,8 @@ body.painel .btn-secundario {
 .lista-kpi li {
     padding: 0.2rem 0.65rem;
     border-radius: 999px;
-    background: #fdf3e9;
-    color: #6b3a12;
+    background: var(--cor-alerta-fundo);
+    color: var(--cor-alerta-texto);
     font-size: 0.85rem;
     font-weight: 600;
 }
@@ -518,9 +518,9 @@ body.painel .btn-secundario {
 .tabela-kpi-caixa {
     min-width: 0;
     overflow-x: auto;
-    border: 1px solid var(--painel-borda);
+    border: 1px solid var(--cor-borda);
     border-radius: 12px;
-    background: #fff;
+    background: var(--cor-branco);
 }
 
 .tabela-kpi {
@@ -533,13 +533,13 @@ body.painel .btn-secundario {
     padding: 0.75rem 1rem 0.25rem;
     text-align: left;
     font-size: 0.85rem;
-    color: var(--painel-texto-suave);
+    color: var(--cor-texto-suave);
 }
 
 .tabela-kpi th,
 .tabela-kpi td {
     padding: 0.45rem 1rem;
-    border-bottom: 1px solid var(--painel-borda);
+    border-bottom: 1px solid var(--cor-borda);
     text-align: right;
 }
 
@@ -550,7 +550,7 @@ body.painel .btn-secundario {
 
 .tabela-kpi thead th {
     font-size: 0.85rem;
-    color: var(--painel-texto-suave);
+    color: var(--cor-texto-suave);
 }
 
 .tabela-kpi .linha-total th,
@@ -607,9 +607,9 @@ body.painel .btn-secundario {
 .card-prof-nome {
     margin: 0;
     min-width: 0;
-    font-family: 'Manrope', sans-serif;
+    font-family: var(--fonte-titulo);
     font-size: 1.05rem;
-    color: var(--painel-verde-escuro);
+    color: var(--cor-texto);
     overflow-wrap: anywhere;
 }
 
@@ -674,15 +674,15 @@ body.painel .btn-secundario {
     font-size: 0.8rem;
     font-weight: 700;
     white-space: nowrap;
-    background: #eceeed;
-    color: #3f4947;
+    background: var(--cor-neutro-fundo);
+    color: var(--cor-neutro-texto);
 }
 
-.selo-contratacao-solicitada { background: #fdf3e9; color: #6b3a12; }
-.selo-contratacao-aceita     { background: #e3eeec; color: #0e3c37; }
-.selo-contratacao-concluida  { background: #e1f3e8; color: #1f6b3d; }
+.selo-contratacao-solicitada { background: var(--cor-alerta-fundo); color: var(--cor-alerta-texto); }
+.selo-contratacao-aceita     { background: var(--cor-primaria-clara); color: var(--cor-primaria-escura); }
+.selo-contratacao-concluida  { background: var(--cor-ok-fundo); color: var(--cor-ok-texto); }
 .selo-contratacao-recusada,
-.selo-contratacao-cancelada  { background: #fdecea; color: #8e2a20; }
+.selo-contratacao-cancelada  { background: var(--cor-erro-fundo); color: var(--cor-erro-texto); }
 
 /* No celular cada linha vira um card com rótulos (data-rotulo). */
 @media (max-width: 760px) {
@@ -710,9 +710,9 @@ body.painel .btn-secundario {
     .tabela-contratacoes tr {
         margin-bottom: 0.75rem;
         padding: 0.5rem 0.25rem;
-        border: 1px solid var(--painel-borda);
+        border: 1px solid var(--cor-borda);
         border-radius: 12px;
-        background: #fff;
+        background: var(--cor-branco);
     }
 
     .tabela-contratacoes td {
@@ -729,7 +729,7 @@ body.painel .btn-secundario {
         content: attr(data-rotulo);
         font-size: 0.85rem;
         font-weight: 600;
-        color: var(--painel-texto-suave);
+        color: var(--cor-texto-suave);
     }
 }
 
@@ -748,9 +748,9 @@ body.painel .btn-secundario {
 
 .titulo-secao-admin {
     margin: 0 0 0.25rem;
-    font-family: 'Manrope', sans-serif;
+    font-family: var(--fonte-titulo);
     font-size: 1.15rem;
-    color: var(--painel-verde-escuro);
+    color: var(--cor-texto);
 }
 
 .form-categoria {
@@ -765,7 +765,7 @@ body.painel .btn-secundario {
     min-height: 44px;
     width: 100%;
     padding: 0.5rem 0.7rem;
-    border: 1px solid var(--painel-borda);
+    border: 1px solid var(--cor-borda);
     border-radius: 8px;
     font: inherit;
     font-weight: 400;
@@ -780,9 +780,9 @@ body.painel .btn-secundario {
     width: 64px;
     height: 44px;
     padding: 2px;
-    border: 1px solid var(--painel-borda);
+    border: 1px solid var(--cor-borda);
     border-radius: 8px;
-    background: #fff;
+    background: var(--cor-branco);
     cursor: pointer;
 }
 
@@ -826,9 +826,9 @@ body.painel .btn-secundario {
 }
 
 .aviso-decisao.aviso-erro {
-    border-color: #f0c4be;
-    background: #fdecea;
-    color: #8e2a20;
+    border-color: var(--cor-erro-borda);
+    background: var(--cor-erro-fundo);
+    color: var(--cor-erro-texto);
 }
 
 .lista-categorias-admin {
@@ -848,9 +848,9 @@ body.painel .btn-secundario {
     gap: 0.4rem 0.9rem;
     align-items: start;
     padding: 0.9rem 1rem;
-    border: 1px solid var(--painel-borda);
+    border: 1px solid var(--cor-borda);
     border-radius: 12px;
-    background: #fff;
+    background: var(--cor-branco);
     min-width: 0;
 }
 
@@ -866,7 +866,7 @@ body.painel .btn-secundario {
     width: 44px;
     height: 44px;
     border-radius: 10px;
-    background: var(--painel-verde);
+    background: var(--cor-primaria);
     color: #fff;
     font-weight: 700;
     letter-spacing: 0.02em;
@@ -879,15 +879,15 @@ body.painel .btn-secundario {
 
 .card-categoria-nome {
     margin: 0;
-    font-family: 'Manrope', sans-serif;
+    font-family: var(--fonte-titulo);
     font-size: 1.05rem;
-    color: var(--painel-verde-escuro);
+    color: var(--cor-texto);
     overflow-wrap: anywhere;
 }
 
 .card-categoria-info p {
     margin: 0.15rem 0 0;
-    color: var(--painel-texto-suave);
+    color: var(--cor-texto-suave);
     overflow-wrap: anywhere;
 }
 
@@ -900,8 +900,8 @@ body.painel .btn-secundario {
     white-space: nowrap;
 }
 
-.situacao-ativa   { background: var(--painel-verde-claro); color: var(--painel-verde-escuro); }
-.situacao-inativa { background: #eceeed; color: #3f4947; }
+.situacao-ativa   { background: var(--cor-primaria-clara); color: var(--cor-primaria-escura); }
+.situacao-inativa { background: var(--cor-neutro-fundo); color: var(--cor-neutro-texto); }
 
 .card-categoria-acoes {
     grid-area: acoes;

@@ -52,13 +52,14 @@ const montarNavegacao = (function () {
 
     // O menu de TODAS as páginas. papeis: quem vê ('todos' = qualquer um). href(info): destino;
     // um item cujo destino der vazio não aparece (ex.: perfil público de quem não está aprovado).
+    // curto: rótulo da barra de abas do celular (US-032); o `texto` completo continua para o leitor de tela.
     const ITENS_MENU = [
-        { texto: 'Início', icone: 'inicio', papeis: ['todos'], href: () => PAGINA_INICIAL_CLIENTE },
-        { texto: 'Minhas contratações', icone: 'contratacoes', papeis: ['cliente'], href: () => 'contratacoes.html' },
-        { texto: 'Meu perfil', icone: 'perfil', papeis: ['cliente'], href: () => 'meu-perfil.html' },
-        { texto: 'Meu painel', icone: 'painel', papeis: ['profissional', 'admin'], href: (info) => info.paginaInicial },
-        { texto: 'Editar meu perfil', icone: 'editar', papeis: ['profissional'], href: () => PAGINA_COMPLETAR_PERFIL },
-        { texto: 'Meu perfil público', icone: 'publico', papeis: ['profissional'], href: (info) => info.perfilPublico }
+        { texto: 'Início', curto: 'Início', icone: 'inicio', papeis: ['todos'], href: () => PAGINA_INICIAL_CLIENTE },
+        { texto: 'Minhas contratações', curto: 'Contratações', icone: 'contratacoes', papeis: ['cliente'], href: () => 'contratacoes.html' },
+        { texto: 'Meu perfil', curto: 'Perfil', icone: 'perfil', papeis: ['cliente'], href: () => 'meu-perfil.html' },
+        { texto: 'Meu painel', curto: 'Painel', icone: 'painel', papeis: ['profissional', 'admin'], href: (info) => info.paginaInicial },
+        { texto: 'Editar meu perfil', curto: 'Editar', icone: 'editar', papeis: ['profissional'], href: () => PAGINA_COMPLETAR_PERFIL },
+        { texto: 'Meu perfil público', curto: 'Público', icone: 'publico', papeis: ['profissional'], href: (info) => info.perfilPublico }
     ];
 
     let promessa = null;
@@ -139,7 +140,13 @@ const montarNavegacao = (function () {
             link.classList.add('ativo');
             link.setAttribute('aria-current', 'page');
         }
-        link.append(criarIcone(item.icone), document.createTextNode(item.texto));
+        // US-032: o texto do link não muda; no celular o CSS mostra o data-curto (como texto
+        // decorativo) e esconde o completo só visualmente, então o leitor de tela lê o completo.
+        const rotulo = document.createElement('span');
+        rotulo.className = 'menu-rotulo';
+        rotulo.textContent = item.texto;
+        link.dataset.curto = item.curto || item.texto;
+        link.append(criarIcone(item.icone), rotulo);
         return link;
     }
 

@@ -30,6 +30,7 @@
     let minhaAvaliacao = null;        // a avaliação do cliente para este profissional, ou null
     let editandoAvaliacao = false;    // formulário aberto por "Editar avaliação"
     let rolouParaAvaliacao = false;   // "#avaliacao" na URL: rola uma vez só
+    let statusMostrado = null;        // último status desenhado: o carimbo só anima na troca aceita -> concluida
     const FALHA_AVALIACAO = { falhou: true }; // a leitura da avaliação falhou (só o bloco avisa)
 
     function mostrarEstado(estado) {
@@ -112,6 +113,41 @@
         el('btn-concluir').hidden = !(aceita && aprovado);
         el('concluir-bloqueado').hidden = !(aceita && !aprovado);
         el('btn-cancelar-contratacao').hidden = !(aceita && !aprovado && papel === 'cliente');
+
+        preencherLinhaDoServico(c, aprovado);
+    }
+
+    // ---------- Visual "ordem de serviço" (US-032): só aparência, as regras continuam acima ----------
+
+    const TEXTO_ETAPA = { feita: 'feita', atual: 'etapa atual', futura: 'ainda não', pulada: 'não houve' };
+
+    // Etapas: Solicitada -> Aceita -> Valor aprovado -> Concluída. Nesta tela o status é 'aceita' ou 'concluida'.
+    function preencherLinhaDoServico(c, aprovado) {
+        const concluida = c.status === 'concluida';
+        const estados = {
+            solicitada: 'feita',
+            aceita: 'feita',
+            valor: aprovado ? 'feita' : (concluida ? 'pulada' : 'atual'),   // concluída sem valor: dado antigo
+            concluida: concluida ? 'feita' : (aprovado ? 'atual' : 'futura')
+        };
+
+        el('linha-servico').querySelectorAll('li[data-etapa]').forEach((li) => {
+            const estado = estados[li.dataset.etapa];
+            li.dataset.estado = estado;
+            li.querySelector('.etapa-estado').textContent = `: ${TEXTO_ETAPA[estado]}`;
+            if (estado === 'atual') li.setAttribute('aria-current', 'step');
+            else li.removeAttribute('aria-current');
+        });
+
+        el('servico-numero').textContent = `Solicitação nº ${c.id}`;
+        el('servico-numero').hidden = false;
+
+        const carimbo = el('carimbo-concluido');
+        el('carimbo-data').textContent = concluida ? new Date(c.updated_at).toLocaleDateString('pt-BR') : '';
+        // Anima só quando a tela viu a conclusão acontecer (clique aqui ou Realtime da outra parte).
+        carimbo.classList.toggle('carimbando', concluida && statusMostrado === 'aceita');
+        carimbo.hidden = !concluida;
+        statusMostrado = c.status;
     }
 
     // ---------- Orçamento (US-022) ----------

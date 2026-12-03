@@ -263,7 +263,7 @@
 
         const nome = (prof.nome || '').trim() || 'Profissional';
         const link = document.createElement('a');
-        link.className = 'btn btn-primario btn-bloco';
+        link.className = 'btn btn-destaque btn-bloco'; // laranja: pedir o serviço é ação de urgência (US-033)
         link.href = `solicitar-pedido.html?profissional=${encodeURIComponent(prof.id)}`;
         link.textContent = 'Contratar';
         link.setAttribute('aria-label', `Contratar ${nome}`);

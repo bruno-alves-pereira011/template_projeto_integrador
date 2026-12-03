@@ -43,7 +43,7 @@
 | `testes/021_avaliacoes_so_logado.sql` | Roteiro do DEBT-015 (A1 a A13). Desfaz tudo ao final; grava avaliações do prof1 direto como postgres. Substitui P1 e P5 do roteiro 019 (visitante lia autor e comentário), que passam a falhar por desenho. |
 | `testes/debt015_telas.mjs` | Tela do perfil e da lista no Chrome/Edge sem janela, com Supabase simulado (sem rede, sem login): visitante vê notas sem comentário e autor, e o convite; logado vê tudo. `node supabase/testes/debt015_telas.mjs`. |
 | `testes/sec001_regras.mjs` | Regras do front sem rede: CPF, senha forte e tipo real da foto (`node supabase/testes/sec001_regras.mjs`). |
-| `testes/sec001_telas.mjs` | Telas de cadastro, redefinir senha, login e meu perfil no Chrome/Edge sem janela, com `signUp` falso (não cria conta). `node supabase/testes/sec001_telas.mjs`. |
+| `testes/sec001_telas.mjs` | Telas de cadastro, redefinir senha, login e meu perfil no Chrome/Edge sem janela, com `signUp` falso (não cria conta); "Meu perfil" e "Completar perfil" com um cliente Supabase falso injetado antes dos scripts (US-029: CPF mascarado, recusas 23505/23514 e console sem CPF nem telefone). `node supabase/testes/sec001_telas.mjs`. |
 | `testes/003_admin.sql` | Roteiro da US-014 (critérios 1, 4 e 5). Desfaz tudo ao final e mostra o relatório na mensagem de erro. |
 | `seed.sql` | Dados de teste: 1 cliente, 3 profissionais (2 aprovados, 1 pendente), avaliações, 1 favorito, 1 contratação `solicitada` (cliente → prof1, daqui a 2 dias) e 2 mensagens. |
 

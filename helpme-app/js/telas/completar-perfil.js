@@ -10,6 +10,11 @@
 //      Na edição, as pendências que voltarem aparecem na mensagem de sucesso.
 // SEGURANÇA: 'status_aprovacao' NUNCA é enviado. O banco força 'pendente' no insert e
 // recusa mudança de status vinda do app; a idade 18+ também é garantida por trigger.
+// US-029: bloco de CPF (js/servicos/cpf-perfil.js): mascarado, ou campo para conta antiga sem CPF
+// informar uma vez. O CPF é gravado em 'usuarios' ANTES do perfil: se o banco recusar (repetido,
+// inválido), nada mais é salvo e o erro fica no campo. Erros do banco vão ao console só com
+// resumoDoErro() (o `details` do PostgREST traz a linha recusada, com CPF e telefone).
+// DEPENDE TAMBÉM DE: js/servicos/cpf.js e js/servicos/cpf-perfil.js.
 
 (function () {
     'use strict';
@@ -38,8 +43,17 @@
         modeloCategoria: document.getElementById('modelo-categoria'),
         btnSalvar: document.getElementById('btn-salvar'),
         linkSituacao: document.getElementById('link-situacao'),
-        btnSair: document.getElementById('btn-sair')
+        btnSair: document.getElementById('btn-sair'),
+        cpf: document.getElementById('cpf')
     };
+
+    const cpfPerfil = montarCpfDoPerfil({
+        grupoLeitura: document.getElementById('grupo-cpf-leitura'),
+        valorLeitura: document.getElementById('perfil-cpf'),
+        grupoCampo: document.getElementById('grupo-cpf'),
+        campo: el.cpf,
+        idErro: 'erro-cpf'
+    });
 
     // Estado da página.
     let uid = null;
@@ -200,6 +214,7 @@
             if (!sessao) return; // já redirecionou
 
             uid = sessao.user.id;
+            const carregandoCpf = cpfPerfil.carregar(); // nunca lança: se falhar, o bloco some
 
             // As quatro leituras são independentes: em paralelo.
             // data_nascimento não tem SELECT liberado na tabela (dado pessoal): vem da função
@@ -242,11 +257,12 @@
             montarCategorias(ativas);
             preencherFormulario(perfil, sessao.usuario);
             mostrarStatus(perfil ? perfil.status_aprovacao : null);
+            await carregandoCpf;
 
             el.carregando.hidden = true;
             el.form.hidden = false;
         } catch (erro) {
-            console.error('Erro ao carregar o perfil:', erro);
+            console.error('Erro ao carregar o perfil:', resumoDoErro(erro));
             el.carregando.hidden = true;
             el.erroCargaTexto.textContent = 'Não foi possível carregar seu perfil. Verifique sua conexão e tente novamente.';
             el.erroCarga.hidden = false;
@@ -309,6 +325,22 @@
         }
     }
 
+    // US-029: conta antiga informa o CPF uma vez, em 'usuarios' (a própria linha; RLS e trigger
+    // proteger_usuario garantem que só passa de vazio para um CPF válido e não repetido).
+    async function salvarCpf(cpf) {
+        const { data, error } = await supabaseClient
+            .from('usuarios')
+            .update({ cpf: cpf })
+            .eq('id', uid)
+            .select('id');
+        if (error) throw error;
+        if (!data || data.length === 0) {
+            const semLinha = new Error('Nenhuma linha atualizada (RLS).');
+            semLinha.code = '42501';
+            throw semLinha;
+        }
+    }
+
     // Deixa profissional_categoria igual às caixas marcadas.
     // Insere antes de apagar: se o delete falhar, o perfil continua com categorias.
     // ignoreDuplicates = "on conflict do nothing": reenviar não dá erro de chave duplicada.
@@ -364,17 +396,21 @@
             data_nascimento: el.nascimento.value
         };
         const marcadas = categoriasMarcadas();
+        // US-029: '' = nada a gravar; string = CPF; null = inválido (erro já no campo).
+        const cpf = cpfPerfil.lerParaSalvar();
 
         const invalido = validar({ ...dados, telefone: dados.telefone || '' }, marcadas);
-        if (invalido) {
-            invalido.focus();
+        if (invalido || cpf === null) {
+            (cpf === null ? el.cpf : invalido).focus();
             return;
         }
 
         definirCarregando(true);
-        let etapa = 'perfil';
+        let etapa = 'cpf';
 
         try {
+            if (cpf) await salvarCpf(cpf);
+            etapa = 'perfil';
             await salvarPerfil(dados);
             etapa = 'categorias';
             await sincronizarCategorias(marcadas);
@@ -385,6 +421,8 @@
                 window.location.replace(PAGINA_BLOQUEIO);
                 return;
             }
+
+            if (cpf) await cpfPerfil.carregar(); // troca o campo pelo CPF mascarado
 
             const pendencias = (triagem && Array.isArray(triagem.pendencias)) ? triagem.pendencias : [];
             // Recusado: salvar não reabre a análise; só o botão de bloqueio.html (US-013, BR17).
@@ -408,7 +446,10 @@
             }
             el.mensagem.focus();
         } catch (erro) {
-            console.error('Erro ao salvar (' + etapa + '):', erro);
+            console.error('Erro ao salvar (' + etapa + '):', resumoDoErro(erro));
+
+            // CPF recusado (repetido, inválido, já informado): nada mais foi gravado; o erro fica no campo.
+            if (etapa === 'cpf' && cpfPerfil.tratarErroDoBanco(erro)) return;
 
             const texto = traduzirErroBanco(erro);
             if (etapa === 'perfil' && texto.includes('18 anos')) {
