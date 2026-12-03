@@ -22,6 +22,7 @@
     #avaliacao-resumo (#avaliacao-nota-texto, #avaliacao-comentario-texto, #btn-editar-avaliacao);
     #form-avaliacao (radios name="avaliacao-nota" em #avaliacao-notas, #erro-avaliacao-nota, #avaliacao-comentario,
     #avaliacao-contador, #btn-enviar-avaliacao, #btn-cancelar-edicao). "#avaliacao" na URL rola até o bloco.
+  - Visual "ordem de serviço" (US-032): #servico-numero, #linha-servico (etapas) e #carimbo-concluido (+ #carimbo-data).
   - #servico-aviso: avisos de ação. #link-inicio ("Voltar para o início") na barra do topo (DEBT-013).
   - Scripts: Supabase CDN -> js/servicos/supabase-config.js -> js/servicos/sessao.js -> js/servicos/telefone.js ->
     js/servicos/contratacao-comum.js -> js/telas/servico-andamento.js.
@@ -35,7 +36,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="assets/css/global.css">
     <link rel="stylesheet" href="assets/css/auth.css">
@@ -43,7 +44,7 @@
 </head>
 <body class="pagina-auth">
 
-    <main class="login-container largo">
+    <main class="login-container largo ordem-servico">
         <div class="barra-topo">
             <a href="home-cliente.html" class="logo" aria-label="HelpMe - ir para a página inicial">
                 <span class="logo-icone" aria-hidden="true">
@@ -55,12 +56,20 @@
             <a href="home-cliente.html" id="link-inicio" class="btn btn-contorno btn-voltar-inicio">Voltar para o início</a>
         </div>
 
-        <header class="login-header">
-            <h1>Serviço em andamento</h1>
+        <!-- US-032: cabeçalho de ficha; #servico-numero recebe "Solicitação nº <id>" (mesmo texto da lista) -->
+        <header class="ficha-cabecalho">
+            <div class="ficha-titulo">
+                <h1>Serviço em andamento</h1>
+                <p id="servico-numero" class="ficha-numero" hidden></p>
+            </div>
             <p>Combine os detalhes pelo chat, telefone ou WhatsApp e marque como concluído quando terminar.</p>
         </header>
 
-        <p id="servico-carregando" role="status">Carregando...</p>
+        <div id="servico-carregando" class="esqueleto" role="status">
+            <span class="visualmente-oculto">Carregando...</span>
+            <span class="esqueleto-bloco esqueleto-texto" aria-hidden="true"></span>
+            <span class="esqueleto-bloco esqueleto-ficha" aria-hidden="true"></span>
+        </div>
 
         <div id="servico-erro" class="mensagem mensagem-erro" role="alert" hidden>
             <p>Não foi possível carregar a contratação. Verifique sua conexão.</p>
@@ -75,11 +84,21 @@
         <section id="servico-detalhe" class="login-form" aria-labelledby="servico-situacao" hidden>
             <p id="servico-aviso" class="mensagem mensagem-info" role="status" tabindex="-1" hidden></p>
 
+            <!-- US-032: etapas da contratação. js/telas/servico-andamento.js marca cada <li> com
+                 data-estado="feita|atual|futura|pulada" e escreve o estado no .etapa-estado (leitor de tela). -->
+            <ol id="linha-servico" class="linha-servico" aria-label="Etapas do serviço">
+                <li data-etapa="solicitada"><span class="etapa-marca" aria-hidden="true"></span><span class="etapa-nome">Solicitada</span><span class="etapa-estado visualmente-oculto"></span></li>
+                <li data-etapa="aceita"><span class="etapa-marca" aria-hidden="true"></span><span class="etapa-nome">Aceita</span><span class="etapa-estado visualmente-oculto"></span></li>
+                <li data-etapa="valor"><span class="etapa-marca" aria-hidden="true"></span><span class="etapa-nome">Valor aprovado</span><span class="etapa-estado visualmente-oculto"></span></li>
+                <li data-etapa="concluida"><span class="etapa-marca" aria-hidden="true"></span><span class="etapa-nome">Concluída</span><span class="etapa-estado visualmente-oculto"></span></li>
+            </ol>
+
             <p id="servico-situacao" class="situacao-contratacao"></p>
 
             <dl class="detalhe-contratacao">
                 <div><dt id="rotulo-outra-parte">Contato</dt><dd id="detalhe-outra-parte"></dd></div>
-                <div><dt>Status</dt><dd><span id="detalhe-status" class="badge-status"></span></dd></div>
+                <!-- US-032: carimbo decorativo ao lado do selo (o status já está no texto). Só anima quando a tela vê a conclusão acontecer. -->
+                <div><dt>Status</dt><dd class="dd-status"><span id="detalhe-status" class="badge-status"></span><span id="carimbo-concluido" class="carimbo" aria-hidden="true" hidden>Concluído<span id="carimbo-data" class="carimbo-data"></span></span></dd></div>
                 <div><dt>Data e horário desejados</dt><dd id="detalhe-data"></dd></div>
                 <div><dt>Serviço</dt><dd id="detalhe-descricao"></dd></div>
                 <div><dt>Endereço</dt><dd id="detalhe-endereco"></dd></div>
@@ -92,7 +111,7 @@
             <p id="contato-indisponivel" class="dica-campo" hidden></p>
 
             <!-- US-022: orçamento depois do aceite. Quem pode enviar/responder é o banco que decide. -->
-            <section id="orcamento" class="bloco-orcamento" aria-labelledby="orcamento-titulo" hidden>
+            <section id="orcamento" class="bloco-orcamento via-amarela" aria-labelledby="orcamento-titulo" hidden>
                 <h2 id="orcamento-titulo">Orçamento</h2>
                 <p id="orcamento-situacao" class="orcamento-situacao" role="status"></p>
                 <p id="orcamento-observacao" class="orcamento-observacao" hidden></p>
