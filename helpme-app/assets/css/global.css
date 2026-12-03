@@ -7,23 +7,45 @@
   - Estilização genérica de botões, fontes e campos de texto.
 */
 
-/* Fontes (mesmas dos protótipos) */
-@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap');
+/* As fontes são carregadas pelo <link> no <head> de cada página (DEBT-014: o @import
+   que havia aqui baixava as mesmas fontes uma segunda vez). */
 
 /* ==========================================
-   CORES DA MARCA (baseadas nos protótipos)
+   VARIÁVEIS — fonte única de cores, fontes e raios (DEBT-014)
+   dashboard.css, auth.css, contratacao.css e admin.css usam só estas.
    ========================================== */
 :root {
+    /* Marca */
     --cor-primaria: #134e48;
     --cor-primaria-escura: #0e3c37;
     --cor-primaria-clara: #e3eeec;
-    --cor-destaque: #e07b33;
+    --cor-primaria-borda: #b9d4cf;
+    --cor-destaque: #e07b33;      /* foco e detalhes; não use em texto (contraste baixo) */
     --cor-fundo: #f5f5f3;
     --cor-branco: #ffffff;
     --cor-borda: #e4e6e4;
     --cor-texto: #1d2b29;
     --cor-texto-suave: #5f6b69;
     --cor-perigo: #c0392b;
+    --cor-perigo-escura: #9e2f23;
+
+    /* Estados (fundo claro + texto escuro: contraste AA). Usados em selos, avisos e mensagens. */
+    --cor-alerta-fundo: #fdf3e9;  /* laranja: a vez é de quem está vendo / pendente */
+    --cor-alerta-borda: #f2d2b4;
+    --cor-alerta-texto: #6b3a12;
+    --cor-erro-fundo: #fdecea;    /* vermelho: erro, recusa, suspensão */
+    --cor-erro-borda: #f5c2bd;
+    --cor-erro-texto: #8e2a20;
+    --cor-ok-fundo: #e1f3e8;      /* verde: concluído, aprovado */
+    --cor-ok-texto: #1f6b3d;
+    --cor-info-fundo: #e2ebf7;    /* azul: em andamento, esperando a outra parte */
+    --cor-info-texto: #24497a;
+    --cor-neutro-fundo: #eceeed;  /* cinza: cancelado, inativo */
+    --cor-neutro-texto: #3f4947;
+
+    --cor-estrela: #a3501a;       /* 5,6:1 no branco */
+    --cor-whatsapp: #1b6e3f;      /* verde escuro (e não o #25D366) para o texto branco ter AA */
+    --cor-whatsapp-escura: #145531;
 
     --fonte-titulo: 'Manrope', system-ui, sans-serif;
     --fonte-texto: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -31,6 +53,18 @@
     --raio: 8px;
     --raio-card: 14px;
     --sombra-card: 0 1px 3px rgba(16, 40, 36, 0.08);
+}
+
+/* Quem pede menos movimento no sistema não vê animações nem transições em nenhuma tela. */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
 }
 
 /* ==========================================

@@ -46,10 +46,6 @@ body.pagina-auth {
     .login-container { padding: 24px 16px; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .login-container { animation: none; }
-}
-
 /* ================= CABEÇALHO ================= */
 .login-header {
     text-align: center;
@@ -339,21 +335,21 @@ button.btn-link {
 }
 
 .mensagem-erro {
-    background: #fdecea;
-    border-color: #f5c2bd;
-    color: #8e2a20;
+    background: var(--cor-erro-fundo);
+    border-color: var(--cor-erro-borda);
+    color: var(--cor-erro-texto);
 }
 
 .mensagem-sucesso {
     background: var(--cor-primaria-clara);
-    border-color: #b9d4cf;
+    border-color: var(--cor-primaria-borda);
     color: var(--cor-primaria-escura);
 }
 
 .mensagem-info {
-    background: #fdf3e9;
-    border-color: #f2d2b4;
-    color: #6b3a12;
+    background: var(--cor-alerta-fundo);
+    border-color: var(--cor-alerta-borda);
+    color: var(--cor-alerta-texto);
 }
 
 .mensagem a {
@@ -386,25 +382,25 @@ button.btn-link {
     border-radius: 999px;
     font-size: 0.85rem;
     font-weight: 700;
-    background: #fdf3e9;
-    color: #6b3a12;
+    background: var(--cor-alerta-fundo);
+    color: var(--cor-alerta-texto);
 }
 
 .selo-status.recusado {
-    background: #fdecea;
-    color: #8e2a20;
+    background: var(--cor-erro-fundo);
+    color: var(--cor-erro-texto);
 }
 
 .selo-status.suspenso {
-    background: #fdecea;
-    color: #8e2a20;
+    background: var(--cor-erro-fundo);
+    color: var(--cor-erro-texto);
 }
 
 /* Motivo da decisão do admin (US-019) */
 .motivo-decisao {
     margin: 12px 0;
     padding: 12px 14px;
-    border-left: 4px solid #8e2a20;
+    border-left: 4px solid var(--cor-erro-texto);
     border-radius: 8px;
     background: #fdf6f5;
     text-align: left;
@@ -422,8 +418,8 @@ button.btn-link {
 
 /* Pendências da triagem (US-013): mesmo bloco, em tom de aviso em vez de erro. */
 .motivo-decisao.pendencias {
-    border-left-color: #6b3a12;
-    background: #fdf3e9;
+    border-left-color: var(--cor-alerta-texto);
+    background: var(--cor-alerta-fundo);
 }
 
 .lista-pendencias {
