@@ -39,8 +39,11 @@
 | `testes/019_avaliacoes_publicas.sql` | Roteiro da US-026 (P1 a P10). Desfaz tudo ao final; troca nomes e grava avaliações do prof1 direto como postgres. |
 | `migrations/020_cadastro_seguro.sql` | Cadastro seguro (SEC-001): `cpf_valido(text)`; `usuarios.cpf` (único, ninguém lê pela API; o dono vê `meu_cpf_mascarado()`) e `usuarios.foto_path`; cadastro pelo app **exige CPF válido e não repetido** e o CPF é apagado dos metadados do Auth (não vai no JWT); conta antiga informa o CPF uma vez e não troca mais; bucket `avatars` (público para leitura, 2 MB, webp/jpeg/png, cada um grava só em `<uid>/`); `foto_path` na view `profissionais_publicos`; correções do linter (`handle_new_user` fora da API, `search_path` fixo). **Publique o front junto**: o cadastro antigo não manda CPF. Não apaga dados. |
 | `testes/020_cadastro_seguro.sql` | Roteiro da SEC-001 (P1 a P13). Desfaz tudo ao final; simula cadastros inserindo em `auth.users`. |
+| `migrations/021_avaliacoes_so_logado.sql` | Comentário e autor das avaliações só para quem tem conta (DEBT-015, D11). Sai a leitura pública da tabela `avaliacoes` (o visitante lia `usuario_id` e descobria quem contratou quem): o visitante perde todo acesso à tabela e o logado lê por ela **só a própria** avaliação. `avaliacoes_do_profissional` continua pública, mas devolve `comentario` e `autor` **NULL sem sessão**. `media_notas`/`total_avaliacoes` da view `profissionais_publicos` vêm de `media_avaliacoes(id)`/`total_avaliacoes(id)` (`security definer`, públicas: a view é `security_invoker` e não enxerga mais a tabela). **Publique o front junto** (`profissional.html`, `perfil-profissional.js`). Não apaga dados. |
+| `testes/021_avaliacoes_so_logado.sql` | Roteiro do DEBT-015 (A1 a A13). Desfaz tudo ao final; grava avaliações do prof1 direto como postgres. Substitui P1 e P5 do roteiro 019 (visitante lia autor e comentário), que passam a falhar por desenho. |
+| `testes/debt015_telas.mjs` | Tela do perfil e da lista no Chrome/Edge sem janela, com Supabase simulado (sem rede, sem login): visitante vê notas sem comentário e autor, e o convite; logado vê tudo. `node supabase/testes/debt015_telas.mjs`. |
 | `testes/sec001_regras.mjs` | Regras do front sem rede: CPF, senha forte e tipo real da foto (`node supabase/testes/sec001_regras.mjs`). |
-| `testes/sec001_telas.mjs` | Telas de cadastro, redefinir senha, login e meu perfil no Chrome/Edge sem janela, com `signUp` falso (não cria conta). `node supabase/testes/sec001_telas.mjs`. |
+| `testes/sec001_telas.mjs` | Telas de cadastro, redefinir senha, login e meu perfil no Chrome/Edge sem janela, com `signUp` falso (não cria conta); "Meu perfil" e "Completar perfil" com um cliente Supabase falso injetado antes dos scripts (US-029: CPF mascarado, recusas 23505/23514 e console sem CPF nem telefone). `node supabase/testes/sec001_telas.mjs`. |
 | `testes/003_admin.sql` | Roteiro da US-014 (critérios 1, 4 e 5). Desfaz tudo ao final e mostra o relatório na mensagem de erro. |
 | `seed.sql` | Dados de teste: 1 cliente, 3 profissionais (2 aprovados, 1 pendente), avaliações, 1 favorito, 1 contratação `solicitada` (cliente → prof1, daqui a 2 dias) e 2 mensagens. |
 
@@ -116,7 +119,10 @@ await supabaseClient.auth.signUp({
 
 **Diretório** — view `profissionais_publicos` (só aprovados, leitura sem login). Colunas: `id`, `nome`, `whatsapp`,
 `telefone`, `cidade`, `bairro`, `descricao`, `created_at`, `categorias` (array de slugs), `media_notas`,
-`total_avaliacoes`. Filtro por categoria: `.contains('categorias', ['encanador'])`.
+`total_avaliacoes`, `foto_path`. Filtro por categoria: `.contains('categorias', ['encanador'])`.
+Desde a 021 (D11), a tabela `avaliacoes` não é lida pelo visitante; `media_notas` e `total_avaliacoes` continuam públicos
+(por funções). A lista do perfil, `rpc('avaliacoes_do_profissional')`, devolve `comentario` e `autor` NULL sem sessão.
+
 
 **Contratação (decisão D5)** — tabela `contratacoes`:
 
@@ -177,6 +183,7 @@ select tablename from pg_publication_tables where pubname = 'supabase_realtime';
 
 -- Categorias, diretório e dados do seed
 select slug, sigla, cor from public.categorias order by id;
+-- media_notas e total_avaliacoes vêm de funções desde a 021 (D11); continuam públicos.
 select nome, categorias, media_notas, total_avaliacoes from public.profissionais_publicos;
 select id, status, data_desejada from public.contratacoes;
 select contratacao_id, conteudo from public.mensagens order by created_at;

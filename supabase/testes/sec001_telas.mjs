@@ -99,6 +99,100 @@ function check(id, nome, ok, detalhe = '') {
 }
 function bloquear(id, nome, motivo) { bloqueado++; console.log(`BLOQUEADO ${id} ${nome}  -> ${motivo}`); }
 
+// Cliente Supabase FALSO (US-029), injetado antes dos scripts da página: o supabase-config.js chama
+// window.supabase.createClient e recebe este objeto. Responde só o que "Meu perfil" e "Completar
+// perfil" usam. cfg = { papel: 'cliente'|'profissional', cpf: null|'dígitos', falharCpf: null|'23505'|'23514' }.
+// window.__fake.updates guarda cada update/insert; window.__logs guarda o console (texto e JSON).
+function bancoFalso(cfg) {
+    return `(() => {
+    const cfg = ${JSON.stringify(cfg)};
+    const estado = { cpf: cfg.cpf, updates: [] };
+    window.__fake = estado;
+    window.__logs = [];
+    for (const nivel of ['log', 'info', 'warn', 'error']) {
+        const original = console[nivel].bind(console);
+        console[nivel] = (...args) => {
+            try { window.__logs.push(args.map((a) => (typeof a === 'string' ? a : JSON.stringify(a))).join(' ')); } catch (e) { /* ignora */ }
+            original(...args);
+        };
+    }
+    const uid = '11111111-2222-4333-8444-555555555555';
+    const mascarar = (c) => (c ? '***.' + c.slice(3, 6) + '.' + c.slice(6, 9) + '-**' : null);
+    const r = (data, error = null, extra = {}) => ({ data, error, ...extra });
+
+    function responder(st) {
+        if (st.table === 'usuarios') {
+            if (st.op === 'update') {
+                estado.updates.push({ ...st.body });
+                if (st.body.cpf && cfg.falharCpf === '23505') {
+                    return r(null, { code: '23505', message: 'duplicate key value violates unique constraint "usuarios_cpf_unico"',
+                        details: 'Key (cpf)=(' + st.body.cpf + ') already exists.' });
+                }
+                if (st.body.cpf && cfg.falharCpf === '23514') {
+                    return r(null, { code: '23514', message: 'new row for relation "usuarios" violates check constraint "usuarios_cpf_valido"',
+                        details: 'Failing row contains (' + uid + ', Ana Teste, cliente, (27) 99999-0000, ' + st.body.cpf + ').' });
+                }
+                if (st.body.cpf) estado.cpf = st.body.cpf;
+                const linha = { id: uid, nome: st.body.nome || 'Ana Teste' };
+                return r(st.single ? linha : [linha]);
+            }
+            if (String(st.cols).includes('foto_path')) return r({ foto_path: null });
+            return r({ id: uid, nome: 'Ana Teste', tipo_usuario: cfg.papel });
+        }
+        if (st.table === 'profissionais') {
+            if (st.op === 'update' || st.op === 'insert') { estado.updates.push({ tabela: 'profissionais', ...st.body }); return r([{ id: uid }]); }
+            return r({ whatsapp: '(27) 99999-0001', telefone: null, cidade: 'Vitória', bairro: 'Centro', descricao: 'Encanador', status_aprovacao: 'aprovado' });
+        }
+        if (st.table === 'profissional_categoria') {
+            if (st.opts && st.opts.head) return r(null, null, { count: 1 });
+            return r(st.op === 'select' ? [{ categoria_id: 1 }] : null);
+        }
+        if (st.table === 'categorias') return r([{ id: 1, slug: 'encanador', nome: 'Encanador', descricao: '', sigla: 'EN', cor: '#1a7f6b', ativa: true }]);
+        return r([]);
+    }
+
+    function consulta(tabela) {
+        const st = { table: tabela, op: 'select', cols: null, opts: null, body: null, single: false };
+        const b = {
+            select(c, o) { if (st.op === 'select') { st.cols = c; st.opts = o; } return b; },
+            eq() { return b; }, in() { return b; }, order() { return b; }, limit() { return b; },
+            update(x) { st.op = 'update'; st.body = x; return b; },
+            insert(x) { st.op = 'insert'; st.body = x; return b; },
+            upsert(x) { st.op = 'upsert'; st.body = x; return b; },
+            delete() { st.op = 'delete'; return b; },
+            maybeSingle() { st.single = true; return b; }, single() { st.single = true; return b; },
+            then(ok, falha) { return Promise.resolve(responder(st)).then(ok, falha); }
+        };
+        return b;
+    }
+
+    const rpcs = {
+        eh_admin: () => false, meu_telefone: () => '(27) 99999-0000', meu_cpf_mascarado: () => mascarar(estado.cpf),
+        minha_data_nascimento: () => '1990-05-10', solicitar_analise: () => ({ status: 'aprovado', pendencias: [] })
+    };
+    const cliente = {
+        auth: {
+            storageKey: 'sb-falso-auth-token',
+            getSession: async () => ({ data: { session: { user: { id: uid, email: 'ana@exemplo.com' } } }, error: null }),
+            updateUser: async () => ({ data: {}, error: null }),
+            signOut: async () => ({ error: null }),
+            onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } })
+        },
+        from: consulta,
+        rpc: async (nome) => (rpcs[nome] ? r(rpcs[nome]()) : r(null, { code: 'PGRST202', message: 'função falsa ausente: ' + nome })),
+        storage: { from: () => ({ getPublicUrl: (p) => ({ data: { publicUrl: 'https://exemplo.invalid/' + p } }),
+            upload: async () => ({ error: null }), remove: async () => ({ error: null }) }) },
+        channel: () => ({ on() { return this; }, subscribe() { return this; } })
+    };
+    let real;
+    Object.defineProperty(window, 'supabase', {
+        configurable: true,
+        get() { return real && { ...real, createClient: () => cliente }; },
+        set(v) { real = v; }
+    });
+})();`;
+}
+
 // Utilitários injetados na página: digitar (dispara input/change), enviar o form, ler erros.
 const UTIL = `
 window.__t = {
@@ -337,6 +431,79 @@ try {
     for (let i = 0; i < 50; i++) { await sleep(100); try { destino = await js('location.pathname + location.search'); } catch { /* navegando */ } if (destino.startsWith('/index.html')) break; }
     check('T21', 'meu-perfil.html sem sessão: sem erro de JS e vai ao login com voltar',
         destino === '/index.html?voltar=meu-perfil.html' && excecoes.length === 0, destino + ' ' + excecoes.join(' | '));
+
+    // ================= US-029: CPF EM "MEU PERFIL" E "COMPLETAR PERFIL" =================
+    // Banco FALSO injetado antes dos scripts da página (bancoFalso): sessão, papel, meu_cpf_mascarado e
+    // as recusas do banco com o `details` que o PostgREST manda de verdade (linha com CPF e telefone).
+    // O console é capturado para provar que CPF e telefone não vazam (critério 9).
+    const CPF = '52998224725';
+    const MASCARADO = '***.982.247-**';
+    async function comBancoFalso(cfg, pagina) {
+        const { identifier } = await cdp('Page.addScriptToEvaluateOnNewDocument', { source: bancoFalso(cfg) });
+        try {
+            return await abrir(pagina, "document.getElementById('form-perfil') && !document.getElementById('form-perfil').hidden");
+        } finally {
+            await cdp('Page.removeScriptToEvaluateOnNewDocument', { identifier });
+        }
+    }
+    const estadoCpf = () => js(`({
+        leitura: !document.getElementById('grupo-cpf-leitura').hidden, campo: !document.getElementById('grupo-cpf').hidden,
+        mascarado: document.getElementById('perfil-cpf').textContent, erro: (() => { const p = document.getElementById('erro-cpf'); return p.hidden ? '' : p.textContent; })(),
+        updates: window.__fake.updates, logs: window.__logs })`);
+    const semVazamento = (logs) => !logs.some((l) => l.includes(CPF) || l.includes('99999-0000'));
+    const enviarPerfil = async (cpfDigitado) => {
+        await js(`(() => { const c = document.getElementById('cpf'); c.value = ${JSON.stringify(cpfDigitado)};
+            c.dispatchEvent(new Event('input', { bubbles: true })); document.getElementById('form-perfil').requestSubmit(); })()`);
+        await sleep(500);
+    };
+
+    if (!temSupabase) {
+        bloquear('T31-T38', 'CPF nos perfis', 'supabase-js não carregou do CDN (sem internet?)');
+    } else {
+        // --- Meu perfil (cliente) ---
+        const okCliente = await comBancoFalso({ papel: 'cliente', cpf: null }, 'meu-perfil.html');
+        let e = await estadoCpf();
+        check('T31', 'meu perfil, conta antiga sem CPF: campo para informar, sem leitura', okCliente && e.campo && !e.leitura && excecoes.length === 0, JSON.stringify(e) + excecoes.join(' | '));
+
+        await enviarPerfil('529.982.247-24');
+        e = await estadoCpf();
+        check('T32', 'meu perfil: CPF inválido fica no campo e não vai ao banco',
+            e.erro.startsWith('CPF inválido') && !e.updates.some((u) => 'cpf' in u), JSON.stringify(e));
+
+        await enviarPerfil('529.982.247-25');
+        e = await estadoCpf();
+        check('T33', 'meu perfil: CPF válido vai só com dígitos e o campo vira o CPF mascarado',
+            e.updates.some((u) => u.cpf === CPF) && e.leitura && !e.campo && e.mascarado === MASCARADO, JSON.stringify(e));
+
+        await comBancoFalso({ papel: 'cliente', cpf: null, falharCpf: '23505' }, 'meu-perfil.html');
+        await enviarPerfil('529.982.247-25');
+        e = await estadoCpf();
+        check('T34', 'meu perfil: CPF de outra conta (23505) no campo, sem CPF nem telefone no console',
+            e.erro.includes('outra conta') && semVazamento(e.logs) && e.logs.some((l) => l.includes('23505')), JSON.stringify(e));
+
+        await comBancoFalso({ papel: 'cliente', cpf: CPF }, 'meu-perfil.html');
+        e = await estadoCpf();
+        check('T35', 'meu perfil, conta com CPF: só o mascarado, sem campo', e.leitura && !e.campo && e.mascarado === MASCARADO, JSON.stringify(e));
+
+        // --- Completar perfil (profissional) ---
+        const okProf = await comBancoFalso({ papel: 'profissional', cpf: CPF }, 'completar-perfil.html');
+        e = await estadoCpf();
+        check('T36', 'completar perfil, conta com CPF: só o mascarado, sem campo',
+            okProf && e.leitura && !e.campo && e.mascarado === MASCARADO && excecoes.length === 0, JSON.stringify(e) + excecoes.join(' | '));
+
+        await comBancoFalso({ papel: 'profissional', cpf: null }, 'completar-perfil.html');
+        await enviarPerfil('529.982.247-25');
+        e = await estadoCpf();
+        const ordem = e.updates.map((u) => (u.tabela === 'profissionais' ? 'perfil' : ('cpf' in u ? 'cpf' : 'outro')));
+        check('T37', 'completar perfil, conta antiga: CPF gravado ANTES do perfil e vira mascarado',
+            ordem[0] === 'cpf' && ordem.includes('perfil') && e.updates[0].cpf === CPF && e.leitura && e.mascarado === MASCARADO, JSON.stringify({ ordem, e }));
+
+        await comBancoFalso({ papel: 'profissional', cpf: null, falharCpf: '23514' }, 'completar-perfil.html');
+        await enviarPerfil('529.982.247-25');
+        e = await estadoCpf();
+        check('T38', 'completar perfil: CPF recusado (23514) no campo, perfil não gravado, sem CPF nem telefone no console',
+            e.erro.startsWith('CPF inválido') && !e.updates.some((u) => u.tabela === 'profissionais') && semVazamento(e.logs), JSON.stringify(e));
+    }
 } catch (erro) {
     check('T99', 'execução do roteiro', false, erro.message);
 } finally {

@@ -5,6 +5,8 @@
 -- Contas usadas: cliente@, prof1@ e prof2@helpme.test. Aqui dentro (desfeito no final): força o
 -- prof1 como aprovado, troca nomes e grava avaliações direto como postgres (sem passar pelas regras da 018).
 -- Resultado esperado: todas as linhas com "ok" e nenhuma com "FALHOU".
+-- ATENÇÃO (2026-12-03): depois da 021 (D11), o visitante recebe a nota sem comentário e sem autor.
+-- P1 e P5 falham por desenho. Use supabase/testes/021_avaliacoes_so_logado.sql.
 
 do $$
 declare

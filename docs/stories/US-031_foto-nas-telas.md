@@ -36,7 +36,7 @@ Decisão do PO (Q5 do Discovery e G0): a foto de perfil é **pública**, de clie
 
 - [ ] **Critério 1:** O perfil público do profissional (`profissional.html`) e cada card da lista de profissionais (`profissionais.html`) mostram a foto (FR49).
 - [ ] **Critério 2:** "Minhas contratações" (cards), o detalhe (`espera-cliente.html`, `servico-andamento.html`) e o chat (`contratacao.html`) mostram a foto **da outra parte**, em qualquer status, para cliente e profissional (FR50).
-- [ ] **Critério 3:** A lista pública de avaliações mostra a foto do autor ao lado do primeiro nome (FR51, NFR15).
+- [ ] **Critério 3:** A lista de avaliações mostra a foto do autor ao lado do primeiro nome (FR51, NFR15). Desde a D11 (DEBT-015, migration 021) o autor (e, portanto, a foto dele) é **só para quem tem conta**: vem pela `avaliacoes_do_profissional`, que devolve autor NULL ao visitante.
 - [ ] **Critério 4:** Quem não tem foto (só contas existentes) aparece com um avatar com a inicial do nome, no mesmo tamanho; foto que não carrega (arquivo apagado, rede) também cai no avatar (FR52).
 - [ ] **Critério 5:** A foto tem `alt` com o nome mostrado ao lado; nenhum dado além do que já aparece hoje passa a ser exibido (BR38, NFR22).
 - [ ] **Critério 6:** No banco, com roteiro SQL em que todas as linhas dão "ok" (BR38, NFR15, NFR19):
@@ -117,7 +117,7 @@ Foto redonda: cerca de 48px nos cards, 96px no perfil público, 40px no cabeçal
 
 ### Testes Manuais
 
-- [ ] Visitante vê fotos na lista, no perfil e nas avaliações.
+- [ ] Visitante vê fotos na lista e no perfil; a foto de quem avaliou, só o usuário logado (D11).
 - [ ] Cliente e profissional veem a foto um do outro numa contratação e no chat.
 - [ ] 360px e leitor de tela (o `alt` lê o nome).
 

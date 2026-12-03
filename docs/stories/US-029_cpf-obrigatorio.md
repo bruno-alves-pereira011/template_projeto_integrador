@@ -7,7 +7,7 @@
 **Story Points:** 3
 **Sprint:** Sprint 05 (replanejamento de 01/12)
 **Assignee:** Lucas dos Santos Felipe
-**Status:** To Do
+**Status:** Review
 **Behavior Change Esperado:** YES
 
 ---
@@ -35,11 +35,11 @@ Reverte a parte de CPF da D6 (decisão D10, 2026-12-01). Hoje a mesma pessoa cri
 
 ## Criterios de Aceitacao
 
-- [ ] **Critério 1:** O cadastro tem o campo **CPF** obrigatório, com máscara `000.000.000-00` enquanto digita e o texto "Usado só para confirmar sua identidade. Não aparece para ninguém no app." (FR40).
-- [ ] **Critério 2:** CPF vazio: "Informe seu CPF."; com dígito verificador errado, todos iguais ou incompleto: "CPF inválido: confira os 11 números." Nos dois casos, nada é enviado (FR44).
-- [ ] **Critério 3:** Se o servidor recusar o CPF (inválido ou já cadastrado), o erro aparece no campo CPF: "Não foi possível criar a conta com este CPF. Confira os números; se você já tem conta, entre com ela ou recupere a senha." A mensagem não diz se o CPF existe (FR44).
-- [ ] **Critério 4:** "Meu perfil" (cliente) e "Completar perfil" (profissional) mostram o CPF **mascarado** (`***.456.789-**`), só leitura. Conta que já existe sem CPF vê o campo para informar **uma vez**; depois de salvo, vira só leitura (FR48).
-- [ ] **Critério 5:** No banco, com roteiro SQL em que todas as linhas dão "ok" (BR34, BR35, NFR19):
+- [x] **Critério 1:** O cadastro tem o campo **CPF** obrigatório, com máscara `000.000.000-00` enquanto digita e o texto "Usado só para confirmar sua identidade. Não aparece para ninguém no app." (FR40).
+- [x] **Critério 2:** CPF vazio: "Informe seu CPF."; com dígito verificador errado, todos iguais ou incompleto: "CPF inválido: confira os 11 números." Nos dois casos, nada é enviado (FR44).
+- [x] **Critério 3:** Se o servidor recusar o CPF (inválido ou já cadastrado), o erro aparece no campo CPF: "Não foi possível criar a conta com este CPF. Confira os números; se você já tem conta, entre com ela ou recupere a senha." A mensagem não diz se o CPF existe (FR44).
+- [x] **Critério 4:** "Meu perfil" (cliente) e "Completar perfil" (profissional) mostram o CPF **mascarado** (`***.456.789-**`), só leitura. Conta que já existe sem CPF vê o campo para informar **uma vez**; depois de salvo, vira só leitura (FR48).
+- [x] **Critério 5:** No banco, com roteiro SQL em que todas as linhas dão "ok" (BR34, BR35, NFR19):
   - cadastro pelo app sem CPF, com CPF inválido ou com CPF repetido: recusado;
   - cadastro com CPF válido grava só os dígitos em `usuarios.cpf`;
   - o CPF **não fica** nos metadados do Auth (e, portanto, nem no token);
@@ -47,10 +47,10 @@ Reverte a parte de CPF da D6 (decisão D10, 2026-12-01). Hoje a mesma pessoa cri
   - conta sem CPF informa uma vez; trocar depois é recusado;
   - conta criada pelo painel (sem `tipo_usuario`) continua sendo criada;
   - `handle_new_user` não é chamável pela API; `proteger_usuario` e `eh_papel_cliente_api` com `search_path` fixo.
-- [ ] **Critério 6:** **Implantação coordenada (NFR24):** a migration e o front novo são publicados juntos; o PR diz isso no topo.
+- [x] **Critério 6:** **Implantação coordenada (NFR24):** a migration e o front novo são publicados juntos; o PR diz isso no topo.
 - [ ] **Critério 7:** Os testes existentes continuam passando sem mudar o seed: `contratacao_api.mjs`, `contratacao_telas.mjs` e os roteiros 003 a 019 (NFR23).
-- [ ] **Critério 8:** **Mobile (NFR04)** e **Acessibilidade (NFR05):** campo com `<label>`, dica e erro ligados por `aria-describedby`, teclado numérico no celular (`inputmode="numeric"`).
-- [ ] **Critério 9:** **Segurança (NFR01):** o CPF nunca aparece no console nem em mensagem de erro; nenhuma `service_role` no front.
+- [x] **Critério 8:** **Mobile (NFR04)** e **Acessibilidade (NFR05):** campo com `<label>`, dica e erro ligados por `aria-describedby`, teclado numérico no celular (`inputmode="numeric"`).
+- [x] **Critério 9:** **Segurança (NFR01):** o CPF nunca aparece no console nem em mensagem de erro; nenhuma `service_role` no front.
 
 ---
 
@@ -100,8 +100,8 @@ Padrão visual atual (`auth.css`): campo CPF logo depois do e-mail; no perfil, o
 ### Dependencias
 
 - [ ] PO aplica a migration no SQL Editor e publica o front no mesmo momento (NFR24).
-- [x] Número da migration: `020_cadastro_seguro.sql`, já aplicada (US-027 vira `021`).
-- [ ] PO roda `supabase/testes/020_cadastro_seguro.sql` no SQL Editor (todas as linhas "ok").
+- [x] Número da migration: `020_cadastro_seguro.sql`, já aplicada (US-027 vira `022`; a `021` ficou com o DEBT-015).
+- [x] PO roda `supabase/testes/020_cadastro_seguro.sql` no SQL Editor (todas as linhas "ok", 01/12).
 
 ### Consideracoes de Performance
 
@@ -180,6 +180,8 @@ O protótipo (`feat/SEC-001-cadastro-seguro`) já tem `cpf.js`, o campo no cadas
 ## Notas e Comentarios
 
 - 2026-12-01: story gerada no Modo Backlog a partir de `docs/requirements/helpme-cadastro-seguro.md` (REQUIREMENTS_READY), aprovada pelo PO.
+- 2026-12-01: `/feature-development` — banco e cadastro já na `main` (PR #97, `020` aplicada). Feito aqui: CPF em "Completar perfil" (critério 4), componente `cpf-perfil.js` e logs sem CPF/telefone (critério 9: o `details` do PostgREST vazava a linha), testes T31–T38 com banco falso. Regras 39/39, tela 38/38, leitura do banco real ok. **Falta:** roteiro `020_cadastro_seguro.sql` no SQL Editor (critério 5, PO), regressão com `HELPME_SENHA` (critério 7) e revisão por quem não escreveu.
+- 2026-12-01: PO rodou `supabase/testes/020_cadastro_seguro.sql` no SQL Editor: P1 a P13 todos "ok" (relatado pelo PO). **Falta:** regressão com `HELPME_SENHA` (critério 7) e revisão por quem não escreveu.
 
 ---
 

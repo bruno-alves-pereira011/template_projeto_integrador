@@ -64,7 +64,7 @@ HU05 do README. A tabela `favoritos` já existe (001), com uma política `favori
 - **Padrao de erro aplicavel:** N/A
 - **BDD previsto:** N/A (roteiro SQL + testes de tela)
 - **Gates opcionais aplicaveis:** N/A; roteiro SQL em `supabase/testes/` (NFR16)
-- **Touch List preliminar:** supabase/migrations/021_favoritos.sql (novo; a `020` foi a do cadastro seguro, EPIC-008), supabase/testes/021_favoritos.sql (novo), supabase/README.md, supabase/seed.sql (se o favorito do seed precisar de ajuste), helpme-app/meus-favoritos.html (novo), helpme-app/js/telas/meus-favoritos.js (novo), helpme-app/profissional.html, helpme-app/js/telas/perfil-profissional.js, helpme-app/js/telas/navegacao.js, CSS do perfil/da lista
+- **Touch List preliminar:** supabase/migrations/022_favoritos.sql (novo; a `020` foi a do cadastro seguro, EPIC-008, e a `021` a do DEBT-015), supabase/testes/022_favoritos.sql (novo), supabase/README.md, supabase/seed.sql (se o favorito do seed precisar de ajuste), helpme-app/meus-favoritos.html (novo), helpme-app/js/telas/meus-favoritos.js (novo), helpme-app/profissional.html, helpme-app/js/telas/perfil-profissional.js, helpme-app/js/telas/navegacao.js, CSS do perfil/da lista
 - **Task Issues previstas:** N/A
 
 ---
