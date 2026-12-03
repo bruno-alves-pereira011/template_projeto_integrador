@@ -13,6 +13,9 @@
     (chips do <template id="modelo-chip-categoria">), #perfil-descricao.
   - Avaliações (US-026): #avaliacoes-carregando, #avaliacoes-vazio, #avaliacoes-erro (+ #btn-recarregar-avaliacoes),
     #lista-avaliacoes (itens do <template id="modelo-avaliacao">) e #avaliacoes-limite (mais de 20).
+    D11 (migration 021): nota e estrelas são públicas; comentário e autor só para quem tem conta. O visitante
+    vê a lista só com estrelas e data, e #avaliacoes-entrar (+ #link-entrar-avaliacoes, que volta para este
+    perfil depois do login).
   - #btn-ligar (tel:) e #btn-whatsapp (wa.me, nova aba). Cada botão some se o número for inválido;
     #contato-indisponivel aparece se os dois sumirem.
   - #acoes-contratacao: recebe o link "Contratar" (US-007), criado pelo JS para visitante e cliente.
@@ -123,7 +126,7 @@
                 <div id="acoes-contratacao" class="acoes-contratacao"></div>
             </section>
 
-            <!-- US-026: avaliações (função avaliacoes_do_profissional, só o primeiro nome do autor). Ficam depois do
+            <!-- US-026: avaliações (função avaliacoes_do_profissional, só o primeiro nome do autor; comentário e autor só para logado, D11). Ficam depois do
                  contato para o "Contratar" não descer com 20 avaliações. Carregam depois do perfil: se falharem, só esta seção avisa. -->
             <section class="perfil-secao" aria-labelledby="titulo-avaliacoes">
                 <h2 id="titulo-avaliacoes">Avaliações</h2>
@@ -135,6 +138,10 @@
                 </div>
                 <ol id="lista-avaliacoes" class="lista-avaliacoes" hidden></ol>
                 <p id="avaliacoes-limite" class="subtitulo" hidden></p>
+                <p id="avaliacoes-entrar" class="subtitulo" hidden>
+                    Os comentários e quem avaliou aparecem para quem tem conta no HelpMe.
+                    <a id="link-entrar-avaliacoes" href="index.html">Entre para ver os comentários</a>
+                </p>
             </section>
         </article>
 

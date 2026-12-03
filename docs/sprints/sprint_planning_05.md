@@ -186,7 +186,7 @@ Ordem: US-022 → US-023 (cadeia do orçamento, 8 pts) e, em paralelo, US-025 �
   - [ ] Conta antiga informa o CPF uma vez; depois não troca
   - [ ] Testes existentes passam sem mudar o seed (NFR23)
 
-**Migration (atualizado em 01/12, depois do replanejamento):** o protótipo foi mesclado na `main` pelo PR #97 e o PO aplicou a **`020_cadastro_seguro.sql`** no banco real em 01/12 (conferido por leitura). Ela já contém tudo de banco da US-029 (CPF, trigger do cadastro, privilégio de coluna, `meu_cpf_mascarado()`, correções do linter) e parte da US-030 e da US-031 (bucket `avatars`, `usuarios.foto_path`, `foto_path` na view). A divisão em três migrations foi abandonada. Falta rodar o roteiro `supabase/testes/020_cadastro_seguro.sql` no SQL Editor (PO). A US-027 passa para **`021_favoritos.sql`**; US-030 e US-031 terão migrations novas só com o que faltar.
+**Migration (atualizado em 01/12, depois do replanejamento):** o protótipo foi mesclado na `main` pelo PR #97 e o PO aplicou a **`020_cadastro_seguro.sql`** no banco real em 01/12 (conferido por leitura). Ela já contém tudo de banco da US-029 (CPF, trigger do cadastro, privilégio de coluna, `meu_cpf_mascarado()`, correções do linter) e parte da US-030 e da US-031 (bucket `avatars`, `usuarios.foto_path`, `foto_path` na view). A divisão em três migrations foi abandonada. Falta rodar o roteiro `supabase/testes/020_cadastro_seguro.sql` no SQL Editor (PO). A US-027 passa para **`021_favoritos.sql`** (em 03/12 renumerada para **`022_favoritos.sql`**: a `021` ficou com o DEBT-015); US-030 e US-031 terão migrations novas só com o que faltar.
 
 **Base de código:** branch `feat/SEC-001-cadastro-seguro`, cujo protótipo já cobre boa parte das duas stories (61 testes passando). O PR é aberto pelo responsável e revisado por outra pessoa antes de Done (action items da Sprint 03 e da Sprint 04).
 
@@ -200,7 +200,7 @@ Ordem: US-022 → US-023 (cadeia do orçamento, 8 pts) e, em paralelo, US-025 �
 | Itens 6 a 19 da banca (DEBT-010) e DEBT-007 | - | Sprint 06 ou dívida técnica dedicada |
 | US-030 — Foto de perfil obrigatória e "Complete seu cadastro" (EPIC-008) | 5 | Sprint 06 (depende da US-029) |
 | US-031 — Foto de perfil nas telas (EPIC-008) | 5 | Sprint 06 ou 07 (depende da US-030) |
-| US-027 — Favoritos | 3 | Sprint 06 (migration renumerada para `021_favoritos.sql`: a `020` foi a do cadastro seguro) |
+| US-027 — Favoritos | 3 | Sprint 06 (migration renumerada para `022_favoritos.sql`: a `020` foi a do cadastro seguro e a `021` a do DEBT-015) |
 
 ---
 
@@ -241,7 +241,7 @@ Ordem: US-022 → US-023 (cadeia do orçamento, 8 pts) e, em paralelo, US-025 �
 | Replanejamento sobe a sprint para 20 pts (capacidade 16) | Médio | Os 15 originais só precisam de revisão; a revisão cruzada vem antes da US-028 e da US-029; nada de story nova depois de 04/12 |
 | US-029 muda o trigger do cadastro: o cadastro antigo (sem CPF) para de funcionar | Alto | PO aplica a migration e publica o front no mesmo momento (NFR24); o PR avisa isso no topo |
 | Política de senha do Supabase Auth só pelo painel (PO) | Médio | Passo listado no Critério 6 da US-028; conferido pela API antes do Done |
-| Colisão de número de migration com a US-027 | Resolvido | A `020_cadastro_seguro` foi aplicada primeiro; US-027 vira `021_favoritos` |
+| Colisão de número de migration com a US-027 | Resolvido | A `020_cadastro_seguro` foi aplicada primeiro e a `021` ficou com o DEBT-015; US-027 vira `022_favoritos` |
 | Protótipo do EPIC-008 mesclado na `main` antes das stories (PR #97) e `020` aplicada | Médio | US-028 e US-029 conferem o código da `main` contra os critérios e corrigem o que faltar; roteiro SQL da `020` rodado pelo PO antes do Done da US-029 |
 
 ---
@@ -253,6 +253,7 @@ Ordem: US-022 → US-023 (cadeia do orçamento, 8 pts) e, em paralelo, US-025 �
 - **2026-12-01 — publicação no GitHub (Nível 1):** o PO revogou a dispensa de 2026-11-06 e publicou o planejamento: Epics #42, #43, #65–#69; US #14–#32 (existentes, títulos alinhados ao local) e #70–#77; DEBT-012 #78; tasks #79–#95 como sub-issues; sprint no Milestone `Sprint: 05`. Labels do repositório (`epic`, `user-story`, `divida-tecnica`, `task`). Os arquivos locais continuam a fonte primária; as issues são espelho. M3-01 a M3-04 (#44–#47) ficam como histórico, citados nas US novas.
 - **2026-12-01 — US-024 entra na sprint (+2 pts):** a condição do planejamento ("entra se sobrar capacidade depois da US-022") foi atendida com a US-022 em Review. Só front, sem migration; breakdown em `docs/tasks/breakdown_US-024.md`.
 - **2026-11-27 — aprovação:** PO aprovou datas (01/12 a 08/12) e escopo (15 pts) no Review & Adjust. Responsáveis das duplas ainda a definir.
+- **2026-12-03 — DEBT-015 entra na sprint (+1 pt), pedido do Lucas; falta o aceite do PO:** a revisão geral achou a tabela `avaliacoes` com leitura pública (o visitante lia `usuario_id` pela API). Decisão D11: nota média, total e estrelas continuam públicos; comentário e quem avaliou só para quem tem conta. Migration `021_avaliacoes_so_logado.sql` + front do perfil, na branch `fix/DEBT-015-avaliacoes-so-logado` (breakdown `docs/tasks/breakdown_DEBT-015.md`). O PO aplica a 021 e publica o front no mesmo momento.
 - **2026-12-03 — US-033 entra na sprint (+5 pts), decisão do PO:** paleta nova e componentes robustos e táteis, definidos no `/impeccable init` (`docs/PRODUCT.md`). `/scope-idea` LIGHT PROCESS (C0 e Review & Adjust aprovados pelo PO). Só aparência, sem migration; branch `feat/US-033-paleta-robusta`. Depois do merge, `/impeccable document` gera o `docs/DESIGN.md`.
 - **2026-12-02 — US-032 e DEBT-014 entram na sprint (+6 pts), decisão do Lucas; falta o aceite do PO:** limpeza do CSS (DEBT-014, 1 pt) e visual "ordem de serviço" (US-032, 5 pts, LIGHT PROCESS). Só aparência, sem migration. A sprint passa de 20 para 26 pts contra capacidade de 16: se o PO não aceitar, as duas voltam para a Sprint 06 sem perda (estão em branches próprias, `refactor/DEBT-014-tokens-css` e `feat/US-032-visual-ordem-servico`).
 - **2026-12-01 — replanejamento:** PO escolheu incluir o primeiro vertical slice do EPIC-008 (US-028 + US-029, 5 pts) nesta sprint, em vez de abrir a Sprint 06, e as atribuiu a Lucas dos Santos Felipe. Origem: `/scope-idea` HEAVY PROCESS de 01/12 (`docs/discovery/helpme-cadastro-seguro.md`, `docs/requirements/helpme-cadastro-seguro.md`, D10).

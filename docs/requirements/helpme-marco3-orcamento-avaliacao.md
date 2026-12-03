@@ -21,7 +21,7 @@ O cliente sabe e aprova o preço dentro do app antes de o serviço ser concluíd
 ### Avaliação (HU04)
 - **FR33** — O **cliente** de uma contratação `concluida` avalia o profissional dela: nota de 1 a 5 e comentário opcional.
 - **FR34** — O cliente edita a própria avaliação daquele profissional (nota e comentário) depois de enviada.
-- **FR35** — O perfil público do profissional lista as avaliações: nota, comentário, **primeiro nome** do autor e data, das mais recentes para as mais antigas. A média e o total (FR03) continuam no topo do perfil.
+- **FR35** — O perfil público do profissional lista as avaliações: nota, comentário, **primeiro nome** do autor e data, das mais recentes para as mais antigas. A média e o total (FR03) continuam no topo do perfil. **Alterado pela D11 (2026-12-03):** média, total, nota e data continuam públicos; comentário e autor só para quem está logado (o visitante vê o convite para entrar).
 
 ## Business / Domain Rules
 - **BR23** — Substitui parcialmente a BR06. Transições da contratação:
