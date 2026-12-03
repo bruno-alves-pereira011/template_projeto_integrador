@@ -53,8 +53,9 @@
     --cor-whatsapp: #1b6e3f;      /* verde escuro (e não o #25D366) para o texto branco ter AA */
     --cor-whatsapp-escura: #145531;
 
-    --fonte-titulo: 'Bricolage Grotesque', system-ui, sans-serif;
-    --fonte-texto: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    /* Plus Jakarta Sans em títulos e texto (US-034); a hierarquia vem do peso e do tamanho. */
+    --fonte-titulo: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --fonte-texto: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
     --raio: 8px;
     --raio-card: 14px;

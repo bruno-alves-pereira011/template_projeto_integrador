@@ -20,6 +20,12 @@
         ],
         "createdAt": "2026-12-03T22:19:56.811Z",
         "reason": "Claude (evidência): #foto-preview nasce com hidden e o src é preenchido pelo JS ao escolher a foto (SEC-001); nunca aparece vazio"
+      },
+      {
+        "rule": "overused-font",
+        "value": "plus jakarta sans",
+        "createdAt": "2026-12-03T23:28:46.249Z",
+        "reason": "user confirmed: PO escolheu Plus Jakarta Sans para o app inteiro em 03/12 (US-034)"
       }
     ]
   }

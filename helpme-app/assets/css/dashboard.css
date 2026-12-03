@@ -680,52 +680,218 @@ body.painel button:focus-visible {
     min-height: 44px;
 }
 
-/* Perfil do profissional */
-.perfil-profissional {
+/* =========================================================
+   PERFIL DO PROFISSIONAL EM LAYOUT BENTO (US-034) — profissional.html
+   Cabeçalho com faixa verde e avatar sobreposto; grade com o contato fixo à direita
+   (computador) ou numa barra fixa embaixo (celular). Cores da US-033.
+   ========================================================= */
+.perfil-profissional,
+.perfil-esqueleto {
     display: flex;
     flex-direction: column;
     gap: 1.25rem;
-    max-width: 720px;
-    padding: 1.5rem;
+    max-width: 1080px;
+}
+
+/* "Voltar" como pílula discreta */
+.link-voltar-pilula {
+    margin: 0 0 1.25rem;
+    padding: 0 1rem 0 0.7rem;
     border: 1px solid var(--cor-borda);
-    border-radius: 14px;
+    border-radius: 999px;
+    background: var(--cor-branco);
+    color: var(--cor-texto);
+    font-size: 0.92rem;
+    box-shadow: 0 1px 2px rgba(9, 9, 11, 0.05);
+    transition: border-color 0.15s, background 0.15s;
+}
+
+.link-voltar-pilula svg {
+    color: var(--cor-primaria);
+}
+
+.link-voltar-pilula:hover {
+    text-decoration: none;
+    border-color: var(--cor-borda-campo);
+    background: #f4f4f5;
+}
+
+/* ---------- Cabeçalho ---------- */
+.perfil-hero {
+    overflow: hidden;
+    border: 1px solid var(--cor-borda);
+    border-radius: 16px;
     background: var(--cor-branco);
     box-shadow: var(--sombra-card);
 }
 
-.perfil-cabecalho {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    min-width: 0;
+.perfil-hero-faixa {
+    height: 104px;
+    background: linear-gradient(120deg, var(--cor-primaria-escura) 0%, var(--cor-primaria) 100%);
 }
 
+.perfil-hero-corpo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.75rem 1.25rem;
+    padding: 0 1.5rem 1.5rem;
+}
+
+/* Iniciais na cor da categoria principal; a borda branca separa o avatar da faixa. */
 .perfil-avatar {
-    width: 64px;
-    height: 64px;
-    font-size: 1.3rem;
+    flex-shrink: 0;
+    width: 112px;
+    height: 112px;
+    margin-top: -56px;
+    border: 5px solid var(--cor-branco);
+    font-size: 2rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    box-shadow: 0 8px 20px -8px rgba(9, 9, 11, 0.4);
 }
 
 .perfil-identificacao {
     display: flex;
+    flex: 1 1 260px;
     flex-direction: column;
-    gap: 0.25rem;
+    gap: 0.35rem;
     min-width: 0;
+    padding-top: 1rem;
 }
 
 .perfil-identificacao h1 {
     margin: 0;
     font-family: var(--fonte-titulo);
-    font-size: 1.5rem;
+    font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.1rem);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
     color: var(--cor-texto);
     overflow-wrap: anywhere;
 }
 
+.selo-verificado {
+    display: inline-flex;
+    align-self: flex-start;
+    align-items: center;
+    gap: 0.35rem;
+    margin: 0 0 0.15rem;
+    padding: 0.2rem 0.65rem 0.2rem 0.5rem;
+    border: 1px solid var(--cor-primaria-borda);
+    border-radius: 999px;
+    background: var(--cor-primaria-clara);
+    color: var(--cor-primaria-escura);
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.perfil-local {
+    margin: 0;
+}
+
+.perfil-nota-linha {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0;
+}
+
+.perfil-nota-icone {
+    flex-shrink: 0;
+    color: var(--cor-estrela);
+}
+
+/* ---------- Grade e cards ---------- */
+.perfil-grade,
+.perfil-principal {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+    align-content: start;
+    min-width: 0;
+}
+
+.perfil-bento .perfil-secao {
+    min-width: 0;
+    padding: 1.25rem 1.4rem;
+    border: 1px solid var(--cor-borda);
+    border-radius: 16px;
+    background: var(--cor-branco);
+    box-shadow: var(--sombra-card);
+}
+
 .perfil-secao h2 {
-    margin: 0 0 0.5rem;
+    margin: 0 0 0.85rem;
     font-family: var(--fonte-titulo);
-    font-size: 1rem;
+    font-size: 1.05rem;
+    font-weight: 700;
     color: var(--cor-texto);
+}
+
+.perfil-bento .aviso-perfil-proprio {
+    margin: 0;
+}
+
+/* Blocos de carregamento no formato do perfil */
+.esqueleto-hero          { height: 220px; border-radius: 16px; }
+.perfil-esqueleto-contato { height: 200px; border-radius: 16px; }
+.esqueleto-avaliacao     { height: 76px; border-radius: 12px; }
+
+/* Caixas suaves para "sem avaliações", "sem telefone" e erro das avaliações */
+.estado-suave {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem 0.75rem;
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--cor-borda);
+    border-radius: 12px;
+    background: #fafafa;
+    color: var(--cor-texto-suave);
+}
+
+.estado-suave svg {
+    flex-shrink: 0;
+}
+
+.estado-suave p {
+    flex: 1 1 200px;
+    margin: 0;
+}
+
+.estado-suave-erro {
+    border-color: var(--cor-erro-borda);
+    background: var(--cor-erro-fundo);
+    color: var(--cor-erro-texto);
+}
+
+/* Duas colunas só quando cabe: barra lateral (240px) + conteúdo + contato (340px). */
+@media (min-width: 1100px) {
+    .perfil-grade {
+        grid-template-columns: minmax(0, 1fr) 340px;
+        grid-template-areas: "principal contato";
+        align-items: start;
+    }
+
+    .perfil-principal,
+    .perfil-esqueleto-principal {
+        grid-area: principal;
+    }
+
+    .perfil-contato,
+    .perfil-esqueleto-contato {
+        grid-area: contato;
+    }
+
+    .perfil-contato {
+        position: sticky;
+        top: 1.5rem;
+    }
+
+    .perfil-hero-faixa {
+        height: 128px;
+    }
 }
 
 .perfil-descricao {
@@ -745,10 +911,10 @@ body.painel button:focus-visible {
 }
 
 .item-avaliacao {
-    padding: 0.75rem 0.9rem;
+    padding: 0.85rem 1rem;
     border: 1px solid var(--cor-borda);
-    border-radius: 10px;
-    background: var(--cor-branco);
+    border-radius: 12px;
+    background: #fafafa;
 }
 
 .item-avaliacao-topo {
@@ -807,6 +973,21 @@ body.painel button:focus-visible {
     color: var(--cor-primaria-escura);
 }
 
+/* Serviços do perfil: chip com um visto verde no fim (US-034) */
+.perfil-bento .chip-categoria {
+    padding: 0.3rem 0.7rem 0.3rem 0.3rem;
+    border: 1px solid var(--cor-primaria-borda);
+}
+
+.perfil-bento .chip-categoria::after {
+    content: "";
+    width: 16px;
+    height: 16px;
+    background: var(--cor-primaria);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
 .chip-categoria-sigla {
     display: grid;
     place-items: center;
@@ -820,7 +1001,7 @@ body.painel button:focus-visible {
     color: #fff;
 }
 
-/* Botões de contato: grandes e fáceis de tocar */
+/* Botões de contato: grandes, táteis, com sombra na cor do botão (US-034) */
 .acoes-contato {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
@@ -832,15 +1013,22 @@ body.painel button:focus-visible {
     align-items: center;
     justify-content: center;
     gap: 0.6rem;
-    min-height: 52px;
+    min-height: 56px;
     padding: 0.8rem 1.25rem;
-    border-radius: 10px;
+    border-radius: 12px;
     font-size: 1.05rem;
     font-weight: 700;
     color: #fff;
     text-decoration: none;
     box-shadow: var(--sombra-botao);
-    transition: background 0.15s, box-shadow 0.15s, transform 0.1s;
+    transition: background 0.15s, box-shadow 0.2s, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Sobe no hover (só com mouse) e afunda ao pressionar */
+@media (hover: hover) {
+    .btn-contato:hover {
+        transform: translateY(-2px);
+    }
 }
 
 .btn-contato:active {
@@ -852,19 +1040,125 @@ body.painel button:focus-visible {
 .btn-contato-ligar {
     background: var(--cor-destaque);
     color: var(--cor-texto);
+    box-shadow: 0 1px 1px rgba(9, 9, 11, 0.14), 0 8px 18px -8px rgba(234, 88, 12, 0.7);
 }
 
 .btn-contato-ligar:hover {
     background: var(--cor-destaque-hover);
 }
 
-/* Verde escuro (e não o #25D366 da marca) para o texto branco ter contraste AA */
+/* Verde escuro (e não o #25D366 da marca) para o texto branco ter contraste AA (6,9:1) */
 .btn-contato-whatsapp {
     background: var(--cor-whatsapp);
+    box-shadow: 0 1px 1px rgba(9, 9, 11, 0.14), 0 8px 18px -8px rgba(27, 110, 63, 0.75);
 }
 
 .btn-contato-whatsapp:hover {
     background: var(--cor-whatsapp-escura);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .btn-contato:hover,
+    .btn-contato:active {
+        transform: none;
+    }
+}
+
+/* Celular: Ligar/WhatsApp numa barra fixa embaixo; topo com desfoque (o conteúdo passa por baixo). */
+@media (max-width: 760px) {
+    .perfil-pagina .sidebar {
+        position: sticky;
+        top: 0;
+        z-index: 18;
+        background: transparent;
+    }
+
+    /* Vidro num pseudo-elemento: backdrop-filter na própria .sidebar prenderia a barra de abas
+       (position: fixed, filha dela) no topo. */
+    .perfil-pagina .sidebar::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background: rgba(255, 255, 255, 0.88);
+        -webkit-backdrop-filter: blur(10px);
+        backdrop-filter: blur(10px);
+    }
+
+    .perfil-pagina .perfil-contato .acoes-contato {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 19;
+        display: flex;
+        gap: 0.6rem;
+        padding: 0.6rem 0.75rem calc(0.6rem + env(safe-area-inset-bottom));
+        border-top: 1px solid var(--cor-borda);
+        background: rgba(255, 255, 255, 0.92);
+        -webkit-backdrop-filter: blur(10px);
+        backdrop-filter: blur(10px);
+        box-shadow: 0 -6px 18px -10px rgba(9, 9, 11, 0.25);
+    }
+
+    .perfil-pagina .perfil-contato .btn-contato {
+        flex: 1 1 0;
+        min-width: 0;
+        min-height: 52px;
+        padding: 0.7rem 0.75rem;
+    }
+
+    /* Logado (cliente/profissional), a barra de abas fica embaixo: o contato sobe para cima dela. */
+    body.perfil-pagina:has(.sidebar-menu[data-menu-papel] > .menu-item + .menu-item) .perfil-contato .acoes-contato {
+        bottom: calc(68px + env(safe-area-inset-bottom));
+    }
+
+    /* Sem telefone válido, não há barra (a caixa "sem telefone" fica no card). */
+    .perfil-pagina .acoes-contato:not(:has(.btn-contato:not([hidden]))) {
+        display: none;
+    }
+
+    /* Espaço para a barra não cobrir o fim da página */
+    body.perfil-pagina:has(.btn-contato:not([hidden])) .conteudo {
+        padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+    }
+
+    /* No celular o card de contato fica leve: o título só para o leitor de tela. */
+    .perfil-bento .perfil-contato {
+        padding: 0;
+        border: 0;
+        background: none;
+        box-shadow: none;
+    }
+
+    .perfil-bento .perfil-contato h2 {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+    }
+
+    .perfil-bento .perfil-hero-corpo {
+        padding: 0 1.1rem 1.25rem;
+    }
+
+    .perfil-bento .perfil-avatar {
+        width: 96px;
+        height: 96px;
+        margin-top: -48px;
+        font-size: 1.7rem;
+    }
+
+    .perfil-bento .perfil-secao {
+        padding: 1.1rem 1.15rem;
+    }
+
+    /* Ligar/WhatsApp saíram do fluxo (barra fixa): o "Contratar" encosta no cabeçalho. */
+    .perfil-bento .perfil-contato .acoes-contratacao {
+        margin-top: 0;
+    }
 }
 
 .acoes-contratacao:empty {
@@ -886,16 +1180,6 @@ body.painel button:focus-visible {
 .feed-vazio a.btn-secundario {
     margin-top: 1rem;
     text-decoration: none;
-}
-
-@media (max-width: 760px) {
-    .perfil-profissional {
-        padding: 1.1rem;
-    }
-
-    .perfil-identificacao h1 {
-        font-size: 1.3rem;
-    }
 }
 
 /* Logo da barra lateral também é link: área de toque mínima de 44px (NFR04) */
