@@ -63,7 +63,7 @@
     margin: 0;
     font-family: var(--fonte-titulo);
     font-size: 1.05rem;
-    color: var(--cor-primaria-escura);
+    color: var(--cor-texto);
 }
 
 .card-admin p {
@@ -412,7 +412,7 @@ body.painel .btn-secundario {
     margin: 0;
     font-family: var(--fonte-titulo);
     font-size: 1.25rem;
-    color: var(--cor-primaria-escura);
+    color: var(--cor-texto);
 }
 
 .indicadores-cabecalho p {
@@ -609,7 +609,7 @@ body.painel .btn-secundario {
     min-width: 0;
     font-family: var(--fonte-titulo);
     font-size: 1.05rem;
-    color: var(--cor-primaria-escura);
+    color: var(--cor-texto);
     overflow-wrap: anywhere;
 }
 
@@ -750,7 +750,7 @@ body.painel .btn-secundario {
     margin: 0 0 0.25rem;
     font-family: var(--fonte-titulo);
     font-size: 1.15rem;
-    color: var(--cor-primaria-escura);
+    color: var(--cor-texto);
 }
 
 .form-categoria {
@@ -881,7 +881,7 @@ body.painel .btn-secundario {
     margin: 0;
     font-family: var(--fonte-titulo);
     font-size: 1.05rem;
-    color: var(--cor-primaria-escura);
+    color: var(--cor-texto);
     overflow-wrap: anywhere;
 }
 

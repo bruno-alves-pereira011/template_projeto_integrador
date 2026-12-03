@@ -32,7 +32,7 @@ input[type="datetime-local"] {
 .resumo-profissional .resumo-nome {
     font-family: var(--fonte-titulo);
     font-weight: 700;
-    color: var(--cor-primaria-escura);
+    color: var(--cor-texto);
 }
 
 .resumo-profissional .resumo-local {
@@ -52,7 +52,7 @@ input[type="datetime-local"] {
     margin: 0 0 0.75rem;
     font-family: var(--fonte-titulo);
     font-size: 1.15rem;
-    color: var(--cor-primaria-escura);
+    color: var(--cor-texto);
 }
 
 .contador-grupo {
@@ -62,7 +62,7 @@ input[type="datetime-local"] {
 
 .card-numero {
     font-weight: 700;
-    color: var(--cor-primaria-escura);
+    color: var(--cor-texto);
 }
 
 .acoes-card {
@@ -216,8 +216,16 @@ input[type="datetime-local"] {
     padding: 0.6rem 0.75rem;
     border: 1px solid var(--cor-primaria);
     border-radius: 8px;
+    background: var(--cor-branco);
     color: var(--cor-primaria);
     font-weight: 700;
+    box-shadow: var(--sombra-botao);
+    transition: background 0.15s, box-shadow 0.15s, transform 0.1s;
+}
+
+.link-card:active {
+    transform: translateY(1px);
+    box-shadow: var(--sombra-botao-apertado);
 }
 
 .link-card:hover {
@@ -410,7 +418,7 @@ input[type="datetime-local"] {
 }
 
 .estrelas-avaliacao {
-    color: var(--cor-estrela); /* contraste 5,6:1 no branco; o laranja da marca (#e07b33) fica abaixo de 3:1 */
+    color: var(--cor-estrela); /* contraste 5,6:1 no branco; o laranja da marca (#ea580c) fica em 3,6:1, abaixo do AA para texto */
     letter-spacing: 1px;
 }
 

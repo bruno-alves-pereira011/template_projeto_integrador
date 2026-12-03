@@ -110,7 +110,7 @@ body.painel *::after {
     margin: 0;
     font-family: var(--fonte-titulo);
     font-size: 1.6rem;
-    color: var(--cor-primaria-escura);
+    color: var(--cor-texto);
 }
 
 .subtitulo {
@@ -123,14 +123,22 @@ body.painel *::after {
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
+    min-height: 44px;
     padding: 0.6rem 1rem;
-    border: 1px solid var(--cor-borda);
+    border: 1px solid var(--cor-borda-campo);
     border-radius: 8px;
     background: var(--cor-branco);
     font: inherit;
-    font-weight: 600;
-    color: var(--cor-primaria);
+    font-weight: 700;
+    color: var(--cor-primaria-escura);
     cursor: pointer;
+    box-shadow: var(--sombra-botao);
+    transition: border-color 0.15s, box-shadow 0.15s, transform 0.1s;
+}
+
+.btn-secundario:active:not(:disabled) {
+    transform: translateY(1px);
+    box-shadow: var(--sombra-botao-apertado);
 }
 
 .btn-secundario:hover {
@@ -154,7 +162,7 @@ body.painel *::after {
     border: 1px solid var(--cor-borda);
     border-radius: 12px;
     background: var(--cor-branco);
-    box-shadow: 0 1px 2px rgba(16, 40, 36, 0.05);
+    box-shadow: var(--sombra-card);
 }
 /* Sem efeito de hover: o card de pedido não é um link (só os botões dentro dele são).
    Antes ele "subia" e parecia clicável (DEBT-014). */
@@ -204,7 +212,7 @@ body.painel *::after {
     margin: 0;
     font-size: 0.88rem;
     font-weight: 600;
-    color: var(--cor-primaria-escura);
+    color: var(--cor-texto);
 }
 
 .card-descricao {
@@ -241,6 +249,13 @@ body.painel *::after {
     font-weight: 700;
     color: #fff;
     cursor: pointer;
+    box-shadow: var(--sombra-botao);
+    transition: background 0.15s, box-shadow 0.15s, transform 0.1s;
+}
+
+.btn-aceitar:active:not(:disabled) {
+    transform: translateY(1px);
+    box-shadow: var(--sombra-botao-apertado);
 }
 
 .btn-aceitar:hover {
@@ -304,7 +319,7 @@ body.painel *::after {
     margin: 0 0 0.4rem;
     font-family: var(--fonte-titulo);
     font-size: 1.15rem;
-    color: var(--cor-primaria-escura);
+    color: var(--cor-texto);
 }
 
 .feed-vazio p {
@@ -384,7 +399,7 @@ body.painel *::after {
     border-left: 4px solid var(--cor-destaque);
     border-radius: 12px;
     background: var(--cor-branco);
-    box-shadow: 0 1px 2px rgba(16, 40, 36, 0.05);
+    box-shadow: var(--sombra-card);
 }
 
 .aviso-pedido-icone {
@@ -470,14 +485,14 @@ body.painel *::after {
     border: 1px solid var(--cor-borda);
     border-radius: 12px;
     background: var(--cor-branco);
-    box-shadow: 0 1px 2px rgba(16, 40, 36, 0.05);
+    box-shadow: var(--sombra-card);
     color: inherit;
     text-decoration: none;
     transition: box-shadow 0.15s, transform 0.15s;
 }
 
 .card-categoria:hover {
-    box-shadow: 0 6px 18px rgba(16, 40, 36, 0.09);
+    box-shadow: 0 6px 18px rgba(9, 9, 11, 0.09);
     transform: translateY(-2px);
 }
 
@@ -485,7 +500,7 @@ body.painel *::after {
     margin: 0;
     font-family: var(--fonte-titulo);
     font-size: 1.1rem;
-    color: var(--cor-primaria-escura);
+    color: var(--cor-texto);
 }
 
 .card-categoria-descricao {
@@ -621,14 +636,14 @@ body.painel button:focus-visible {
     border: 1px solid var(--cor-borda);
     border-radius: 12px;
     background: var(--cor-branco);
-    box-shadow: 0 1px 2px rgba(16, 40, 36, 0.05);
+    box-shadow: var(--sombra-card);
     color: inherit;
     text-decoration: none;
     transition: box-shadow 0.15s, transform 0.15s;
 }
 
 .card-profissional:hover {
-    box-shadow: 0 6px 18px rgba(16, 40, 36, 0.09);
+    box-shadow: 0 6px 18px rgba(9, 9, 11, 0.09);
     transform: translateY(-2px);
 }
 
@@ -640,7 +655,7 @@ body.painel button:focus-visible {
     margin: 0;
     font-family: var(--fonte-titulo);
     font-size: 1.1rem;
-    color: var(--cor-primaria-escura);
+    color: var(--cor-texto);
     overflow-wrap: anywhere;
 }
 
@@ -675,7 +690,7 @@ body.painel button:focus-visible {
     border: 1px solid var(--cor-borda);
     border-radius: 14px;
     background: var(--cor-branco);
-    box-shadow: 0 1px 2px rgba(16, 40, 36, 0.05);
+    box-shadow: var(--sombra-card);
 }
 
 .perfil-cabecalho {
@@ -702,7 +717,7 @@ body.painel button:focus-visible {
     margin: 0;
     font-family: var(--fonte-titulo);
     font-size: 1.5rem;
-    color: var(--cor-primaria-escura);
+    color: var(--cor-texto);
     overflow-wrap: anywhere;
 }
 
@@ -710,7 +725,7 @@ body.painel button:focus-visible {
     margin: 0 0 0.5rem;
     font-family: var(--fonte-titulo);
     font-size: 1rem;
-    color: var(--cor-primaria-escura);
+    color: var(--cor-texto);
 }
 
 .perfil-descricao {
@@ -824,14 +839,23 @@ body.painel button:focus-visible {
     font-weight: 700;
     color: #fff;
     text-decoration: none;
+    box-shadow: var(--sombra-botao);
+    transition: background 0.15s, box-shadow 0.15s, transform 0.1s;
 }
 
+.btn-contato:active {
+    transform: translateY(1px);
+    box-shadow: var(--sombra-botao-apertado);
+}
+
+/* "Ligar" é a ação de emergência: laranja, com texto escuro (branco no laranja não tem AA). */
 .btn-contato-ligar {
-    background: var(--cor-primaria);
+    background: var(--cor-destaque);
+    color: var(--cor-texto);
 }
 
 .btn-contato-ligar:hover {
-    background: var(--cor-primaria-escura);
+    background: var(--cor-destaque-hover);
 }
 
 /* Verde escuro (e não o #25D366 da marca) para o texto branco ter contraste AA */
@@ -856,7 +880,7 @@ body.painel button:focus-visible {
     margin: 0 0 0.4rem;
     font-family: var(--fonte-titulo);
     font-size: 1.15rem;
-    color: var(--cor-primaria-escura);
+    color: var(--cor-texto);
 }
 
 .feed-vazio a.btn-secundario {
@@ -1023,7 +1047,7 @@ body.painel .quadro-servicos .card-categoria:focus-visible {
         padding: 4px 4px calc(4px + env(safe-area-inset-bottom));
         border-top: 1px solid var(--cor-borda);
         background: var(--cor-branco);
-        box-shadow: 0 -4px 16px rgba(16, 40, 36, 0.06);
+        box-shadow: 0 -4px 16px rgba(9, 9, 11, 0.06);
     }
 
     /* Visitante: o menu só tem "Início" (o logo já leva para lá). Sem barra. */

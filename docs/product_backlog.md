@@ -164,6 +164,7 @@ Use `Spec`, `Contract` e `BDD` para rastrear os artefatos tecnicos quando a User
 | ID | Issue | Titulo | Story Points | Status | Sprint | Spec | Contract | BDD |
 |----|-------|--------|--------------|--------|--------|------|----------|-----|
 | US-032 | - | Visual "ordem de serviço": linha do serviço, quadro de serviços, abas no celular e carregamento em blocos (`docs/stories/US-032_visual-ordem-de-servico.md`) | 5 | Review | Sprint 05 | - | - | - |
+| US-033 | - | Paleta nova (fundo branco, texto `#09090B`, botões verde `#047857` e laranja `#EA580C`) e componentes robustos e táteis (`docs/stories/US-033_paleta-nova-componentes-robustos.md`) | 5 | Review | Sprint 05 | - | - | - |
 
 ---
 
