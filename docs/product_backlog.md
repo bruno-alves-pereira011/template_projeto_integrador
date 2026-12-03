@@ -153,7 +153,7 @@ Use `Spec`, `Contract` e `BDD` para rastrear os artefatos tecnicos quando a User
 | ID | Issue | Titulo | Story Points | Status | Sprint | Spec | Contract | BDD |
 |----|-------|--------|--------------|--------|--------|------|----------|-----|
 | US-028 | - | Senha forte no cadastro e na redefinicao de senha | 2 | Review | Sprint 05 | - | - | - |
-| US-029 | - | CPF obrigatorio no cadastro | 3 | To Do | Sprint 05 | - | - | - |
+| US-029 | - | CPF obrigatorio no cadastro | 3 | Review | Sprint 05 | - | - | - |
 | US-030 | - | Foto de perfil obrigatoria e tela "Complete seu cadastro" (depende da US-029) | 5 | To Do | - | - | - | - |
 | US-031 | - | Foto de perfil nas telas do app (depende da US-030) | 5 | To Do | - | - | - | - |
 
