@@ -100,7 +100,7 @@ Padrão visual atual (`auth.css`): campo CPF logo depois do e-mail; no perfil, o
 ### Dependencias
 
 - [ ] PO aplica a migration no SQL Editor e publica o front no mesmo momento (NFR24).
-- [x] Número da migration: `020_cadastro_seguro.sql`, já aplicada (US-027 vira `021`).
+- [x] Número da migration: `020_cadastro_seguro.sql`, já aplicada (US-027 vira `022`; a `021` ficou com o DEBT-015).
 - [ ] PO roda `supabase/testes/020_cadastro_seguro.sql` no SQL Editor (todas as linhas "ok").
 
 ### Consideracoes de Performance

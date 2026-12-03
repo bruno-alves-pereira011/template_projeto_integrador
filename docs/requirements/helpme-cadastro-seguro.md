@@ -26,7 +26,7 @@ Toda conta nova tem CPF válido e único, foto de perfil e senha forte. O CPF fi
 ### Onde a foto aparece
 - **FR49** — Perfil público do profissional (`profissional.html`) e cards da lista de profissionais (`profissionais.html`).
 - **FR50** — Telas da contratação: na lista "Minhas contratações", no detalhe (`espera-cliente.html`, `servico-andamento.html`) e no chat (`contratacao.html`), a foto **da outra parte** (o cliente vê a do profissional e o profissional vê a do cliente).
-- **FR51** — Lista pública de avaliações do perfil (US-026): a foto do autor ao lado do primeiro nome.
+- **FR51** — Lista de avaliações do perfil (US-026): a foto do autor ao lado do primeiro nome. Desde a D11 (2026-12-03) o autor só aparece para quem está logado, então o visitante não vê a foto de quem avaliou.
 - **FR52** — Quem não tem foto (só contas que já existem) aparece com um avatar padrão com a inicial do nome, no mesmo tamanho, para a tela não "pular".
 
 ## Business / Domain Rules

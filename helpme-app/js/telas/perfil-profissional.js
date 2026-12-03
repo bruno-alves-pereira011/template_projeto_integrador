@@ -17,6 +17,10 @@
 //   "Próprio perfil" é decidido pelo id da sessão, que existe mesmo se a leitura do papel falhar.
 // - US-026: lista as até 20 avaliações mais recentes pela função avaliacoes_do_profissional (só o primeiro
 //   nome do autor, NFR15). Carregam DEPOIS do perfil aparecer: se demorarem ou falharem, só a seção avisa.
+// - D11 (migration 021): nota média, total e as estrelas de cada avaliação são públicos; o comentário e
+//   quem avaliou, só para quem tem conta. Para o visitante a função devolve `comentario` e `autor` NULL
+//   (com sessão, o autor nunca é NULL): a lista mostra só estrelas e data, e um convite "Entre para ver
+//   os comentários e quem avaliou", com volta para este perfil depois do login.
 // DEPENDE DE: supabase-config.js, categorias.js, telefone.js, sessao.js e navegacao.js carregados antes deste arquivo.
 // Tudo fica dentro de uma IIFE para não criar variáveis globais (evita colidir com outros scripts).
 
@@ -153,7 +157,22 @@
         el('avaliacoes-vazio').hidden = estado !== 'vazio';
         el('avaliacoes-erro').hidden = estado !== 'erro';
         el('lista-avaliacoes').hidden = estado !== 'lista';
-        if (estado !== 'lista') el('avaliacoes-limite').hidden = true;
+        if (estado !== 'lista') {
+            el('avaliacoes-limite').hidden = true;
+            el('avaliacoes-entrar').hidden = true;
+        }
+    }
+
+    // D11: com sessão o banco sempre manda o autor (nome vazio vira "Cliente"); sem sessão, manda NULL.
+    // Então a lista "sem autor" é a do visitante: só estrelas e data.
+    function listaDeVisitante(avaliacoes) {
+        return avaliacoes.every((av) => av.autor === null || av.autor === undefined);
+    }
+
+    // Login com volta para este mesmo perfil (o ?voltar= é validado por voltarSeguro em sessao.js).
+    function linkEntrarComVolta() {
+        const voltar = voltarSeguro('profissional.html' + window.location.search);
+        return voltar ? `${PAGINA_LOGIN}?voltar=${encodeURIComponent(voltar)}` : PAGINA_LOGIN;
     }
 
     // Nunca lança: a falha fica só nesta seção (o resto do perfil já está na tela).
@@ -174,6 +193,10 @@
 
             el('lista-avaliacoes').replaceChildren(...avaliacoes.map(montarAvaliacao));
             mostrarAvaliacoes('lista');
+
+            const visitante = listaDeVisitante(avaliacoes);
+            if (visitante) el('link-entrar-avaliacoes').href = linkEntrarComVolta();
+            el('avaliacoes-entrar').hidden = !visitante;
 
             // A média e o total do topo contam todas; a lista mostra as 20 mais recentes.
             const total = Number(prof.total_avaliacoes) || 0;
@@ -196,7 +219,10 @@
         estrelas.textContent = '★'.repeat(nota) + '☆'.repeat(5 - nota);
         estrelas.setAttribute('aria-label', `Nota ${nota} de 5`);
 
-        item.querySelector('.item-avaliacao-autor').textContent = (av.autor || '').trim() || 'Cliente';
+        // D11: visitante recebe autor NULL e não vê quem avaliou (o comentário NULL já some logo abaixo).
+        const autor = item.querySelector('.item-avaliacao-autor');
+        if (av.autor === null || av.autor === undefined) autor.remove();
+        else autor.textContent = av.autor.trim() || 'Cliente';
 
         const data = item.querySelector('.item-avaliacao-data');
         const quando = new Date(av.criada_em);
