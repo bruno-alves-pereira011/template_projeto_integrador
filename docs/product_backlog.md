@@ -157,6 +157,14 @@ Use `Spec`, `Contract` e `BDD` para rastrear os artefatos tecnicos quando a User
 | US-030 | - | Foto de perfil obrigatoria e tela "Complete seu cadastro" (depende da US-029) | 5 | To Do | - | - | - | - |
 | US-031 | - | Foto de perfil nas telas do app (depende da US-030) | 5 | To Do | - | - | - | - |
 
+#### Polimento visual (sem epic)
+
+**Origem:** retomada do DEBT-005 ("o polimento visual pode voltar como story própria, com teste visual"). `/scope-idea` LIGHT PROCESS em 2026-12-02 (C0 e Review & Adjust aprovados pelo Lucas); depende do DEBT-014.
+
+| ID | Issue | Titulo | Story Points | Status | Sprint | Spec | Contract | BDD |
+|----|-------|--------|--------------|--------|--------|------|----------|-----|
+| US-032 | - | Visual "ordem de serviço": linha do serviço, quadro de serviços, abas no celular e carregamento em blocos (`docs/stories/US-032_visual-ordem-de-servico.md`) | 5 | Review | Sprint 05 | - | - | - |
+
 ---
 
 ## Technical Debt & Bugs

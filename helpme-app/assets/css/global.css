@@ -21,7 +21,10 @@
     --cor-primaria-clara: #e3eeec;
     --cor-primaria-borda: #b9d4cf;
     --cor-destaque: #e07b33;      /* foco e detalhes; não use em texto (contraste baixo) */
-    --cor-fundo: #f5f5f3;
+    --cor-fundo: #f2f4f0;         /* papel cinza-esverdeado (US-032) */
+    --cor-via-amarela: #fff4c7;   /* via de cópia do talão: só no orçamento */
+    --cor-via-amarela-borda: #e8d78f;
+    --cor-risco: #c9d2ce;         /* linhas da ficha */
     --cor-branco: #ffffff;
     --cor-borda: #e4e6e4;
     --cor-texto: #1d2b29;
@@ -47,7 +50,7 @@
     --cor-whatsapp: #1b6e3f;      /* verde escuro (e não o #25D366) para o texto branco ter AA */
     --cor-whatsapp-escura: #145531;
 
-    --fonte-titulo: 'Manrope', system-ui, sans-serif;
+    --fonte-titulo: 'Bricolage Grotesque', system-ui, sans-serif;
     --fonte-texto: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
     --raio: 8px;
@@ -216,4 +219,51 @@ textarea:focus {
 
 [hidden] {
     display: none !important;
+}
+
+/* Esconde o texto na tela, mas o leitor de tela ainda lê (usado em todas as telas — US-032). */
+.visualmente-oculto {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+/* ==========================================
+   CARREGAMENTO EM BLOCOS (US-032)
+   O texto "Carregando..." fica para o leitor de tela (role="status"); na tela aparecem
+   blocos cinza no formato do conteúdo que vai chegar.
+   ========================================== */
+.esqueleto {
+    display: grid;
+    gap: 0.75rem;
+}
+
+.esqueleto-bloco {
+    display: block;
+    border-radius: var(--raio);
+    background: linear-gradient(90deg, #e6eae6 0%, #f1f3f0 50%, #e6eae6 100%) 0 0 / 200% 100%;
+    animation: esqueletoBrilho 1.4s ease-in-out infinite;
+}
+
+.esqueleto-linha  { height: 72px; }
+.esqueleto-card   { height: 180px; border-radius: var(--raio-card); }
+.esqueleto-ficha  { height: 240px; border-radius: var(--raio-card); }
+.esqueleto-texto  { height: 1rem; width: 60%; }
+
+.esqueleto-grade {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    gap: 1rem;
+}
+
+@keyframes esqueletoBrilho {
+    from { background-position: 100% 0; }
+    to   { background-position: -100% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .esqueleto-bloco { animation: none; }
 }

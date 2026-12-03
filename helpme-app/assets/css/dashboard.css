@@ -521,15 +521,7 @@ body.painel *::after {
    HOME PÚBLICA: ESTADOS, ACESSIBILIDADE E TOQUE (US-001)
    ========================================================= */
 
-/* Esconde o texto na tela, mas o leitor de tela ainda lê (label da busca) */
-.visualmente-oculto {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
-}
+/* .visualmente-oculto foi para o global.css (US-032): as telas sem dashboard.css também usam. */
 
 /* Botão "Tentar novamente" dentro do aviso de erro */
 .feed-vazio .btn-secundario {
@@ -910,4 +902,168 @@ body.painel button:focus-visible {
     color: inherit;
     text-decoration: underline;
     margin-left: 0.25rem;
+}
+
+/* =========================================================
+   VISUAL "ORDEM DE SERVIÇO" (US-032)
+   ========================================================= */
+
+/* Título da página: a fonte de títulos é a voz do app, então ele é grande e apertado. */
+.conteudo-cabecalho h1 {
+    font-size: clamp(1.75rem, 1.2rem + 2vw, 2.5rem);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+}
+
+.conteudo-cabecalho .subtitulo {
+    font-size: 1rem;
+}
+
+/* ---------- Quadro de serviços (home-cliente.html) ----------
+   Uma lista de linhas, não uma grade de cards: o cliente lê de cima a baixo procurando o nome. */
+.barra-busca,
+.quadro-servicos,
+.quadro-esqueleto {
+    max-width: 880px;
+}
+
+.quadro-servicos {
+    display: block;
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-card);
+    background: var(--cor-branco);
+    overflow: hidden;
+}
+
+.quadro-servicos:empty {
+    display: none;
+}
+
+.quadro-servicos .card-categoria {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.9rem 1.1rem;
+    border: 0;
+    border-bottom: 1px solid var(--cor-borda);
+    border-radius: 0;
+    box-shadow: none;
+    transition: background 0.15s;
+}
+
+.quadro-servicos .card-categoria:last-child {
+    border-bottom: 0;
+}
+
+.quadro-servicos .card-categoria:hover {
+    background: var(--cor-primaria-clara);
+    box-shadow: none;
+    transform: none;
+}
+
+/* O contorno de foco fica por dentro: o quadro corta o que passa da borda. */
+body.painel .quadro-servicos .card-categoria:focus-visible {
+    outline-offset: -3px;
+}
+
+/* A sigla é a etiqueta do serviço: quadrada, grande, na cor da categoria. */
+.quadro-servicos .avatar-categoria {
+    width: 52px;
+    height: 52px;
+    border-radius: 12px;
+    font-size: 1.1rem;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+}
+
+.linha-servico-textos {
+    min-width: 0;
+}
+
+.quadro-servicos .card-categoria-nome {
+    font-size: 1.15rem;
+    line-height: 1.2;
+}
+
+.quadro-servicos .card-categoria-descricao {
+    margin-top: 0.15rem;
+    font-size: 0.95rem;
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.linha-servico-seta {
+    color: var(--cor-texto-suave);
+    transition: transform 0.15s, color 0.15s;
+}
+
+.quadro-servicos .card-categoria:hover .linha-servico-seta {
+    color: var(--cor-primaria);
+    transform: translateX(3px);
+}
+
+/* ---------- Celular: barra de abas embaixo (cliente e profissional) ----------
+   Só no menu montado por js/telas/navegacao.js ([data-menu-papel]); o admin não muda.
+   "Entrar"/"Sair" fica no topo, longe do polegar (o "Sair" era tocado sem querer — DEBT-013). */
+@media (max-width: 760px) {
+    .sidebar-menu[data-menu-papel] {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 20;
+        order: initial;
+        width: auto;
+        flex-wrap: nowrap;
+        gap: 2px;
+        padding: 4px 4px calc(4px + env(safe-area-inset-bottom));
+        border-top: 1px solid var(--cor-borda);
+        background: var(--cor-branco);
+        box-shadow: 0 -4px 16px rgba(16, 40, 36, 0.06);
+    }
+
+    /* Visitante: o menu só tem "Início" (o logo já leva para lá). Sem barra. */
+    .sidebar-menu[data-menu-papel]:not(:has(> .menu-item + .menu-item)) {
+        display: none;
+    }
+
+    body.painel:has(.sidebar-menu[data-menu-papel] > .menu-item + .menu-item) {
+        padding-bottom: calc(68px + env(safe-area-inset-bottom));
+    }
+
+    .sidebar-menu[data-menu-papel] .menu-item {
+        flex: 1 1 0;
+        min-width: 0;
+        min-height: 56px;
+        flex-direction: column;
+        justify-content: center;
+        gap: 2px;
+        padding: 6px 2px;
+        border-radius: 10px;
+        font-size: 0.75rem;
+        line-height: 1.2;
+        white-space: nowrap;
+    }
+
+    /* Rótulo curto na tela; o completo continua no texto do link para o leitor de tela. */
+    .sidebar-menu[data-menu-papel] .menu-item[data-curto] .menu-rotulo {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+    }
+
+    .sidebar-menu[data-menu-papel] .menu-item[data-curto]::after {
+        content: attr(data-curto);
+        content: attr(data-curto) / "";
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
 }

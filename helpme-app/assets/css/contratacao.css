@@ -419,3 +419,228 @@ input[type="datetime-local"] {
     white-space: pre-wrap;
     overflow-wrap: anywhere;
 }
+
+/* ==========================================
+   VISUAL "ORDEM DE SERVIÇO" (US-032) — servico-andamento.html
+   A tela vira uma ficha de talão: cabeçalho com o número, etapas no topo,
+   linhas de ficha, via amarela no orçamento e o carimbo de concluído.
+   ========================================== */
+.login-container.ordem-servico {
+    max-width: 720px;
+}
+
+.ficha-cabecalho {
+    margin-bottom: 20px;
+}
+
+.ficha-titulo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 16px;
+}
+
+.ficha-cabecalho h1 {
+    font-size: clamp(1.5rem, 1.15rem + 1.5vw, 2rem);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+}
+
+.ficha-numero {
+    font-weight: 700;
+    color: var(--cor-texto-suave);
+    font-variant-numeric: tabular-nums;
+}
+
+.ficha-cabecalho > p {
+    max-width: 60ch;
+    margin-top: 6px;
+    color: var(--cor-texto-suave);
+}
+
+/* ---------- Etapas (é uma sequência de verdade, por isso numerada) ---------- */
+.linha-servico {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: etapa;
+}
+
+.linha-servico li {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding-right: 6px;
+    counter-increment: etapa;
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--cor-texto-suave);
+}
+
+/* Trilho até a próxima etapa */
+.linha-servico li:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 13px;
+    left: 30px;
+    right: 2px;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--cor-risco);
+}
+
+.linha-servico li[data-estado="feita"]:not(:last-child)::after {
+    background: var(--cor-primaria);
+}
+
+.etapa-marca {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border: 2px solid var(--cor-risco);
+    border-radius: 50%;
+    background: var(--cor-branco);
+    font-family: var(--fonte-titulo);
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: var(--cor-texto-suave);
+}
+
+.etapa-marca::before {
+    content: counter(etapa);
+}
+
+.linha-servico li[data-estado="feita"] {
+    color: var(--cor-texto);
+}
+
+.linha-servico li[data-estado="feita"] .etapa-marca {
+    border-color: var(--cor-primaria);
+    background: var(--cor-primaria);
+    color: #fff;
+}
+
+.linha-servico li[data-estado="feita"] .etapa-marca::before {
+    content: "✓";
+}
+
+.linha-servico li[data-estado="atual"] {
+    color: var(--cor-primaria-escura);
+    font-weight: 700;
+}
+
+.linha-servico li[data-estado="atual"] .etapa-marca {
+    border-color: var(--cor-primaria);
+    color: var(--cor-primaria);
+    box-shadow: 0 0 0 4px var(--cor-primaria-clara);
+}
+
+.linha-servico li[data-estado="pulada"] .etapa-marca::before {
+    content: "–";
+}
+
+.linha-servico li[data-estado="pulada"] .etapa-nome {
+    text-decoration: line-through;
+}
+
+/* ---------- Ficha: linhas como num formulário de papel ---------- */
+.ordem-servico .detalhe-contratacao {
+    gap: 0;
+    padding: 2px 16px;
+}
+
+.ordem-servico .detalhe-contratacao > div {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--cor-risco);
+}
+
+.ordem-servico .detalhe-contratacao > div:last-child {
+    border-bottom: 0;
+}
+
+@media (min-width: 520px) {
+    .ordem-servico .detalhe-contratacao > div {
+        display: grid;
+        grid-template-columns: 11rem minmax(0, 1fr);
+        align-items: baseline;
+        gap: 12px;
+    }
+
+    .ordem-servico .detalhe-contratacao dd {
+        margin: 0;
+    }
+}
+
+/* ---------- Carimbo "Concluído" (decorativo; o status está no texto) ----------
+   Fica na linha "Status", à direita do selo: no fluxo, nunca por cima de texto. */
+.dd-status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+}
+
+.carimbo {
+    margin: 4px 6px 4px auto;
+    display: inline-grid;
+    justify-items: center;
+    padding: 4px 14px 6px;
+    border: 4px double var(--cor-ok-texto);
+    border-radius: 6px;
+    background: transparent;      /* tinta: o texto de baixo continua legível */
+    mix-blend-mode: multiply;
+    color: var(--cor-ok-texto);
+    font-family: var(--fonte-titulo);
+    font-size: 1.3rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    line-height: 1.1;
+    transform: rotate(-8deg);
+    opacity: 0.9;
+    pointer-events: none;
+}
+
+.carimbo-data {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Só quando a tela viu a conclusão acontecer (js/telas/servico-andamento.js). */
+.carimbo.carimbando {
+    animation: carimbar 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
+}
+
+@keyframes carimbar {
+    0%   { opacity: 0;   transform: rotate(-8deg) scale(1.9); }
+    60%  { opacity: 0.9; transform: rotate(-8deg) scale(0.94); }
+    100% { opacity: 0.9; transform: rotate(-8deg) scale(1); }
+}
+
+/* ---------- Via amarela: só o orçamento (é a via que fica com o cliente) ---------- */
+.bloco-orcamento.via-amarela {
+    border-color: var(--cor-via-amarela-borda);
+    border-top: 2px dashed var(--cor-via-amarela-borda);
+    background: var(--cor-via-amarela);
+}
+
+@media (max-width: 400px) {
+    .linha-servico li {
+        font-size: 0.8rem;
+    }
+
+    .carimbo {
+        font-size: 1.05rem;
+        padding: 3px 10px 5px;
+    }
+}
