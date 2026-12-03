@@ -300,7 +300,7 @@
             ? categoriasPorSlug[slugOrigem]
             : categoriasPorSlug[slugs[0]];
         if (categoriaPrincipal && categoriaPrincipal.cor) {
-            el('perfil-iniciais').style.setProperty('--cor-categoria', categoriaPrincipal.cor);
+            pintarSigla(el('perfil-iniciais'), categoriaPrincipal.cor); // cor + tinta legível (DEBT-016)
         }
 
         preencherCategorias(slugs, categoriasPorSlug);
@@ -321,7 +321,7 @@
 
             sigla.textContent = categoria && categoria.sigla ? categoria.sigla : slug.slice(0, 2).toUpperCase();
             if (categoria && categoria.cor) {
-                sigla.style.setProperty('--cor-categoria', categoria.cor);
+                pintarSigla(sigla, categoria.cor);
             }
             chip.querySelector('.chip-categoria-nome').textContent = categoria ? categoria.nome : slug;
 
