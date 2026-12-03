@@ -11,6 +11,7 @@
 **Behavior change:** YES (API: o visitante perde a tabela `avaliacoes` e recebe a lista sem comentário e sem autor; tela: convite para entrar)
 **GitHub Epic Issue:** - (dívida técnica, sem Epic)
 **GitHub Parent US Issue:** - (pendente: publicar com `/scrumaidev-publish-github-planning`)
+**Pull Request:** [#106](https://github.com/bruno-alves-pereira011/template_projeto_integrador/pull/106) (branch `fix/DEBT-015-avaliacoes-so-logado`)
 **GitHub Sprint Container:** Milestone [Sprint: 05](https://github.com/bruno-alves-pereira011/template_projeto_integrador/milestone/1)
 
 ---
@@ -77,7 +78,7 @@
 | A12 | Sem avaliações | Média NULL, total 0 | PO |
 | A13 | Profissional pendente, funções chamadas direto pela API | Média NULL, total 0, lista vazia | PO |
 | T (`debt015_telas.mjs`) | Perfil: visitante (estrelas e data sem autor/comentário, média no topo, convite com volta), logado (autor e comentário como texto; nome vazio vira "Cliente"), sem avaliações, erro da função; cards da lista com nota | 12/12 | Done |
-| Regressão | `sec001_telas.mjs` | 30/30 | Done |
+| Regressão | `sec001_telas.mjs` | 30/30 (38/38 depois do merge com a `main`, que trouxe os testes da US-029) | Done |
 | Regressão | `contratacao_telas.mjs` (com `HELPME_SENHA`, banco real) | - | PO |
 
 ---
@@ -100,4 +101,5 @@
   - Funções `security definer` com `search_path` vazio e nomes com schema; a autoconferência da migration confere isso.
   - Front: só `textContent` e atributos; o `?voltar=` passa por `voltarSeguro()` (sem open redirect) e vai com `encodeURIComponent`.
   - **Risco aceito (registrar com o PO):** qualquer pessoa pode criar uma conta e então ver comentário e primeiro nome. A D11 protege contra raspagem anônima e contra a ligação cliente → profissional pelo `usuario_id`, não contra quem se cadastra. Isso continua coerente com a NFR15: só o primeiro nome, sem id.
-- 2026-12-03: **Definition of Done.** Feito: critérios implementados, roteiro escrito, testes de tela e regressão sem login, documentação (`supabase/README.md`, D11, backlog, US-026, US-031, requisitos), dispensa de Spec, Contract e BDD registrada. Pendente: issue no GitHub (`/scrumaidev-publish-github-planning`), commit, PR com o Behavior change, code review por outra pessoa, PO aplicar a 021 com o front e rodar o roteiro A1–A13, `contratacao_telas.mjs` com `HELPME_SENHA`, aceite da D11.
+- 2026-12-03: **Definition of Done.** Feito: critérios implementados, roteiro escrito, testes de tela e regressão sem login, documentação (`supabase/README.md`, D11, backlog, US-026, US-031, requisitos), dispensa de Spec, Contract e BDD registrada. Pendente: issue no GitHub (`/scrumaidev-publish-github-planning`), code review por outra pessoa, PO aplicar a 021 com o front e rodar o roteiro A1–A13, `contratacao_telas.mjs` com `HELPME_SENHA`, aceite da D11.
+- 2026-12-03: **PR [#106](https://github.com/bruno-alves-pereira011/template_projeto_integrador/pull/106) aberto** (Behavior change YES). Antes, a branch recebeu a `main` (US-029 #105, US-032, US-033, DEBT-014): conflitos só em documentos (backlog, Sprint 05, US-029), resolvidos mantendo os dois lados. Depois do merge: `debt015_telas.mjs` 12/12 e `sec001_telas.mjs` 38/38.
