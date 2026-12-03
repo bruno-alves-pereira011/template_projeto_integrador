@@ -10,8 +10,8 @@
 **BDD associado:** N/A (roteiro SQL `supabase/testes/021_avaliacoes_so_logado.sql` + teste de tela com banco simulado)
 **Behavior change:** YES (API: o visitante perde a tabela `avaliacoes` e recebe a lista sem comentário e sem autor; tela: convite para entrar)
 **GitHub Epic Issue:** - (dívida técnica, sem Epic)
-**GitHub Parent US Issue:** - (pendente: publicar com `/scrumaidev-publish-github-planning`)
-**Pull Request:** [#106](https://github.com/bruno-alves-pereira011/template_projeto_integrador/pull/106) (branch `fix/DEBT-015-avaliacoes-so-logado`)
+**GitHub Parent US Issue:** [#109](https://github.com/bruno-alves-pereira011/template_projeto_integrador/issues/109) (tasks #110 a #113)
+**Pull Request:** [#106](https://github.com/bruno-alves-pereira011/template_projeto_integrador/pull/106) (branch `fix/DEBT-015-avaliacoes-so-logado`), mesclado na `main` em 2026-12-03
 **GitHub Sprint Container:** Milestone [Sprint: 05](https://github.com/bruno-alves-pereira011/template_projeto_integrador/milestone/1)
 
 ---
@@ -101,5 +101,6 @@
   - Funções `security definer` com `search_path` vazio e nomes com schema; a autoconferência da migration confere isso.
   - Front: só `textContent` e atributos; o `?voltar=` passa por `voltarSeguro()` (sem open redirect) e vai com `encodeURIComponent`.
   - **Risco aceito (registrar com o PO):** qualquer pessoa pode criar uma conta e então ver comentário e primeiro nome. A D11 protege contra raspagem anônima e contra a ligação cliente → profissional pelo `usuario_id`, não contra quem se cadastra. Isso continua coerente com a NFR15: só o primeiro nome, sem id.
-- 2026-12-03: **Definition of Done.** Feito: critérios implementados, roteiro escrito, testes de tela e regressão sem login, documentação (`supabase/README.md`, D11, backlog, US-026, US-031, requisitos), dispensa de Spec, Contract e BDD registrada. Pendente: issue no GitHub (`/scrumaidev-publish-github-planning`), code review por outra pessoa, PO aplicar a 021 com o front e rodar o roteiro A1–A13, `contratacao_telas.mjs` com `HELPME_SENHA`, aceite da D11.
+- 2026-12-03: **Definition of Done.** Feito: critérios implementados, roteiro escrito, testes de tela e regressão sem login, documentação (`supabase/README.md`, D11, backlog, US-026, US-031, requisitos), dispensa de Spec, Contract e BDD registrada. Pendente: code review por outra pessoa, PO aplicar a 021 com o front e rodar o roteiro A1–A13, `contratacao_telas.mjs` com `HELPME_SENHA`, aceite da D11.
 - 2026-12-03: **PR [#106](https://github.com/bruno-alves-pereira011/template_projeto_integrador/pull/106) aberto** (Behavior change YES). Antes, a branch recebeu a `main` (US-029 #105, US-032, US-033, DEBT-014): conflitos só em documentos (backlog, Sprint 05, US-029), resolvidos mantendo os dois lados. Depois do merge: `debt015_telas.mjs` 12/12 e `sec001_telas.mjs` 38/38.
+- 2026-12-03: **Issues e merge.** Issue pai [#109](https://github.com/bruno-alves-pereira011/template_projeto_integrador/issues/109) e tasks #110 a #113 no milestone Sprint: 05. O PR #106 foi mesclado na `main` e a `021` já está no banco real: pela API, sem login, `GET /rest/v1/avaliacoes` responde `42501 permission denied` e `rpc/media_avaliacoes` responde. Depois entrou o #107 (US-034, perfil em layout bento); na `main` resultante, `debt015_telas.mjs` 12/12 e `sec001_telas.mjs` 38/38. Continua com o PO: roteiro A1–A13, `contratacao_telas.mjs` com `HELPME_SENHA` e aceite da D11.
