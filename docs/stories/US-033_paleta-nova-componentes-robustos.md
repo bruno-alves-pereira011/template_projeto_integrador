@@ -104,5 +104,5 @@ Fora do escopo, registrado para depois: a sigla do **Eletricista** (texto branco
 - [x] Proposta visual aprovada pelo PO (Review & Adjust)
 - [ ] Code review por quem não escreveu o código
 - [x] Critérios comuns de mobile e acessibilidade verificados
-- [ ] `docs/DESIGN.md` gerado depois do merge (`/impeccable document`)
+- [x] `docs/DESIGN.md` gerado depois do merge (`/impeccable document`, 2026-12-03, já com a fonte e o perfil da US-034)
 - [ ] Aprovação do Product Owner
