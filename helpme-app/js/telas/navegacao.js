@@ -1,14 +1,19 @@
-// NAVEGAÇÃO POR PAPEL (navegacao.js) — DEBT-009
-// OBJETIVO: o menu lateral mostra os caminhos de quem está logado, e o "Voltar" das telas não cria
-// um vaivém no histórico do navegador.
+// NAVEGAÇÃO POR PAPEL (navegacao.js) — DEBT-009, barra de topo da US-036
+// OBJETIVO: o menu da barra de topo mostra os caminhos de quem está logado, e o "Voltar" das telas
+// não cria um vaivém no histórico do navegador.
 // POR QUÊ: antes todos os links das páginas públicas levavam a home-cliente.html. O profissional que
 // abria o próprio perfil público só tinha saídas para a home do cliente e ficava preso entre as duas
 // telas. E o "Voltar" era um link comum: empilhava a página anterior de novo, e o botão voltar do
 // navegador trazia o usuário de volta à tela que ele tinha acabado de deixar.
 // COMO USAR (no HTML):
-//   <nav class="sidebar-menu" data-menu-papel>   o menu é montado AQUI, a partir de ITENS_MENU (uma lista
+//   <nav class="topo-links" data-menu-papel>      o menu é montado AQUI, a partir de ITENS_MENU (uma lista
 //       só para todas as páginas). O que estiver dentro do <nav> no HTML é o que fica se este script não rodar.
-//   <a ... data-menu-conta>                       vira "Entrar" (visitante) ou o botão "Sair" (#btn-sair).
+//   <a ... data-menu-conta>                       vira "Entrar" + "Cadastrar-se" (visitante) ou o botão
+//                                                 "Sair" (#btn-sair).
+//   <button data-menu-abrir aria-controls="id">   botão ☰ do celular: abre e fecha o painel com esse id
+//                                                 (Esc fecha, o Tab fica preso no menu aberto).
+// No <body>, a classe com-abas marca cliente e profissional logados: no celular, o CSS (topo.css) põe
+// os links numa barra de abas embaixo (US-032) em vez do ☰.
 //   data-sair-para="pagina.html" no <nav>         para onde o "Sair" leva (páginas que exigem login).
 //                                                 Sem ele, o "Sair" recarrega a página, agora como visitante.
 //   data-voltar-historico em um link              se a entrada anterior DESTA aba for o destino do link,
@@ -16,6 +21,69 @@
 // O menu é só visual: quem decide o acesso é exigirSessao (js/servicos/sessao.js) e o RLS do banco.
 // DEPENDE DE (nesta ordem): js/servicos/supabase-config.js -> js/servicos/sessao.js -> este arquivo.
 // Global criada aqui (NÃO redeclarar): montarNavegacao.
+
+
+// Menu ☰ da barra de topo no celular (US-036). Independe do Supabase: liga mesmo com a biblioteca fora do ar.
+// Sem JS o botão fica escondido e o painel aparece aberto (topo.css só o esconde com .topo--js).
+(function ligarMenuDoTopo() {
+    'use strict';
+
+    const topo = document.querySelector('.topo');
+    const botao = topo ? topo.querySelector('[data-menu-abrir]') : null;
+    const painel = botao ? document.getElementById(botao.getAttribute('aria-controls')) : null;
+    if (!painel) return;
+
+    topo.classList.add('topo--js');
+    botao.hidden = false;
+
+    const aberto = () => botao.getAttribute('aria-expanded') === 'true';
+
+    function definir(abrir) {
+        botao.setAttribute('aria-expanded', String(abrir));
+        botao.setAttribute('aria-label', abrir ? 'Fechar menu' : 'Abrir menu');
+        topo.classList.toggle('topo--aberto', abrir);
+    }
+
+    // O que dá para focar na barra agora (a marca, os itens do painel, o tema e o próprio ☰).
+    function focaveis() {
+        return [...topo.querySelectorAll('a[href], button:not([disabled])')].filter((el) => {
+            const r = el.getBoundingClientRect();
+            return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden';
+        });
+    }
+
+    botao.addEventListener('click', () => definir(!aberto()));
+
+    document.addEventListener('keydown', (evento) => {
+        if (!aberto()) return;
+
+        if (evento.key === 'Escape') {
+            definir(false);
+            botao.focus();
+            return;
+        }
+
+        // Tab e Shift+Tab ficam presos na barra enquanto o menu está aberto.
+        if (evento.key !== 'Tab') return;
+        const lista = focaveis();
+        if (lista.length === 0) return;
+        const posicao = lista.indexOf(document.activeElement);
+        const proximo = evento.shiftKey
+            ? lista[posicao <= 0 ? lista.length - 1 : posicao - 1]
+            : lista[posicao === -1 || posicao === lista.length - 1 ? 0 : posicao + 1];
+        evento.preventDefault();
+        proximo.focus();
+    });
+
+    // Clique fora da barra fecha.
+    document.addEventListener('click', (evento) => {
+        if (aberto() && evento.target instanceof Node && !topo.contains(evento.target)) definir(false);
+    });
+
+    // Passou para a largura de computador: o painel vira a barra normal, então o estado "aberto" sai.
+    const largo = window.matchMedia('(min-width: 860px)');
+    largo.addEventListener('change', () => { if (largo.matches) definir(false); });
+})();
 
 
 // Lê o papel de quem está vendo e monta o menu. Chamadas repetidas devolvem a mesma promessa.
@@ -46,7 +114,6 @@ const montarNavegacao = (function () {
         painel: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
         editar: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
         publico: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
-        entrar: '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/>',
         sair: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/>'
     };
 
@@ -152,11 +219,21 @@ const montarNavegacao = (function () {
 
     function criarConta(info) {
         if (info.papel === 'visitante') {
+            const conta = document.createElement('div');
+            conta.className = 'topo-conta';
+
             const entrar = document.createElement('a');
             entrar.href = PAGINA_LOGIN;
             entrar.className = 'menu-item menu-sair';
-            entrar.append(criarIcone('entrar'), document.createTextNode('Entrar'));
-            return entrar;
+            entrar.textContent = 'Entrar';
+
+            const cadastrar = document.createElement('a');
+            cadastrar.href = 'cadastro.html';
+            cadastrar.className = 'btn btn-primario';
+            cadastrar.textContent = 'Cadastrar-se';
+
+            conta.append(entrar, cadastrar);
+            return conta;
         }
 
         const sair = document.createElement('button');
@@ -171,6 +248,9 @@ const montarNavegacao = (function () {
     // Monta o menu e o "Entrar"/"Sair" para o papel. 'carregando' = há sessão salva e o papel ainda vem do banco.
     function aplicar(info) {
         uidMostrado = info.uid;
+
+        // Celular: cliente e profissional usam a barra de abas embaixo; os outros, o menu ☰ (topo.css).
+        document.body.classList.toggle('com-abas', info.papel === 'cliente' || info.papel === 'profissional');
 
         const nav = document.querySelector('[data-menu-papel]');
         if (nav) {

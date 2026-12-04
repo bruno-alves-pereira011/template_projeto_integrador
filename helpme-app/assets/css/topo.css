@@ -1,0 +1,287 @@
+/*
+  BARRA DE TOPO (topo.css) — US-036
+  OBJETIVO: a barra de cima das páginas de diretório (Serviços, lista de profissionais, perfil público e
+  Minhas contratações), no lugar da barra lateral. O admin continua com a lateral (dashboard.css/admin.css).
+  ESTRUTURA (HTML das 4 páginas; o menu é montado por js/telas/navegacao.js):
+    header.topo > .topo-conteudo > a.marca, #menu-principal.topo-painel (nav.topo-links[data-menu-papel]
+    + [data-menu-conta]), .botao-tema, .botao-menu[data-menu-abrir]
+  TRÊS MODOS:
+    - computador (≥ 860px): tudo numa linha;
+    - celular com JS (.topo--js): o painel fica escondido e desce pelo ☰ (.topo--aberto);
+    - celular, cliente/profissional logado (body.com-abas, < 760px): links numa barra de abas fixa
+      embaixo (US-032), "Sair" no topo e sem ☰.
+  Sem JS, o painel aparece aberto, numa segunda linha.
+  Só usa tokens do global.css.
+*/
+
+/* A barra lateral reservava a coluna da esquerda; aqui a página é uma coluna só. */
+body.pagina-topo {
+    display: block;
+}
+
+.topo {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: var(--cor-superficie);
+    border-bottom: 1px solid var(--cor-borda);
+    box-shadow: var(--sombra-suave);
+}
+
+.topo-conteudo {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 68px;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0.5rem clamp(1rem, 4vw, 2rem);
+}
+
+.topo .marca {
+    flex-shrink: 0;
+    margin-right: 0.75rem;
+}
+
+.topo-painel {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+/* ---------- Links (Início e os do papel) ---------- */
+.topo-links {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin-right: auto;
+}
+
+/* Reaproveita .menu-item (dashboard.css), mas sem a largura e o fundo da lateral. */
+.topo .menu-item {
+    width: auto;
+    min-height: 44px;
+    padding: 0.55rem 0.9rem;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+/* No computador o ícone não aparece: só o texto. Os ícones são da barra de abas do celular. */
+.topo-links .menu-item svg {
+    display: none;
+}
+
+.topo .menu-item.ativo {
+    background: var(--cor-primaria-clara);
+    color: var(--cor-primaria-escura);
+}
+
+/* ---------- Conta: Entrar + Cadastrar-se, ou Sair ---------- */
+.topo-conta {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.topo .menu-sair {
+    margin: 0;
+    border-top: none;
+    padding-top: 0.55rem;
+}
+
+.topo-conta .btn {
+    padding: 0.6rem 1.1rem;
+    white-space: nowrap;
+}
+
+/* ---------- Botão ☰ (só no celular) ---------- */
+.botao-menu {
+    display: none;
+    place-items: center;
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid var(--cor-borda);
+    border-radius: 999px;
+    background: var(--cor-superficie);
+    color: var(--cor-texto);
+    cursor: pointer;
+}
+
+.botao-menu:hover {
+    background: var(--cor-superficie-2);
+    border-color: var(--cor-borda-campo);
+}
+
+.topo .menu-item:focus-visible,
+.topo .btn:focus-visible,
+.botao-menu:focus-visible,
+.topo .marca:focus-visible {
+    outline: 3px solid var(--cor-primaria);
+    outline-offset: 2px;
+}
+
+/* ==========================================
+   CELULAR E TABLET (< 860px): menu ☰
+   ========================================== */
+@media (max-width: 859px) {
+    .topo .marca {
+        margin-right: auto;
+    }
+
+    .topo--js .botao-menu {
+        display: inline-grid;
+    }
+
+    /* Sem JS: o painel aparece aberto, numa segunda linha. */
+    .topo-conteudo {
+        flex-wrap: wrap;
+    }
+
+    .topo-painel {
+        order: 3;
+        flex-basis: 100%;
+        flex-wrap: wrap;
+    }
+
+    .topo-links {
+        flex-wrap: wrap;
+    }
+
+    /* Com JS: o painel só aparece aberto pelo ☰, descendo da barra. */
+    .topo--js .topo-painel {
+        display: none;
+    }
+
+    .topo--js.topo--aberto .topo-painel {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.75rem;
+        padding: 0.75rem clamp(1rem, 4vw, 2rem) 1rem;
+        background: var(--cor-superficie);
+        border-bottom: 1px solid var(--cor-borda);
+        box-shadow: var(--sombra-flutuante);
+    }
+
+    .topo--aberto .topo-links {
+        flex-direction: column;
+        align-items: stretch;
+        margin: 0;
+    }
+
+    .topo--aberto .topo-links .menu-item {
+        border-radius: var(--raio);
+    }
+
+    .topo--aberto .topo-conta {
+        padding-top: 0.75rem;
+        border-top: 1px solid var(--cor-borda);
+    }
+
+    .topo--aberto .topo-conta > * {
+        flex: 1;
+        justify-content: center;
+    }
+
+    .conteudo {
+        padding: 1.5rem 1rem;
+    }
+}
+
+/* ==========================================
+   CELULAR, CLIENTE OU PROFISSIONAL LOGADO (< 760px): barra de abas embaixo (US-032)
+   "Sair" fica no topo, longe do polegar (o "Sair" era tocado sem querer — DEBT-013).
+   ========================================== */
+@media (max-width: 759px) {
+    body.com-abas .botao-menu {
+        display: none;
+    }
+
+    /* O painel não se esconde: os links viram a barra fixa e o "Sair" fica na linha da marca. */
+    body.com-abas .topo-painel,
+    body.com-abas .topo--js .topo-painel {
+        position: static;
+        display: flex;
+        order: 0;
+        flex: 0 0 auto;
+        flex-basis: auto;
+        padding: 0;
+        border: none;
+        box-shadow: none;
+        background: none;
+    }
+
+    body.com-abas .topo-links {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 20;
+        flex-direction: row;
+        flex-wrap: nowrap;
+        align-items: stretch;
+        gap: 2px;
+        margin: 0;
+        padding: 4px 4px calc(4px + env(safe-area-inset-bottom));
+        border-top: 1px solid var(--cor-borda);
+        background: var(--cor-superficie);
+        box-shadow: var(--sombra-barra-baixo);
+    }
+
+    body.com-abas {
+        padding-bottom: calc(68px + env(safe-area-inset-bottom));
+    }
+
+    body.com-abas .topo-links .menu-item {
+        flex: 1 1 0;
+        min-width: 0;
+        min-height: 56px;
+        flex-direction: column;
+        justify-content: center;
+        gap: 2px;
+        padding: 6px 2px;
+        border-radius: var(--raio);
+        font-size: 0.75rem;
+        line-height: 1.2;
+    }
+
+    body.com-abas .topo-links .menu-item svg {
+        display: block;
+    }
+
+    /* Rótulo curto na tela; o completo continua no texto do link para o leitor de tela. */
+    body.com-abas .topo-links .menu-item[data-curto] .menu-rotulo {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+    }
+
+    body.com-abas .topo-links .menu-item[data-curto]::after {
+        content: attr(data-curto);
+        content: attr(data-curto) / "";
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+}
+
+/* ==========================================
+   COMPUTADOR (≥ 860px): o ☰ não existe
+   ========================================== */
+@media (min-width: 860px) {
+    .botao-menu {
+        display: none !important;
+    }
+}
