@@ -88,7 +88,7 @@ function renderizarCategorias(textoBusca) {
         // textContent (e não innerHTML) impede que um texto do banco vire HTML/script na página
         const avatar = card.querySelector('.avatar-categoria');
         avatar.textContent = categoria.sigla;
-        avatar.style.setProperty('--cor-categoria', categoria.cor);
+        pintarSigla(avatar, categoria.cor); // cor + tinta legível (DEBT-016)
 
         card.querySelector('.card-categoria-nome').textContent = categoria.nome;
         card.querySelector('.card-categoria-descricao').textContent = categoria.descricao || '';

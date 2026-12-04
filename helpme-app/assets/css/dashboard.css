@@ -183,7 +183,7 @@ body.painel *::after {
     background: var(--cor-categoria, var(--cor-primaria));
     font-family: var(--fonte-titulo);
     font-weight: 700;
-    color: #fff;
+    color: var(--cor-categoria-tinta, #fff);
 }
 
 .card-titulo {
@@ -998,7 +998,7 @@ body.painel button:focus-visible {
     font-family: var(--fonte-titulo);
     font-size: 0.78rem;
     font-weight: 700;
-    color: #fff;
+    color: var(--cor-categoria-tinta, #fff);
 }
 
 /* Botões de contato: grandes, táteis, com sombra na cor do botão (US-034) */

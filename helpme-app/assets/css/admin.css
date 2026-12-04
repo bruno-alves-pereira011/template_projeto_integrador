@@ -866,8 +866,8 @@ body.painel .btn-secundario {
     width: 44px;
     height: 44px;
     border-radius: 10px;
-    background: var(--cor-primaria);
-    color: #fff;
+    background: var(--cor-categoria, var(--cor-primaria));
+    color: var(--cor-categoria-tinta, #fff);
     font-weight: 700;
     letter-spacing: 0.02em;
 }
