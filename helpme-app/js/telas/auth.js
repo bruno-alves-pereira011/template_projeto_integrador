@@ -1,5 +1,5 @@
 // LOGIN E CADASTRO (auth.js) — US-004
-// Usado por index.html (login) e cadastro.html (cadastro). Cada parte só roda se o formulário existir.
+// Usado por entrar.html (login) e cadastro.html (cadastro). Cada parte só roda se o formulário existir.
 // Também é carregado por redefinir-senha.html (US-011), que usa só os utilitários de window.HelpMeAuth.
 // DEPENDE DE (nesta ordem): CDN supabase-js -> js/servicos/supabase-config.js -> js/servicos/sessao.js.
 // O roteamento pós-login fica em destinoDoUsuario() (js/servicos/sessao.js), não aqui:
@@ -115,7 +115,7 @@
     }
 
     // ==========================================
-    // LOGIN (index.html)
+    // LOGIN (entrar.html)
     // ==========================================
     const formLogin = document.getElementById('login-form');
 
@@ -290,7 +290,7 @@
             // dos metadados em seguida (não fica no Auth nem no token).
             const opcoes = { data: { nome: dados.nome, tipo_usuario: dados.tipo, telefone: dados.telefone || null, cpf: dados.cpf } };
             if (/^https?:$/.test(window.location.protocol)) {
-                opcoes.emailRedirectTo = new URL('index.html?confirmado=1', window.location.href).href;
+                opcoes.emailRedirectTo = new URL('entrar.html?confirmado=1', window.location.href).href;
             }
 
             try {

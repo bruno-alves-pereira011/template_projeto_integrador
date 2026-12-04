@@ -42,7 +42,7 @@ Aplicável porque o behavior change é YES.
 
 | Task | O que | Critério de conclusão | Estimativa | Depende de | Status |
 |---|---|---|---|---|---|
-| TASK-001 | Login em `entrar.html` e repasse dos links antigos | `entrar.html` com o login de hoje; `PAGINA_LOGIN`, `emailRedirectTo`, fim da redefinição e todos os links "Entrar"/"Sair" apontando para ele; `index.html` repassando `?confirmado`, `?senha`, `?voltar` e `#access_token`/`#error` (Critérios 1 e 2); testes de tela que abrem o login ajustados e passando | 1 pt | - | To Do |
+| TASK-001 | Login em `entrar.html` e repasse dos links antigos | `entrar.html` com o login de hoje; `PAGINA_LOGIN`, `emailRedirectTo`, fim da redefinição e todos os links "Entrar"/"Sair" apontando para ele; `index.html` repassando `?confirmado`, `?senha`, `?voltar` e `#access_token`/`#error` (Critérios 1 e 2); testes de tela que abrem o login ajustados e passando | 1 pt | - | Done |
 | TASK-002 | Estrutura e visual da home | `index.html` com a barra de topo e as seções da 5.6 (hero, categorias, Como funciona, Por que, profissional, Sobre nós, rodapé) em `home.css`, só com tokens do `global.css`; ordem de serviço de exemplo etiquetada; usável sem JS (Critérios 5 a 7, parte estática) | 1,5 pt | TASK-001 | To Do |
 | TASK-003 | Dados reais e busca | `home.js`: até 3 profissionais (ordem nota → total → recente, com foto ou iniciais, sem contato) e os casos sem avaliação, sem profissional e com o Supabase fora do ar; categorias ativas com erro e "Tentar de novo"; busca por categoria; `home-cliente.html?busca=` e `cadastro.html?tipo=profissional` (Critérios 3 a 5) | 1,5 pt | TASK-002 | To Do |
 | TASK-004 | Movimento, acessibilidade, testes e PR | Hover e fade com `IntersectionObserver`, desligados com `prefers-reduced-motion`; `us037_home.mjs` completo; regressões passando (Critério 8); capturas em `docs/tasks/capturas_US-037/`; PR com o passo do PO no topo (Critério 9) | 1 pt | TASK-003 | To Do |
@@ -61,3 +61,5 @@ Os testes de cada task entram junto com ela, em `supabase/testes/us037_home.mjs`
 ## Notas
 
 - 2026-12-03: breakdown criado depois da aprovação da story. Os resultados entram aqui ao fim de cada task.
+- 2026-12-03: a branch foi rebaseada sobre `feat/US-036-barra-topo` (PR aberto), porque a home usa a barra de topo da US-036. Depois do merge da US-036, rebasear sobre a `main`.
+- 2026-12-03, TASK-001: `git mv index.html entrar.html`; `PAGINA_LOGIN`, `emailRedirectTo`, fim da redefinição e todos os links Entrar apontam para `entrar.html`. O `index.html` novo tem o repasse no `<head>` (`?confirmado`, `?senha`, `?voltar`, `?code` e `#access_token`/`#error`, com `location.replace`). Testes antigos ajustados (`epic009_telas`: 21 páginas; `sec001_telas` T22 e T-voltar; `debt015_telas` V4; `contratacao_telas`). Resultados: `us037_home` 6/6 (L1 a L6), `epic009_tokens` 47/47, `epic009_telas` 15/15, `sec001_regras` 47/47, `sec001_telas` 45/45, `debt015_telas` 12/12.

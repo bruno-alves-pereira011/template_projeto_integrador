@@ -99,7 +99,7 @@ try {
     check('V1', 'visitante vê as estrelas de cada avaliação, com data', v.itens === 2 && v.estrelas.join('|') === 'Nota 5 de 5|Nota 3 de 5' && v.datas === 2, JSON.stringify(v));
     check('V2', 'visitante não vê autor nem comentário', v.autores.length === 0 && v.comentarios.length === 0, JSON.stringify(v));
     check('V3', 'visitante vê a nota média e o total no topo', v.nota === 'Nota 4,0 de 5 · 2 avaliações', v.nota);
-    check('V4', 'visitante vê o convite, com login que volta ao perfil', v.entrar && v.href === `index.html?voltar=${encodeURIComponent(URL_PERFIL)}`, v.href);
+    check('V4', 'visitante vê o convite, com login que volta ao perfil', v.entrar && v.href === `entrar.html?voltar=${encodeURIComponent(URL_PERFIL)}`, v.href);
     check('V5', 'sem erro de JS', excecoes.length === 0, excecoes.join(' | '));
 
     // L: logado (autor e comentário vêm do banco)

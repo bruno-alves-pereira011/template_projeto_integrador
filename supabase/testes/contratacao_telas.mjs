@@ -106,7 +106,7 @@ class Aba {
         await this.preencher('#email', email);
         await this.preencher('#senha', SENHA);
         await this.clicar('#btn-login');
-        return this.esperar('!location.pathname.endsWith("index.html")', 15000);
+        return this.esperar('!location.pathname.endsWith("entrar.html")', 15000);
     }
 }
 
@@ -252,7 +252,7 @@ async function main() {
         let ms = await A.esperar(`document.querySelector('#acoes-contratacao a')?.textContent.trim() === 'Contratar'`);
         check('UI7-01', 'US-007', 'visitante ve "Contratar" no perfil (c1, CT-01)', ms !== null);
 
-        await C.ir('index.html');
+        await C.ir('entrar.html');
         await C.logar('prof2@helpme.test');
         await C.ir(`profissional.html?id=${p1.id}`);
         await C.esperar(`!document.getElementById('perfil-profissional').hidden`);
@@ -260,7 +260,7 @@ async function main() {
         check('UI7-02', 'US-007', 'profissional logado NAO ve "Contratar" (c1, CT-01)', !(await C.js(`!!document.querySelector('#acoes-contratacao a')`)));
 
         await A.clicar('#acoes-contratacao a');
-        ms = await A.esperar(`location.pathname.endsWith('index.html') && location.search.includes('voltar=')`);
+        ms = await A.esperar(`location.pathname.endsWith('entrar.html') && location.search.includes('voltar=')`);
         const urlLogin = await A.url();
         check('UI7-03', 'US-007', 'visitante que clica em Contratar vai ao login com ?voltar= (c2)', ms !== null, urlLogin);
         await A.logar('cliente@helpme.test');
@@ -325,7 +325,7 @@ async function main() {
             JSON.stringify({ c: auto.contraste.slice(0, 2), t: auto.toque.slice(0, 2), f: autoFoco.semFoco }));
 
         // ================= US-008 =================
-        await B.ir('index.html');
+        await B.ir('entrar.html');
         await B.logar('prof1@helpme.test');
         ms = await B.esperar(`location.pathname.endsWith('contratacoes.html') && document.getElementById('titulo-pagina').textContent === 'Contratações recebidas'`);
         check('UI8-01', 'US-008', 'login do profissional aprovado leva a "Contratacoes recebidas"', ms !== null, await B.url());

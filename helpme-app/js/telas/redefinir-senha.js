@@ -279,7 +279,7 @@
             } catch (erroSair) {
                 console.error('Senha alterada, mas o signOut falhou:', erroSair);
             }
-            window.location.replace('index.html?senha=redefinida');
+            window.location.replace('entrar.html?senha=redefinida');
         } catch (erro) {
             console.error('Erro inesperado ao gravar a nova senha:', erro);
             auth.mostrarMensagem(mensagem, auth.traduzirErroAuth(erro).texto);

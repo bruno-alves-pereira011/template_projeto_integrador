@@ -13,7 +13,7 @@
 
 // Página inicial do cliente (e home pública do app).
 const PAGINA_INICIAL_CLIENTE = 'home-cliente.html';
-const PAGINA_LOGIN = 'index.html';
+const PAGINA_LOGIN = 'entrar.html'; // US-037: o index.html virou a home de apresentação
 const PAGINA_COMPLETAR_PERFIL = 'completar-perfil.html';
 const PAGINA_BLOQUEIO = 'bloqueio.html';
 

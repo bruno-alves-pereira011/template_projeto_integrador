@@ -1,23 +1,30 @@
 <!--
-  TELA: Login (index.html) — US-004
-  OBJETIVO: Entrar e ser levado à tela certa para o tipo/situação do usuário.
-  ELEMENTOS (ids usados pelo js/telas/auth.js):
-  - #login-form com #email, #senha (+ #toggle-password) e #btn-login.
-  - #login-mensagem: erros/avisos (role="alert").
-  - #link-cadastro: recebe o ?voltar= para não perder a página de retorno.
-  - #link-esqueci-senha: leva a redefinir-senha.html (US-011).
-  - Aceita ?voltar=<pagina>.html (validado em js/servicos/sessao.js), ?confirmado=1 e ?senha=redefinida (US-011).
-  - Scripts no final (clássicos, sem type="module"):
-    Supabase CDN -> js/servicos/supabase-config.js -> js/servicos/sessao.js -> js/telas/auth.js.
+  TELA: Home de apresentação (index.html) — US-037. NÃO exige login: visitante e logado veem a mesma página.
+  OBJETIVO: mostrar o que o HelpMe faz, profissionais reais, as categorias e como contratar.
+  O login mudou para entrar.html. O script no <head> leva para lá os links antigos do login
+  (?confirmado=, ?senha=, ?voltar= e o retorno do Supabase Auth no #), antes de pintar a home.
+  Design: docs/superpowers/specs/2026-12-03-redesign-salvia-design.md (5.5 a 5.7).
 -->
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <!-- US-036: aplica o tema claro/escuro antes da pintura; precisa ser o primeiro script -->
+    <!-- US-037: links antigos do login vão para entrar.html (mesma query e mesmo #, sem entrada nova no histórico).
+         Vem antes de tudo, para a home nem começar a carregar. -->
+    <script>
+        (function () {
+            var p = new URLSearchParams(window.location.search);
+            var retornoAuth = /(^#|&)(access_token|refresh_token|error|error_code|error_description)=/.test(window.location.hash);
+            if (p.has('confirmado') || p.has('senha') || p.has('voltar') || p.has('code') || retornoAuth) {
+                window.location.replace('entrar.html' + window.location.search + window.location.hash);
+            }
+        })();
+    </script>
+    <!-- US-036: aplica o tema claro/escuro antes da pintura -->
     <script src="js/servicos/tema.js"></script>
-    <title>HelpMe - Entrar</title>
+    <title>HelpMe - Profissionais de confiança para a sua casa</title>
+    <meta name="description" content="Encontre encanadores, eletricistas e outros profissionais verificados perto de você e combine o serviço direto pelo app.">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -26,55 +33,41 @@
     <link rel="apple-touch-icon" href="assets/img/icone-180.png">
 
     <link rel="stylesheet" href="assets/css/global.css">
-    <link rel="stylesheet" href="assets/css/auth.css">
+    <link rel="stylesheet" href="assets/css/dashboard.css">
+    <link rel="stylesheet" href="assets/css/topo.css">
 </head>
-<body class="pagina-auth">
+<body class="painel pagina-topo pagina-home">
 
-    <main class="login-container">
-        <header class="login-header">
-            <a class="marca logo" href="home-cliente.html" aria-label="HelpMe, página inicial"><span class="marca-nome">helpme</span><span class="marca-ponto" aria-hidden="true">.</span></a>
+    <!-- Barra de topo (US-036), montada por js/telas/navegacao.js. Sem JS: marca, Início e Entrar. -->
+    <header class="topo">
+        <div class="topo-conteudo">
+            <a class="marca" href="index.html" aria-label="HelpMe, página inicial"><span class="marca-nome">helpme</span><span class="marca-ponto" aria-hidden="true">.</span></a>
+
+            <div class="topo-painel" id="menu-principal">
+                <nav class="topo-links" data-menu-papel aria-label="Principal">
+                    <a href="index.html" class="menu-item">Início</a>
+                </nav>
+                <a href="entrar.html" class="menu-item menu-sair" data-menu-conta>Entrar</a>
+            </div>
+
             <button type="button" class="botao-tema" data-tema-botao aria-label="Mudar o tema" hidden></button>
-            <h1>Bem-vindo de volta</h1>
-            <p>Entre para contratar ou atender serviços.</p>
-        </header>
+            <button type="button" class="botao-menu" data-menu-abrir aria-controls="menu-principal" aria-expanded="false" aria-label="Abrir menu" hidden>
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            </button>
+        </div>
+    </header>
 
-        <form method="post" id="login-form" class="login-form" novalidate>
-            <!-- Mensagens gerais (credenciais inválidas, e-mail não confirmado, rede). -->
-            <p id="login-mensagem" class="mensagem" role="alert" hidden></p>
-
-            <div class="input-group">
-                <label for="email">E-mail</label>
-                <input type="email" id="email" name="email" placeholder="seu@email.com" required autocomplete="email" inputmode="email">
-            </div>
-
-            <div class="input-group">
-                <label for="senha">Senha</label>
-                <div class="input-wrapper">
-                    <input type="password" id="senha" name="senha" placeholder="Sua senha" required autocomplete="current-password">
-                    <button type="button" id="toggle-password" class="btn-mostrar-senha" aria-controls="senha" aria-pressed="false">Mostrar</button>
-                </div>
-            </div>
-
-            <!-- US-011: pede o link de redefinição por e-mail -->
-            <a href="redefinir-senha.html" id="link-esqueci-senha" class="btn-link link-esqueci-senha">Esqueci minha senha</a>
-
-            <button type="submit" id="btn-login" class="btn btn-primario btn-bloco">Entrar</button>
-        </form>
-
-        <footer class="login-footer">
-            <p>Ainda não tem conta? <a href="cadastro.html" id="link-cadastro" class="btn-link">Cadastre-se</a></p>
-            <a href="home-cliente.html" class="btn-link">Voltar para a home</a>
-        </footer>
+    <main class="home">
+        <section class="home-hero">
+            <h1>Encontre o profissional certo para você.</h1>
+        </section>
     </main>
 
-    <!-- 1. Biblioteca oficial do Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
-    <!-- 2. Conexão (cria a global supabaseClient) -->
     <script src="js/servicos/supabase-config.js"></script>
-    <!-- 3. Roteamento por tipo/situação (destinoDoUsuario, voltarSeguro) -->
     <script src="js/servicos/sessao.js"></script>
-    <!-- 4. Lógica de login/cadastro -->
-    <script src="js/telas/auth.js"></script>
+    <script src="js/telas/navegacao.js"></script>
+    <script>montarNavegacao();</script>
 
 </body>
 </html>

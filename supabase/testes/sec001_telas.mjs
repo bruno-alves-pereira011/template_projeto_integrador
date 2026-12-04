@@ -365,9 +365,9 @@ try {
         redef && excecoes.length === 0 && (await js(`document.querySelectorAll('#regras-senha li').length`)) === 5, excecoes.join(' | '));
 
     // ================= LOGIN =================
-    // index.html também carrega auth.js, mas sem cpf.js/senha.js/foto-perfil.js: não pode quebrar.
-    const login = await abrir('index.html', "document.getElementById('login-form') && window.HelpMeAuth");
-    check('T22', 'index.html (login) continua carregando sem erro de JS', login && excecoes.length === 0, excecoes.join(' | '));
+    // entrar.html (login, US-037) também carrega auth.js, mas sem cpf.js/senha.js/foto-perfil.js: não pode quebrar.
+    const login = await abrir('entrar.html', "document.getElementById('login-form') && window.HelpMeAuth");
+    check('T22', 'entrar.html (login) continua carregando sem erro de JS', login && excecoes.length === 0, excecoes.join(' | '));
     // DEBT-017: contas antigas podem ter senha com mais de 16 caracteres ou com espaço: o login não aplica a regra nova.
     check('T45', 'login sem limite nem regra de senha (senhas antigas continuam entrando)',
         await js(`document.getElementById('senha').maxLength === -1 && typeof avaliarSenha === 'undefined'`));
@@ -461,9 +461,9 @@ try {
     await cdp('Page.navigate', { url: `${BASE}/meu-perfil.html` });
     excecoes.length = 0;
     let destino = '';
-    for (let i = 0; i < 50; i++) { await sleep(100); try { destino = await js('location.pathname + location.search'); } catch { /* navegando */ } if (destino.startsWith('/index.html')) break; }
+    for (let i = 0; i < 50; i++) { await sleep(100); try { destino = await js('location.pathname + location.search'); } catch { /* navegando */ } if (destino.startsWith('/entrar.html')) break; }
     check('T21', 'meu-perfil.html sem sessão: sem erro de JS e vai ao login com voltar',
-        destino === '/index.html?voltar=meu-perfil.html' && excecoes.length === 0, destino + ' ' + excecoes.join(' | '));
+        destino === '/entrar.html?voltar=meu-perfil.html' && excecoes.length === 0, destino + ' ' + excecoes.join(' | '));
 
     // ================= US-029: CPF EM "MEU PERFIL" E "COMPLETAR PERFIL" =================
     // Banco FALSO injetado antes dos scripts da página (bancoFalso): sessão, papel, meu_cpf_mascarado e
