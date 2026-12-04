@@ -163,8 +163,8 @@ Use `Spec`, `Contract` e `BDD` para rastrear os artefatos tecnicos quando a User
 
 | ID | Issue | Titulo | Story Points | Status | Sprint | Spec | Contract | BDD |
 |----|-------|--------|--------------|--------|--------|------|----------|-----|
-| US-036 | - | Base visual: paleta Sálvia & Terracota (claro e escuro), Bricolage + Figtree, logo "helpme.", botão de tema e barra de topo nas páginas de diretório (`docs/stories/US-036_base-visual.md`) | 5 | Review | Sprint 05 (se o PO antecipar) / 06 | - | - | - |
-| US-037 | - | Home de apresentação no `index.html` (hero com profissionais reais, categorias, "Como funciona", "Por que", profissional, sobre nós) e login em `entrar.html`, com repasse dos links antigos | 5 | Backlog | Sprint 06 | - | - | - |
+| US-036 | - | Base visual: paleta Sálvia & Terracota (claro e escuro), Bricolage + Figtree, logo "helpme.", botão de tema e barra de topo nas páginas de diretório (`docs/stories/US-036_base-visual.md`; na `main` pelos PR #123 e #124) | 5 | Review | Sprint 05 (se o PO antecipar) / 06 | - | - | - |
+| US-037 | - | Home de apresentação no `index.html` (hero com profissionais reais, categorias, "Como funciona", "Por que", profissional, sobre nós) e login em `entrar.html`, com repasse dos links antigos (`docs/stories/US-037_home-apresentacao.md`) | 5 | Review | Sprint 06 | - | - | - |
 | US-038 | - | Telas de entrada redesenhadas: entrar, cadastro, redefinir senha, completar perfil e bloqueio | 3 | Backlog | Sprint 06 | - | - | - |
 | US-039 | - | Busca e perfis redesenhados: Serviços, lista de profissionais, perfil público e meu perfil | 5 | Backlog | Sprint 06 | - | - | - |
 | US-040 | - | Telas do serviço redesenhadas: solicitar, espera, contratações, ordem de serviço, chat, orçamento e avaliações | 5 | Backlog | Sprint 06 | - | - | - |

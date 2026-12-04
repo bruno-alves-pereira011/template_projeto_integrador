@@ -6,8 +6,8 @@
 **Origem do contexto:** híbrido (código existente em `helpme-app/` + insumos em `arquivos/` + usuário)
 **Confiança do contexto:** alta
 **Contexto processado:** sim
-**Estado operacional:** Sprint 05 ativa (01/12 a 08/12/2026), replanejada em 01/12: revisão cruzada das entregas em Review (US-022, US-023, US-025, US-026, DEBT-012) e o primeiro vertical slice do EPIC-008 (US-028 + US-029). Branch de trabalho do EPIC-008: `feat/SEC-001-cadastro-seguro`.
-**Última atualização:** 2026-12-01 (`docs/sprints/sprint_planning_05.md`, replanejamento)
+**Estado operacional:** Sprint 05 ativa (01/12 a 08/12/2026). Muitas entregas em Review esperando revisão cruzada (regra da sprint: nada de story nova depois de 04/12). EPIC-009 (reformulação visual): US-036 na `main` (PR #123 e #124) e US-037 pronta na branch `feat/US-037-home-apresentacao`, adiantada da Sprint 06.
+**Última atualização:** 2026-12-04 (EPIC-009: US-036 mesclada e US-037 em Review; retomada em outro PC)
 
 ## GitHub Planning Defaults
 
@@ -84,23 +84,32 @@ Após o primeiro /sprint-planning de um projeto derivado, atualizar este manifes
 
 ## Estado Atual do Projeto
 
-- **Sprint ativa:** Sprint 04 (`docs/sprints/sprint_planning_04.md`), de 23/11 a 30/11/2026. Foram entregues 27 pontos contra 16 planejados: além do rascunho, entraram US-021, US-019 e US-020. A seção "Execução real" do arquivo registra o que foi feito.
-- **Sprints anteriores:** Sprint 01 e Sprint 02 com retrospectiva (`docs/retrospectives/sprint_01_retro.md`, `sprint_02_retro.md`). Sprint 03 (`docs/sprints/sprint_planning_03.md`) **sem retrospectiva**.
-- **Backlog** (`docs/product_backlog.md`):
+- **Sprint ativa:** Sprint 05 (`docs/sprints/sprint_planning_05.md`), de 01/12 a 08/12/2026. A seção "Notas e Decisões" registra cada item que entrou depois do planejamento.
+- **Sprints anteriores:** Sprints 01 a 04, todas com retrospectiva (`docs/retrospectives/sprint_01_retro.md` a `sprint_04_retro.md`).
+- **Backlog** (`docs/product_backlog.md`, conferido em 04/12):
   - Done: US-001 a US-010 e US-012 a US-021.
-  - Review: **US-011** (esqueci minha senha). Faltam a URL de `redefinir-senha.html` nas Redirect URLs do Supabase (TASK-004) e os casos RS-04/05/07/08 com e-mail real.
-  - Dívidas abertas: DEBT-001 (README com rastreabilidade, DoD do Marco 2), DEBT-002 (revisão final independente), DEBT-007 (fixar versão da CDN do supabase-js) e os itens 5 a 19 da banca do DEBT-010.
-  - DEBT-003 a DEBT-006, DEBT-009, DEBT-010 (itens 1 a 4) e DEBT-011 em Done.
-  - Marco 3: EPIC-005 (pós-contratação e avaliações) ainda não começou.
-- **Banco (Supabase `btjjbtjxcbvswgezpwgc`):** migrations 001 a 020 aplicadas pelo PO no SQL Editor (conferido por leitura em 2026-12-01; a `020_cadastro_seguro` é do EPIC-008); roteiros de teste em `supabase/testes/`. DDL e escrita no banco são sempre do PO. A `021_avaliacoes_so_logado.sql` (DEBT-015, D11) está na branch `fix/DEBT-015-avaliacoes-so-logado`, aguardando o PO. Próxima migration: `022_favoritos.sql` (US-027).
-- **EPIC-008 — Segurança do cadastro (2026-12-01):** `/scope-idea` HEAVY PROCESS com G0 e G1 aprovados (`docs/discovery/helpme-cadastro-seguro.md`, `docs/requirements/helpme-cadastro-seguro.md`); decisão **D10** substitui a parte de CPF da D6; stories US-028 a US-031 (15 pts). US-028 e US-029 na Sprint 05; US-030 e US-031 para a Sprint 06 em diante.
-- **Segurança (DEBT-010):** telefone pessoal fechado (014), limites de tamanho no banco e senhas das contas de teste e do admin trocadas em 26/11, fora do repositório. Os testes automatizados (`supabase/testes/*.mjs`, Node) pedem a senha em `HELPME_SENHA`.
-- **Repositório:** só a `main`, local e no GitHub; todas as branches de feature foram mescladas e apagadas em 27/11.
-- **Discovery e requisitos:** `docs/discovery/helpme-mvp-marco2.md` e `docs/requirements/helpme-mvp-marco2.md` (rev. 3). Decisões em `docs/DECISOES.md`.
+  - Review: US-011, US-022 a US-026, US-028, US-029, US-032 a US-037, DEBT-012 a DEBT-017.
+  - To Do: US-027, US-030 e US-031. Backlog: US-038 a US-041 (EPIC-009, Sprint 06).
+  - Dívidas abertas: DEBT-001 e DEBT-002 (DoD do Marco 2) e os itens 5 a 19 da banca do DEBT-010.
+- **EPIC-009 — Reformulação visual (D13, Sálvia & Terracota):**
+  - US-036 (base visual) está na `main` desde 03/12 (PR #123 com as TASK-001 a 003 e PR #124 com a barra de topo e o `DESIGN.md`). Status Review: os dois merges foram feitos pelo Lucas, então o DoD ainda pede revisão de outra pessoa, o `contratacao_telas.mjs` com `HELPME_SENHA` e o aceite do PO registrado no PR.
+  - US-037 (home de apresentação no `index.html` e **login em `entrar.html`**) está pronta em `feat/US-037-home-apresentacao` (5 commits sobre a `main`). Contada na Sprint 06. Falta abrir o PR e o passo do PO no Supabase Auth (Redirect URLs com `entrar.html`).
+  - Próximas: US-038 a US-041 (Sprint 06).
+- **Banco (Supabase `btjjbtjxcbvswgezpwgc`):** migrations 001 a 021 aplicadas pelo PO (a `021_avaliacoes_so_logado` é do DEBT-015, conforme o backlog). DDL e escrita no banco são sempre do PO. Próxima migration: `022_favoritos.sql` (US-027). O EPIC-009 não tem migration.
+- **Testes:** scripts Node em `supabase/testes/*.mjs` (lista e comandos em `docs/context.md`, seção 2.3) e roteiros SQL em `supabase/testes/*.sql`. Os que entram no banco real pedem a senha em `HELPME_SENHA`.
+- **Repositório:** além da `main`, ficam no GitHub branches com trabalho ainda não mesclado: `feat/US-037-home-apresentacao`, `fix/DEBT-015-avaliacoes-so-logado` (1 commit só de documentação) e `refactor/DEBT-017-escala-tipografica` (Bruno).
+- **Publicação no GitHub:** US-036 e US-037 ainda sem issue (o `gh` não estava instalado no PC de casa). Rodar `/publish-github-planning` quando possível.
+- **Discovery e requisitos:** `docs/discovery/` e `docs/requirements/`. Design do EPIC-009 em `docs/superpowers/specs/2026-12-03-redesign-salvia-design.md`. Decisões em `docs/DECISOES.md` (D1 a D13).
+
+### Retomada (trabalho em mais de um PC)
+
+Ao continuar em outro computador: `git fetch --all --prune`, conferir `git status` e seguir pela lista abaixo. O que está só na máquina local (capturas temporárias, textos de PR) não vale como registro: o que importa fica neste manifesto, nas stories e nos breakdowns.
+
 - **Próximo passo sugerido:**
-  1. Fechar a US-011: Redirect URL e teste com e-mail real.
-  2. DEBT-001 e DEBT-002, que fecham o DoD do Marco 2.
-  3. `/sprint-retrospective` da Sprint 03 e, em 30/11, da Sprint 04.
-  4. Depois, `/sprint-planning` do Marco 3 (EPIC-005 e itens 5 a 19 da banca).
+  1. Abrir o PR da US-037 (base `main`); o texto está pronto no fim de `docs/tasks/breakdown_US-037.md` (seção "Pull Request"). Pedir ao PO o passo das Redirect URLs com `entrar.html`.
+  2. Revisão cruzada das entregas em Review da Sprint 05 (inclusive US-036) antes de 07/12.
+  3. `/sprint-retrospective` da Sprint 05 (fim em 08/12).
+  4. `/sprint-planning` da Sprint 06: US-037 (já pronta), US-038 a US-041, US-027, US-030 e US-031.
+  5. DEBT-001 e DEBT-002, que fecham o DoD do Marco 2.
 
 > Atualize apenas ao final de cada sprint ou mudança relevante. Evite atualizações desnecessárias.

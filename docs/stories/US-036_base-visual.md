@@ -78,6 +78,7 @@ Ver `docs/tasks/breakdown_US-036.md`.
 
 - 2026-12-03: story criada a partir do brainstorming aprovado pelo Lucas (paleta B Sálvia & Terracota, fontes Bricolage + Figtree, logo "helpme.", home com cards de profissionais e "Como funciona"). Execução direta, com TDD, seguindo o plano.
 - 2026-12-03: PR #123 mergeado com as TASK-001 a 003. TASK-004 (barra de topo) e TASK-005 (`DESIGN.md` e capturas) feitas na branch `feat/US-036-barra-topo`; detalhes e testes no breakdown.
+- 2026-12-03: PR #124 (TASK-004 e 005) mesclado na `main` pelo Lucas às 23:35. Para o DoD faltam: revisão por quem não escreveu o código, `contratacao_telas.mjs` com `HELPME_SENHA` (PO) e o aceite do PO registrado no PR.
 
 ---
 

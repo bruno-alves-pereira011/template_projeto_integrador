@@ -14,7 +14,7 @@
   - Scripts: Supabase CDN -> js/servicos/supabase-config.js -> js/servicos/senha.js -> js/telas/auth.js (utilitários)
     -> js/telas/redefinir-senha.js.
     Sem js/servicos/sessao.js: a página só usa a sessão de recuperação do link, e o login
-    depois da troca é feito em index.html.
+    depois da troca é feito em entrar.html.
 -->
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -38,7 +38,7 @@
 
     <main class="login-container">
         <header class="login-header">
-            <a class="marca logo" href="home-cliente.html" aria-label="HelpMe, página inicial"><span class="marca-nome">helpme</span><span class="marca-ponto" aria-hidden="true">.</span></a>
+            <a class="marca logo" href="index.html" aria-label="HelpMe, página inicial"><span class="marca-nome">helpme</span><span class="marca-ponto" aria-hidden="true">.</span></a>
             <button type="button" class="botao-tema" data-tema-botao aria-label="Mudar o tema" hidden></button>
             <!-- tabindex="-1": o JS move o foco para o título quando o modo muda (leitor de tela anuncia). -->
             <h1 id="redefinir-titulo" tabindex="-1">Esqueci minha senha</h1>
@@ -93,7 +93,7 @@
         </form>
 
         <footer class="login-footer">
-            <p>Lembrou a senha? <a href="index.html" class="btn-link">Entrar</a></p>
+            <p>Lembrou a senha? <a href="entrar.html" class="btn-link">Entrar</a></p>
         </footer>
     </main>
 

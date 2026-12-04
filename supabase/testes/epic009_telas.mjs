@@ -51,7 +51,7 @@ ws.onmessage = (e) => {
         else {
             chamadas.push(u.pathname);
             if (u.pathname.endsWith('/categorias')) corpo = JSON.stringify([{ slug: 'encanador', nome: 'Encanador', descricao: 'x', sigla: 'EN', cor: '#2a7', ativa: true }]);
-            else if (u.pathname.endsWith('/profissionais_publicos')) corpo = JSON.stringify(cenario.view);
+            else if (u.pathname.endsWith('/profissionais_publicos')) corpo = JSON.stringify(cenario.view ?? []);
             else if (u.pathname.endsWith('/rpc/avaliacoes_do_profissional')) { corpo = JSON.stringify(cenario.rpc ?? []); if (cenario.rpcStatus) status = cenario.rpcStatus; }
             // Task 4: papel de quem está logado (lerPapel em sessao.js)
             else if (u.pathname.endsWith('/usuarios')) corpo = JSON.stringify(cenario.usuario ? [cenario.usuario] : []);
@@ -99,7 +99,7 @@ try {
         if (/Plus\+?\s?Jakarta/i.test(readFileSync(join(APP, p), 'utf8'))) sem.jakarta.push(p);
     }
     await cdp('Emulation.setScriptExecutionDisabled', { value: false });
-    check('T01', `favicon icone.svg nas ${PAGINAS.length} páginas`, PAGINAS.length === 20 && sem.icone.length === 0, sem.icone.join(' '));
+    check('T01', `favicon icone.svg nas ${PAGINAS.length} páginas`, PAGINAS.length === 21 && sem.icone.length === 0, sem.icone.join(' '));
     check('T02', 'marca "helpme." com aria-label em todas', sem.marca.length === 0, sem.marca.join(' '));
     check('T03', 'texto em Figtree e h1 em Bricolage Grotesque', sem.corpo.length === 0 && sem.titulo.length === 0, [...sem.corpo, ...sem.titulo].join(' '));
     check('T04', 'nenhuma referência a Plus Jakarta no HTML', sem.jakarta.length === 0, sem.jakarta.join(' '));
@@ -159,11 +159,11 @@ try {
         if (p === 'contratacoes.html') continue; // exige login: coberta pelo T11 e pelo T12
         await abrir(p, menuPronto);
         const r = await js(menuLido);
-        const ok = r.topo && !r.sidebar && r.links.join('|') === 'Início'
-            && JSON.stringify(r.conta) === JSON.stringify([['Entrar', 'index.html'], ['Cadastrar-se', 'cadastro.html']]) && excecoes.length === 0;
+        const ok = r.topo && !r.sidebar && r.links.join('|') === 'Início|Serviços|Sobre nós'
+            && JSON.stringify(r.conta) === JSON.stringify([['Entrar', 'entrar.html'], ['Cadastrar-se', 'cadastro.html']]) && excecoes.length === 0;
         if (!ok) t9.push(`${p}: ${JSON.stringify(r)} ${excecoes.join(' | ')}`);
     }
-    check('T09', 'visitante: barra de topo com Início, Entrar e Cadastrar-se, sem barra lateral (Serviços entra na US-037)', t9.length === 0, t9.join(' || '));
+    check('T09', 'visitante: barra de topo com Início · Serviços · Sobre nós, Entrar e Cadastrar-se, sem barra lateral', t9.length === 0, t9.join(' || '));
 
     // T09b: sem JS, fica o fallback do HTML (marca, Início e Entrar) na barra de topo
     await cdp('Emulation.setScriptExecutionDisabled', { value: true });
@@ -171,7 +171,7 @@ try {
     for (const p of DIRETORIO) {
         await abrir(p, 'true');
         const r = await js(`({ marca: !!document.querySelector('header.topo .marca'), ...${menuLido} })`);
-        if (!(r.topo && r.marca && r.links.join('|') === 'Início' && r.conta.some(([t, h]) => t === 'Entrar' && h === 'index.html'))) t9b.push(`${p}: ${JSON.stringify(r)}`);
+        if (!(r.topo && r.marca && r.links.join('|') === 'Início' && r.conta.some(([t, h]) => t === 'Entrar' && h === 'entrar.html'))) t9b.push(`${p}: ${JSON.stringify(r)}`);
     }
     await cdp('Emulation.setScriptExecutionDisabled', { value: false });
     check('T09b', 'sem JS: barra de topo com a marca, Início e Entrar', t9b.length === 0, t9b.join(' || '));
@@ -243,7 +243,7 @@ try {
         }).map((e) => (e.id || e.className || e.tagName) + ':' + Math.round(e.getBoundingClientRect().height));
         return { larga: document.documentElement.scrollWidth > innerWidth, pequenos };
     })()`;
-    const PAGINAS_T12 = [...DIRETORIO, 'index.html', 'cadastro.html', 'servico-andamento.html?id=x', 'admin.html'];
+    const PAGINAS_T12 = [...DIRETORIO, 'index.html', 'entrar.html', 'cadastro.html', 'servico-andamento.html?id=x', 'admin.html'];
     const t12 = [];
     for (const tema of ['claro', 'escuro']) {
         for (const largura of [360, 1280]) {
@@ -287,7 +287,7 @@ try {
             created_at: '2026-11-01T10:00:00Z', foto_path: null };
         const CAPTURAS = [
             ['home-cliente', 'home-cliente.html', true], ['profissional', `profissional.html?id=${UID}&categoria=encanador`, true],
-            ['index', 'index.html', true], ['servico-andamento', 'servico-andamento.html?id=x', false], ['admin', 'admin.html', false]];
+            ['index', 'index.html', true], ['entrar', 'entrar.html', true], ['servico-andamento', 'servico-andamento.html?id=x', false], ['admin', 'admin.html', false]];
         for (const tema of ['claro', 'escuro']) {
             for (const largura of [1280, 360]) {
                 await tela(largura);

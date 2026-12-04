@@ -71,9 +71,11 @@ O HelpMe nasceu antes do ScrumAIDev e nao usa `frontend/`, `backend/` e `databas
 
 - `helpme-app/` → frontend (HTML, CSS e JS puro, sem build, sem `package.json`). Scripts clássicos carregados por `<script>`; a ordem de carga está documentada no topo de `helpme-app/js/servicos/supabase-config.js` e `helpme-app/js/servicos/sessao.js`.
   - `helpme-app/js/servicos/` → camada de dados e regras, **sem DOM**: cliente do Supabase, sessão e papel (`sessao.js`, a única regra de "quem é quem"), categorias, contratações, telefone e rótulos do admin.
-  - `helpme-app/js/telas/` → um script por tela, mais as peças de tela compartilhadas (`navegacao.js`: menu por papel e "Voltar"). Critério: se mexe no DOM, fica em `telas/`.
+  - `helpme-app/js/telas/` → um script por tela, mais as peças de tela compartilhadas (`navegacao.js`: menu por papel na barra de topo, menu ☰ do celular e "Voltar"). Critério: se mexe no DOM, fica em `telas/`.
+  - Entrada do site (US-037): `index.html` é a home de apresentação (pública, também para quem está logado) e o **login fica em `entrar.html`** (`PAGINA_LOGIN` em `sessao.js`). O `index.html` leva para `entrar.html` os links antigos do login (`?confirmado=`, `?senha=`, `?voltar=` e o retorno do Supabase Auth no `#`).
+  - Visual (EPIC-009): tokens só no `assets/css/global.css` (claro e escuro); barra de topo em `topo.css`; home em `home.css`. Identidade em `docs/DESIGN.md`.
   - Ordem de carga: CDN supabase-js → `servicos/` → `telas/navegacao.js` (se a página tem o menu) → script da tela.
-  - supabase-js fixado (DEBT-007): `https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js` com `integrity` (sha384) e `crossorigin="anonymous"`, igual nas 20 páginas. Use sempre o caminho completo do arquivo: a URL curta (`@2`) é gerada na hora pelo jsDelivr e não aceita SRI. Para trocar de versão: baixe o arquivo novo, gere o hash (`openssl dgst -sha384 -binary supabase.js | openssl base64 -A`) e troque `src` e `integrity` nas 20 páginas de uma vez.
+  - supabase-js fixado (DEBT-007): `https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js` com `integrity` (sha384) e `crossorigin="anonymous"`, igual nas 21 páginas. Use sempre o caminho completo do arquivo: a URL curta (`@2`) é gerada na hora pelo jsDelivr e não aceita SRI. Para trocar de versão: baixe o arquivo novo, gere o hash (`openssl dgst -sha384 -binary supabase.js | openssl base64 -A`) e troque `src` e `integrity` nas 21 páginas de uma vez.
 - `supabase/` → banco (Supabase/Postgres): `migrations/` (aplicadas manualmente no SQL Editor, em ordem numérica), `seed.sql` e o roteiro de verificação em `supabase/README.md`.
 - Sem backend próprio: autorização e regras de negócio ficam no banco (RLS, triggers e funções).
 - `arquivos/` → insumos da disciplina (personas, requisitos, Balsamiq), apenas consulta.
@@ -81,8 +83,19 @@ O HelpMe nasceu antes do ScrumAIDev e nao usa `frontend/`, `backend/` e `databas
 
 Comandos e gates:
 
-- Não há runner de testes, lint ou build configurado. Os `make` targets da seção 4 não se aplicam ainda (Nível 1).
-- Validação: testes manuais descritos em cada story (`docs/stories/`), roteiro de RLS do `supabase/README.md` e revisão manual de `docs/bdd/contratacao.feature`.
+- Não há build, lint nem CI. Os `make` targets da seção 4 não se aplicam ainda (Nível 1).
+- Testes automatizados: scripts Node 22+ em `supabase/testes/`, rodados um a um com `node supabase/testes/<nome>.mjs`. Os de tela abrem o Chrome/Edge sem janela (`NAVEGADOR=<caminho>` para outro) e simulam o Supabase; não precisam de senha.
+
+| Script | O que confere | Precisa de |
+|---|---|---|
+| `epic009_tokens.mjs` | Contraste dos tokens nos dois temas; nenhuma cor solta fora do `global.css` | - |
+| `epic009_telas.mjs` | Marca, fontes, tema, barra de topo, menu ☰, abas do logado, 360/1280px (`CAPTURAS=1` gera as capturas da US-036) | Chrome/Edge |
+| `us037_home.mjs` | Login em `entrar.html`, repasse do `index.html`, home, busca e movimento (`CAPTURAS=1` gera as capturas da US-037) | Chrome/Edge |
+| `sec001_regras.mjs` / `sec001_telas.mjs` | CPF, senha e foto do cadastro (EPIC-008) | Chrome/Edge (telas) |
+| `debt015_telas.mjs` | Avaliações no perfil: visitante e logado | Chrome/Edge |
+| `contratacao_api.mjs` / `contratacao_telas.mjs` | Fluxo de contratação contra o banco real | `HELPME_SENHA` (PO) |
+
+- Validação manual: testes descritos em cada story (`docs/stories/`), roteiros SQL em `supabase/testes/*.sql` (rodados pelo PO no SQL Editor), roteiro de RLS do `supabase/README.md` e revisão de `docs/bdd/contratacao.feature`.
 - Execução local: abrir `helpme-app/` com Live Preview/Live Server (precisa de `http://` para o link de confirmação de e-mail).
 
 ## 3. Delegacao e Handoff

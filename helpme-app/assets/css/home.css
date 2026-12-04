@@ -1,0 +1,737 @@
+/*
+  HOME DE APRESENTAÇÃO (home.css) — US-037
+  OBJETIVO: o visual do index.html: hero com busca e profissionais reais, categorias, "Como funciona",
+  "Por que o HelpMe", chamada para profissionais, "Sobre nós" e rodapé.
+  A barra de topo é do topo.css. Só usa tokens do global.css (nenhuma cor solta), nos dois temas.
+  Design: docs/superpowers/specs/2026-12-03-redesign-salvia-design.md (5.6 a 5.8).
+*/
+
+/* ---------- Base da página ---------- */
+@media (prefers-reduced-motion: no-preference) {
+    html:has(body.pagina-home) {
+        scroll-behavior: smooth;
+    }
+}
+
+/* As âncoras param abaixo da barra de topo fixa. */
+.pagina-home [id] {
+    scroll-margin-top: 84px;
+}
+
+.home-largura {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 clamp(1rem, 4vw, 2rem);
+}
+
+/* "Pular para o conteúdo": só aparece no foco pelo teclado. */
+.pular-conteudo {
+    position: absolute;
+    top: -100px;
+    left: 0.75rem;
+    z-index: 100;
+    padding: 0.75rem 1rem;
+    border-radius: var(--raio);
+    background: var(--cor-superficie);
+    color: var(--cor-primaria-escura);
+    box-shadow: var(--sombra-flutuante);
+}
+
+.pular-conteudo:focus {
+    top: 0.75rem;
+    outline: 3px solid var(--cor-primaria);
+    outline-offset: 2px;
+}
+
+.home-titulo-secao {
+    margin-bottom: 1.5rem;
+    font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.4rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+}
+
+.home-secao {
+    padding: clamp(3rem, 7vw, 5.5rem) 0;
+}
+
+.home-secao-alt {
+    background: var(--cor-superficie);
+    border-top: 1px solid var(--cor-borda);
+    border-bottom: 1px solid var(--cor-borda);
+}
+
+/* ---------- 1. Hero ---------- */
+.home-hero {
+    padding: clamp(2.5rem, 6vw, 5rem) 0 clamp(3rem, 6vw, 5rem);
+}
+
+.home-hero-grade {
+    display: grid;
+    gap: clamp(2rem, 5vw, 3.5rem);
+    align-items: center;
+}
+
+.home-rotulo {
+    margin-bottom: 0.9rem;
+    color: var(--cor-apoio);
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.home-hero h1 {
+    max-width: 14ch;
+    font-size: clamp(2.3rem, 1.3rem + 4vw, 4rem);
+    font-weight: 800;
+    line-height: 1.04;
+    letter-spacing: -0.035em;
+}
+
+/* "certo" e "você" em verde, com um sublinhado suave atrás das letras. */
+.home-hero h1 em {
+    font-style: normal;
+    color: var(--cor-primaria);
+    background-image: linear-gradient(transparent 68%, var(--cor-primaria-clara) 68%, var(--cor-primaria-clara) 92%, transparent 92%);
+}
+
+.home-hero-apoio {
+    max-width: 34rem;
+    margin-top: 1.1rem;
+    color: var(--cor-texto-suave);
+    font-size: 1.125rem;
+    line-height: 1.6;
+}
+
+.home-busca {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    max-width: 34rem;
+    margin-top: 1.75rem;
+    padding: 0.4rem 0.4rem 0.4rem 1rem;
+    border: 1px solid var(--cor-borda-campo);
+    border-radius: 14px;
+    background: var(--cor-superficie);
+    box-shadow: var(--sombra-card);
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.home-busca:focus-within {
+    border-color: var(--cor-primaria);
+    box-shadow: var(--anel-foco-campo), var(--sombra-card);
+}
+
+.home-busca svg {
+    flex-shrink: 0;
+    color: var(--cor-texto-suave);
+}
+
+.home-busca input {
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    border: none;
+    background: transparent;
+    color: var(--cor-texto);
+    font-size: 1rem;
+}
+
+.home-busca input::placeholder {
+    color: var(--cor-placeholder);
+}
+
+/* O anel fica no formulário inteiro (:focus-within), não só no campo. */
+.home-busca input:focus {
+    outline: none;
+}
+
+.home-busca .btn {
+    flex-shrink: 0;
+}
+
+.home-garantias {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.25rem;
+    margin-top: 1.1rem;
+    list-style: none;
+    color: var(--cor-texto-suave);
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+.home-garantias li::before {
+    content: "✓";
+    margin-right: 0.4rem;
+    color: var(--cor-primaria);
+    font-weight: 800;
+}
+
+/* Vitrine: cards de profissionais levemente girados, ou o exemplo. */
+.home-hero-vitrine {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    min-width: 0;
+}
+
+.hero-card {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-card);
+    background: var(--cor-superficie);
+    box-shadow: var(--sombra-card);
+    color: var(--cor-texto);
+    font-weight: 400;
+    transition: transform 0.25s ease, border-color 0.2s, box-shadow 0.2s;
+}
+
+/* nth-of-type (e não nth-child): o primeiro filho da vitrine é a ordem de serviço de exemplo, escondida. */
+.hero-card:nth-of-type(1) { transform: rotate(-1.5deg); }
+.hero-card:nth-of-type(2) { transform: rotate(1.2deg) translateX(1rem); }
+.hero-card:nth-of-type(3) { transform: rotate(-0.8deg) translateX(-0.25rem); }
+
+@media (hover: hover) {
+    .hero-card:hover {
+        transform: rotate(0) translateY(-4px);
+        border-color: var(--cor-primaria);
+        box-shadow: var(--sombra-elevada);
+    }
+}
+
+.hero-card:focus-visible {
+    transform: none;
+    outline: 3px solid var(--cor-primaria);
+    outline-offset: 2px;
+}
+
+.hero-card-avatar {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    overflow: hidden;
+    border-radius: 50%;
+    background: var(--cor-categoria, var(--cor-primaria));
+    color: var(--cor-categoria-tinta, var(--cor-sobre-primaria));
+    font-family: var(--fonte-titulo);
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.hero-card-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.hero-card-textos {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    min-width: 0;
+}
+
+.hero-card-nome {
+    overflow: hidden;
+    font-family: var(--fonte-titulo);
+    font-size: 1.05rem;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.hero-card-servico {
+    color: var(--cor-texto-suave);
+    font-size: 0.9rem;
+}
+
+.hero-card-nota {
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.hero-card-nota .nota-estrela {
+    color: var(--cor-estrela);
+}
+
+.hero-card-selo {
+    margin: 0;
+}
+
+/* ---------- Ordem de serviço de exemplo ---------- */
+.os-exemplo {
+    width: 100%;
+    max-width: 27rem;
+    padding: 1.25rem 1.4rem 1.4rem;
+    border: 1px solid var(--cor-borda);
+    border-radius: 18px;
+    background: var(--cor-superficie);
+    box-shadow: var(--sombra-flutuante);
+}
+
+.os-etiqueta {
+    display: inline-block;
+    margin-bottom: 0.9rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    background: var(--cor-apoio-clara);
+    color: var(--cor-apoio-texto);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.os-cabecalho {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px dashed var(--cor-borda-campo);
+}
+
+.os-numero {
+    color: var(--cor-texto-suave);
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.os-titulo {
+    font-family: var(--fonte-titulo);
+    font-size: 1.15rem;
+    line-height: 1.25;
+}
+
+.os-quem {
+    color: var(--cor-texto-suave);
+    font-size: 0.9rem;
+}
+
+.os-etapas {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.25rem;
+    margin: 1rem 0;
+    list-style: none;
+    counter-reset: etapa;
+}
+
+.os-etapas li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    color: var(--cor-texto-suave);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.25;
+    counter-increment: etapa;
+}
+
+.os-etapas li::before {
+    content: counter(etapa);
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border: 2px solid var(--cor-borda);
+    border-radius: 50%;
+    background: var(--cor-superficie);
+    font-size: 0.75rem;
+    font-weight: 800;
+}
+
+.os-etapas li.feita {
+    color: var(--cor-texto);
+}
+
+.os-etapas li.feita::before {
+    content: "✓";
+    border-color: var(--cor-primaria);
+    background: var(--cor-primaria);
+    color: var(--cor-sobre-primaria);
+}
+
+.os-etapas li.atual {
+    color: var(--cor-primaria-escura);
+    font-weight: 700;
+}
+
+.os-etapas li.atual::before {
+    border-color: var(--cor-primaria);
+    color: var(--cor-primaria);
+    box-shadow: 0 0 0 4px var(--cor-primaria-clara);
+}
+
+/* A "via de cópia" do talão: o valor aprovado em terracota claro. */
+.os-valor {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.7rem 0.9rem;
+    border-top: 2px dashed var(--cor-via-amarela-borda);
+    border-radius: 0 0 var(--raio) var(--raio);
+    background: var(--cor-apoio-clara);
+    color: var(--cor-apoio-texto);
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.os-valor strong {
+    font-family: var(--fonte-titulo);
+    font-size: 1.15rem;
+}
+
+.os-mensagem {
+    max-width: 85%;
+    margin-top: 0.85rem;
+    padding: 0.6rem 0.85rem;
+    border-radius: 14px 14px 14px 4px;
+    background: var(--cor-superficie-2);
+    color: var(--cor-texto);
+    font-size: 0.92rem;
+}
+
+/* ---------- 2. Categorias ---------- */
+.home-categorias {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr));
+    gap: 0.75rem;
+    list-style: none;
+}
+
+.home-categorias:empty {
+    display: none;
+}
+
+.home-categorias-esqueleto .esqueleto-bloco {
+    height: 64px;
+    border-radius: 14px;
+}
+
+.home-categoria {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 64px;
+    padding: 0.7rem 1rem 0.7rem 0.7rem;
+    border: 1px solid var(--cor-borda);
+    border-radius: 14px;
+    background: var(--cor-superficie);
+    color: var(--cor-texto);
+    font-weight: 600;
+    transition: transform 0.2s ease, border-color 0.2s, box-shadow 0.2s;
+}
+
+@media (hover: hover) {
+    .home-categoria:hover {
+        transform: translateY(-4px);
+        border-color: var(--cor-primaria);
+        box-shadow: var(--sombra-elevada);
+    }
+}
+
+.home-categoria:focus-visible {
+    outline: 3px solid var(--cor-primaria);
+    outline-offset: 2px;
+}
+
+.home-categoria-sigla {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 42px;
+    height: 42px;
+    border-radius: var(--raio);
+    background: var(--cor-categoria, var(--cor-primaria));
+    color: var(--cor-categoria-tinta, var(--cor-sobre-primaria));
+    font-family: var(--fonte-titulo);
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+.home-categoria-nome {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.home-secao .estado-suave {
+    margin-bottom: 1rem;
+}
+
+.home-link-seta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 44px;
+    margin-top: 1rem;
+    color: var(--cor-primaria);
+    font-weight: 700;
+}
+
+.home-link-seta:hover {
+    color: var(--cor-primaria-escura);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+/* ---------- 3. Como funciona ---------- */
+.home-como-grade {
+    display: grid;
+    gap: 2.5rem;
+    align-items: center;
+}
+
+.home-passos {
+    display: flex;
+    flex-direction: column;
+    gap: 1.4rem;
+    list-style: none;
+    counter-reset: passo;
+}
+
+.home-passos li {
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    column-gap: 1rem;
+    counter-increment: passo;
+}
+
+.home-passos li::before {
+    content: counter(passo);
+    grid-row: span 2;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--cor-primaria-clara);
+    color: var(--cor-primaria-escura);
+    font-family: var(--fonte-titulo);
+    font-size: 1.15rem;
+    font-weight: 800;
+}
+
+.home-passos strong {
+    font-family: var(--fonte-titulo);
+    font-size: 1.15rem;
+    line-height: 1.3;
+}
+
+.home-passos span {
+    color: var(--cor-texto-suave);
+    line-height: 1.55;
+}
+
+/* ---------- 4. Por que o HelpMe ---------- */
+.home-motivos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+    gap: 1rem;
+    list-style: none;
+}
+
+.home-motivos li {
+    padding: 1.5rem;
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-card);
+    background: var(--cor-superficie);
+    box-shadow: var(--sombra-card);
+}
+
+.home-motivos svg {
+    box-sizing: content-box;
+    padding: 10px;
+    border-radius: 50%;
+    background: var(--cor-primaria-clara);
+    color: var(--cor-primaria-escura);
+}
+
+.home-motivos h3 {
+    margin: 0.9rem 0 0.35rem;
+    font-size: 1.15rem;
+}
+
+.home-motivos p {
+    color: var(--cor-texto-suave);
+    line-height: 1.55;
+}
+
+/* ---------- 5. Você é profissional? ---------- */
+.home-chamada {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: clamp(1.75rem, 4vw, 3rem);
+    border-radius: var(--raio-destaque);
+    background: var(--cor-primaria);
+    color: var(--cor-sobre-primaria);
+    box-shadow: var(--sombra-flutuante);
+}
+
+.home-chamada h2 {
+    color: inherit;
+    font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.2rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+}
+
+.home-chamada p {
+    max-width: 36rem;
+    margin-top: 0.5rem;
+    line-height: 1.55;
+}
+
+/* Botão claro sobre o verde da chamada. */
+.btn-claro {
+    background: var(--cor-superficie);
+    color: var(--cor-primaria-escura);
+}
+
+.btn-claro:hover {
+    background: var(--cor-superficie-2);
+    color: var(--cor-primaria-escura);
+}
+
+.home-chamada .btn:focus-visible {
+    outline: 3px solid var(--cor-superficie);
+    outline-offset: 3px;
+}
+
+/* ---------- 6. Sobre nós ---------- */
+/* O texto fica estreito para ler bem, mas alinhado à esquerda com as outras seções. */
+.home-sobre p {
+    max-width: 50rem;
+    font-size: 1.1rem;
+    line-height: 1.75;
+}
+
+/* ---------- Rodapé ---------- */
+.home-rodape {
+    padding: 2.5rem 0 2rem;
+    border-top: 1px solid var(--cor-borda);
+    background: var(--cor-superficie);
+}
+
+.home-rodape-conteudo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+}
+
+.home-rodape-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.25rem;
+    list-style: none;
+}
+
+.home-rodape-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--cor-texto-suave);
+}
+
+.home-rodape-links a:hover {
+    color: var(--cor-primaria);
+}
+
+.home-rodape-nota {
+    flex-basis: 100%;
+    color: var(--cor-texto-suave);
+    font-size: 0.9rem;
+}
+
+/* ---------- Telas largas ---------- */
+@media (min-width: 960px) {
+    .home-hero-grade {
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    }
+
+    .home-hero-vitrine .os-exemplo {
+        margin-left: auto;
+    }
+
+    /* Folga para os cards girados não passarem da margem da página. */
+    .home-hero-vitrine {
+        padding: 0 1.25rem 0 0.5rem;
+    }
+
+    .home-como-grade {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 4rem;
+    }
+
+    .os-exemplo-como {
+        justify-self: end;
+    }
+}
+
+/* ---------- Celular ---------- */
+@media (max-width: 480px) {
+    .home-busca {
+        padding-left: 0.75rem;
+    }
+
+    .home-busca .btn {
+        padding: 0.75rem 1rem;
+    }
+
+    .hero-card:nth-of-type(2) {
+        transform: rotate(1.2deg);
+    }
+
+    /* Celular: o selo espremia nome e nota. A garantia "Perfis verificados" já está logo acima. */
+    .hero-card {
+        grid-template-columns: 48px minmax(0, 1fr);
+    }
+
+    .hero-card-avatar {
+        width: 48px;
+        height: 48px;
+        font-size: 1rem;
+    }
+
+    .hero-card-selo {
+        display: none;
+    }
+}
+
+/* ---------- Entrada das seções (home.js põe .com-revelar no <html> e .visivel em cada seção) ----------
+   Só com JS e só para quem não pediu menos movimento: sem isso, tudo aparece de uma vez. */
+@media (prefers-reduced-motion: no-preference) {
+    /* A transição fica só na entrada: esconder é instantâneo, para nada piscar ao carregar. */
+    .com-revelar .revelar {
+        opacity: 0;
+        transform: translateY(18px);
+    }
+
+    .com-revelar .revelar.visivel {
+        opacity: 1;
+        transform: none;
+        transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+}
+
+/* Sem movimento: os cards ficam retos e nada se desloca no hover. */
+@media (prefers-reduced-motion: reduce) {
+    .hero-card,
+    .hero-card:nth-of-type(n),
+    .hero-card:hover,
+    .home-categoria:hover {
+        transform: none;
+    }
+}
