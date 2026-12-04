@@ -418,7 +418,7 @@ input[type="datetime-local"] {
 }
 
 .estrelas-avaliacao {
-    color: var(--cor-estrela); /* contraste 5,6:1 no branco; o laranja da marca (#ea580c) fica em 3,6:1, abaixo do AA para texto */
+    color: var(--cor-estrela); /* contraste 5,6:1 no branco; o limão da marca (#bafc00) fica em 1,2:1 no branco */
     letter-spacing: 1px;
 }
 

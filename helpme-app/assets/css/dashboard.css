@@ -396,7 +396,7 @@ body.painel *::after {
     margin-bottom: 1.5rem;
     padding: 1rem 1.1rem;
     border: 1px solid var(--cor-borda);
-    border-left: 4px solid var(--cor-destaque);
+    border-left: 4px solid var(--cor-primaria);
     border-radius: 12px;
     background: var(--cor-branco);
     box-shadow: var(--sombra-card);
@@ -557,7 +557,7 @@ body.painel *::after {
 /* Foco visível para quem navega pelo teclado (NFR05) */
 body.painel a:focus-visible,
 body.painel button:focus-visible {
-    outline: 3px solid var(--cor-destaque);
+    outline: 3px solid var(--cor-primaria);
     outline-offset: 2px;
 }
 
@@ -1036,11 +1036,12 @@ body.painel button:focus-visible {
     box-shadow: var(--sombra-botao-apertado);
 }
 
-/* "Ligar" é a ação de emergência: laranja, com texto escuro (branco no laranja não tem AA). */
+/* "Ligar" é a ação de emergência: limão com texto azul e contorno oliva (US-035). */
 .btn-contato-ligar {
+    border: 1px solid var(--cor-destaque-borda);
     background: var(--cor-destaque);
-    color: var(--cor-texto);
-    box-shadow: 0 1px 1px rgba(9, 9, 11, 0.14), 0 8px 18px -8px rgba(234, 88, 12, 0.7);
+    color: var(--cor-destaque-texto);
+    box-shadow: 0 1px 1px rgba(9, 9, 11, 0.14), 0 8px 18px -8px rgba(95, 131, 0, 0.6);
 }
 
 .btn-contato-ligar:hover {

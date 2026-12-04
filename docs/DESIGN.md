@@ -1,13 +1,14 @@
 ---
 name: HelpMe
-description: Diretório de profissionais de serviços residenciais verificados, com contato direto e o serviço registrado como uma ordem de serviço.
+description: Diretório de profissionais de serviços residenciais verificados, com contato direto e o serviço registrado como uma ordem de serviço. Azul, branco e limão.
 colors:
-  verde-esmeralda: "#047857"
-  verde-esmeralda-escuro: "#065f46"
-  verde-esmeralda-claro: "#ecfdf5"
-  verde-esmeralda-borda: "#a7f3d0"
-  laranja-urgencia: "#ea580c"
-  laranja-urgencia-hover: "#f97316"
+  azul-helpme: "#0231cc"
+  azul-helpme-escuro: "#01259e"
+  azul-helpme-claro: "#eef2ff"
+  azul-helpme-borda: "#c7d4ff"
+  limao-urgencia: "#bafc00"
+  limao-urgencia-hover: "#d0ff4d"
+  limao-borda: "#5f8300"
   tinta: "#09090b"
   grafite: "#52525b"
   placeholder: "#71717a"
@@ -70,26 +71,26 @@ spacing:
   xl: "1.5rem"
 components:
   button-primary:
-    backgroundColor: "{colors.verde-esmeralda}"
+    backgroundColor: "{colors.azul-helpme}"
     textColor: "{colors.papel}"
     rounded: "{rounded.sm}"
     padding: "0.75rem 1.25rem"
     height: "44px"
   button-primary-hover:
-    backgroundColor: "{colors.verde-esmeralda-escuro}"
+    backgroundColor: "{colors.azul-helpme-escuro}"
     textColor: "{colors.papel}"
   button-urgent:
-    backgroundColor: "{colors.laranja-urgencia}"
-    textColor: "{colors.tinta}"
+    backgroundColor: "{colors.limao-urgencia}"
+    textColor: "{colors.azul-helpme}"
     rounded: "{rounded.sm}"
     padding: "0.75rem 1.25rem"
     height: "44px"
   button-urgent-hover:
-    backgroundColor: "{colors.laranja-urgencia-hover}"
-    textColor: "{colors.tinta}"
+    backgroundColor: "{colors.limao-urgencia-hover}"
+    textColor: "{colors.azul-helpme}"
   button-outline:
     backgroundColor: "{colors.papel}"
-    textColor: "{colors.verde-esmeralda-escuro}"
+    textColor: "{colors.azul-helpme-escuro}"
     rounded: "{rounded.sm}"
     padding: "0.75rem 1.25rem"
     height: "44px"
@@ -108,8 +109,8 @@ components:
     rounded: "{rounded.card}"
     padding: "1.1rem"
   chip:
-    backgroundColor: "{colors.verde-esmeralda-claro}"
-    textColor: "{colors.verde-esmeralda-escuro}"
+    backgroundColor: "{colors.azul-helpme-claro}"
+    textColor: "{colors.azul-helpme-escuro}"
     rounded: "{rounded.pill}"
     padding: "0.3rem 0.7rem 0.3rem 0.3rem"
 ---
@@ -120,35 +121,36 @@ components:
 
 **Creative North Star: "O Talão de Serviço"**
 
-O HelpMe trata cada contratação como o talão de ordem de serviço que encanadores, eletricistas e chaveiros usam no balcão e na obra: um número, etapas que avançam, linhas de formulário, a via amarela que fica com o cliente e o carimbo de "Concluído". Esse objeto organiza a interface. A marca verde assina o papel, e o laranja aparece só onde há urgência: ligar ou pedir o serviço.
+O HelpMe trata cada contratação como o talão de ordem de serviço que encanadores, eletricistas e chaveiros usam no balcão e na obra: um número, etapas que avançam, linhas de formulário, a via amarela que fica com o cliente e o carimbo de "Concluído". Esse objeto organiza a interface. O azul da marca assina o papel, e o verde-limão aparece só onde há urgência: ligar ou pedir o serviço.
 
 O clima é **confiável, direto e prático**. Confiável porque o que a tela afirma vem do banco (o selo "Verificado" só existe porque todo perfil público foi aprovado). Direto porque o caminho até falar com um profissional é curto, mesmo no celular e sob pressão. Prático porque os componentes são firmes e legíveis, com cara de ferramenta, e não de vitrine. O fundo é branco, o texto é quase preto e a profundidade vem de bordas visíveis e sombras curtas com desfoque, nunca de sombras duras ou de vidro decorativo.
 
-A paleta sai de uma família conhecida (as escalas emerald, orange e zinc do Tailwind CSS v3), o que mantém os tons intermediários coerentes quando uma tela nova precisar de um passo a mais. Verde e laranja ficam quase opostos no círculo cromático: por isso o laranja de urgência salta sobre o verde sem precisar de mais nada.
+As cores da marca são do PO (US-035): azul `#0231CC`, branco e verde-limão `#BAFC00`. O azul é profundo o bastante para texto branco (9,08:1) e para ser texto sobre o branco; o limão é quase fluorescente e só funciona como fundo, com texto azul por cima. Os neutros seguem a escala zinc do Tailwind CSS v3.
 
 **Key Characteristics:**
 - Fundo branco, texto e títulos em tinta quase preta (`#09090b`).
-- Verde esmeralda nas ações principais e nos links; laranja só nas ações de urgência ("Ligar", "Contratar").
+- Azul `#0231CC` nas ações principais e nos links; limão só nas ações de urgência ("Ligar", "Contratar"), com texto azul.
 - Componentes robustos e táteis: botões com 44px ou mais que afundam ao pressionar.
 - O talão (etapas, ficha com linhas, via amarela, carimbo) é a assinatura das telas de serviço.
 - Estado nunca só pela cor: o texto sempre diz o estado.
 
 ## Colors
 
-Esmeralda e laranja sobre papel branco e tinta quase preta, com cinzas neutros (zinc) para tudo o que é estrutura.
+Azul e limão sobre papel branco e tinta quase preta, com cinzas neutros (zinc) para tudo o que é estrutura. O verde fica só para "sucesso".
 
 ### Primary
-- **Verde Esmeralda** (#047857): botão principal, links, foco de campos e etapas feitas da linha do serviço. Texto branco sobre ele tem 5,48:1.
-- **Verde Esmeralda Escuro** (#065f46): hover do botão principal e texto verde de estado (sucesso, etapa atual, valor do orçamento, selo "Verificado").
-- **Verde Esmeralda Claro** (#ecfdf5) e **Borda Esmeralda** (#a7f3d0): fundo e contorno de chips, selos e item ativo do menu; também a cor da seleção de texto.
+- **Azul HelpMe** (#0231cc): botão principal, links, logo, foco, etapas feitas da linha do serviço e faixa do perfil. Texto branco sobre ele tem 9,08:1.
+- **Azul HelpMe Escuro** (#01259e): hover do botão principal e texto azul sobre fundos claros (etapa atual, valor do orçamento, selo "Verificado").
+- **Azul Claro** (#eef2ff) e **Borda Azul** (#c7d4ff): fundo e contorno de chips, selos e item ativo do menu; também a cor da seleção de texto.
 
 ### Secondary
-- **Laranja Urgência** (#ea580c): só nas ações de urgência ("Ligar" no perfil e no serviço, "Contratar" e "Enviar solicitação"). Sempre com texto em tinta (5,59:1); texto branco ficaria em 3,56:1.
-- **Laranja Urgência Hover** (#f97316): o laranja clareia no hover, e o texto escuro sobe para 7,1:1.
+- **Limão Urgência** (#bafc00): só nas ações de urgência ("Ligar" no perfil e no serviço, "Contratar" e "Enviar solicitação"). Sempre com texto Azul HelpMe (7,35:1) e contorno Oliva. Como texto, ícone ou borda sobre o branco fica em 1,23:1: proibido.
+- **Limão Urgência Hover** (#d0ff4d): o limão clareia no hover, e o texto azul sobe para 7,8:1.
+- **Oliva** (#5f8300): contorno do botão limão (4,44:1 no branco), para o formato aparecer.
 
 ### Tertiary
 - **Via Amarela** (#fff4c7, borda #e8d78f): fundo do bloco de orçamento, como a via de cópia do talão. Não aparece em outro lugar.
-- **Estrela** (#a3501a): estrelas de avaliação; o laranja da marca no branco ficaria abaixo do AA.
+- **Estrela** (#a3501a): estrelas de avaliação (5,6:1 no branco).
 - **WhatsApp** (#1b6e3f): verde-escuro do botão do WhatsApp (6,9:1 com texto branco), em vez do #25D366 da marca deles.
 
 ### Neutral
@@ -161,9 +163,9 @@ Esmeralda e laranja sobre papel branco e tinta quase preta, com cinzas neutros (
 - **Estados** (fundo claro + texto escuro, todos ≥ 5,6:1): alerta #fdf3e9/#6b3a12 (a vez é de quem está vendo), erro #fdecea/#8e2a20, ok #e1f3e8/#1f6b3d, info #e2ebf7/#24497a, neutro #eceeed/#3f4947.
 
 ### Named Rules
-**The Urgency Rule.** O laranja é reservado para as ações que resolvem a emergência: "Ligar", "Contratar" e "Enviar solicitação". Se ele aparece em mais de uma ação por bloco, deixa de dizer "aqui".
+**The Urgency Rule.** O limão é reservado para as ações que resolvem a emergência: "Ligar", "Contratar" e "Enviar solicitação". Se ele aparece em mais de uma ação por bloco, deixa de dizer "aqui".
 
-**The Ink-on-Orange Rule.** Texto sobre o laranja é sempre tinta (#09090b), nunca branco.
+**The Blue-on-Lime Rule.** Texto sobre o limão é sempre Azul HelpMe, e o botão limão tem contorno Oliva. O limão nunca é texto, ícone, borda nem anel de foco sobre o branco.
 
 **The Text-Tells-State Rule.** Selos, etapas e carimbos têm o estado escrito; a cor só reforça.
 
@@ -202,7 +204,7 @@ Profundidade por camadas curtas: bordas visíveis no fundo branco e sombras com 
 - **Card** (`box-shadow: 0 1px 2px rgba(9, 9, 11, 0.06), 0 4px 14px rgba(9, 9, 11, 0.07)`): cards, quadro de serviços, cabeçalho do perfil.
 - **Botão** (`box-shadow: 0 1px 1px rgba(9, 9, 11, 0.16), 0 2px 6px rgba(9, 9, 11, 0.14)`): todos os botões em repouso.
 - **Botão pressionado** (`box-shadow: 0 1px 1px rgba(9, 9, 11, 0.18)`): no `:active`, junto com `translateY(1px)`.
-- **Contato colorido** (`0 8px 18px -8px` na cor do botão): "Ligar" e "WhatsApp" do perfil.
+- **Contato colorido** (`0 8px 18px -8px`): "Ligar" com sombra oliva e "WhatsApp" com sombra verde, no perfil.
 
 ### Named Rules
 **The No-Hard-Shadow Rule.** Toda sombra tem desfoque. Sombra dura (`4px 4px 0`) não pertence ao HelpMe.
@@ -217,13 +219,13 @@ Cantos suavemente arredondados: 8px em botões e campos, 12px em itens internos 
 
 ### Buttons
 - **Shape:** cantos de 8px; altura mínima de 44px; peso 700.
-- **Primary:** fundo Verde Esmeralda, texto branco, `0.75rem 1.25rem`.
-- **Urgent:** fundo Laranja Urgência, texto Tinta; só nas ações de urgência.
-- **Outline:** fundo branco, contorno #8e8e96, texto Verde Esmeralda Escuro.
-- **Hover / Focus / Active:** primário escurece, urgente clareia, contorno ganha borda verde; foco com contorno visível; pressionado desce 1px e a sombra encolhe; desabilitado fica com 60% de opacidade e sem sombra.
+- **Primary:** fundo Azul HelpMe, texto branco, `0.75rem 1.25rem`.
+- **Urgent:** fundo Limão Urgência, texto Azul HelpMe, contorno Oliva; só nas ações de urgência.
+- **Outline:** fundo branco, contorno #8e8e96, texto Azul HelpMe Escuro.
+- **Hover / Focus / Active:** primário escurece, urgente clareia, contorno ganha borda azul; foco sempre em azul; foco com contorno visível; pressionado desce 1px e a sombra encolhe; desabilitado fica com 60% de opacidade e sem sombra.
 
 ### Chips
-- **Style:** fundo Verde Esmeralda Claro, contorno #a7f3d0, texto Verde Esmeralda Escuro, sigla redonda na cor da categoria (vinda do banco, com a tinta escolhida por `pintarSigla()`) e, no perfil, um visto verde no fim.
+- **Style:** fundo Azul Claro, contorno #c7d4ff, texto Azul HelpMe Escuro, sigla redonda na cor da categoria (vinda do banco, com a tinta escolhida por `pintarSigla()`) e, no perfil, um visto verde no fim.
 - **State:** são informativos, sem estado de seleção.
 
 ### Cards / Containers
@@ -235,34 +237,35 @@ Cantos suavemente arredondados: 8px em botões e campos, 12px em itens internos 
 
 ### Inputs / Fields
 - **Style:** fundo branco, contorno #8e8e96, cantos de 8px, `0.75rem 0.9rem`.
-- **Focus:** contorno Verde Esmeralda com anel `0 0 0 3px rgba(4, 120, 87, 0.28)`.
+- **Focus:** contorno Azul HelpMe com anel `0 0 0 3px rgba(2, 49, 204, 0.28)`.
 - **Error / Disabled:** borda e mensagem em vermelho de erro logo abaixo, ligadas por `aria-describedby`.
 
 ### Navigation
-- **Computador:** barra lateral branca de 240px; itens com ícone, texto 0.95rem 600 em Grafite; ativo com fundo Verde Esmeralda Claro e texto verde.
+- **Computador:** barra lateral branca de 240px; itens com ícone, texto 0.95rem 600 em Grafite; ativo com fundo Azul Claro e texto azul.
 - **Celular:** barra no topo (no perfil, com desfoque) e, para cliente e profissional logados, barra de abas fixa embaixo com rótulos curtos (o rótulo completo continua para o leitor de tela). O desfoque fica num pseudo-elemento: `backdrop-filter` na própria barra prenderia a barra de abas no topo.
 
 ### Linha do Serviço (Signature Component)
-As etapas Solicitada → Aceita → Valor aprovado → Concluída: círculos numerados de 28px ligados por um trilho de 3px; a feita fica verde com visto, a atual tem anel verde-claro e `aria-current="step"`, a pulada leva um traço e o nome riscado.
+As etapas Solicitada → Aceita → Valor aprovado → Concluída: círculos numerados de 28px ligados por um trilho de 3px; a feita fica azul com visto, a atual tem anel azul-claro e `aria-current="step"`, a pulada leva um traço e o nome riscado.
 
 ### Via Amarela e Carimbo (Signature Components)
 O bloco de orçamento usa a Via Amarela com borda superior tracejada, como a cópia do talão. O carimbo "Concluído" (borda dupla, texto em maiúsculas, -8°, `mix-blend-mode: multiply`) só anima quando a tela vê a conclusão acontecer, e é decorativo (`aria-hidden`).
 
 ### Cabeçalho do Perfil (Signature Component)
-Faixa em degradê Verde Esmeralda Escuro → Verde Esmeralda, avatar das iniciais (cor da categoria principal) sobreposto com borda branca de 5px, selo "Verificado", nome em Headline, local e nota com estrela.
+Faixa em degradê Azul HelpMe Escuro → Azul HelpMe, avatar das iniciais (cor da categoria principal) sobreposto com borda branca de 5px, selo "Verificado", nome em Headline, local e nota com estrela.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** usar Verde Esmeralda (#047857) com texto branco na ação principal de cada tela.
-- **Do** reservar o Laranja Urgência (#ea580c), com texto Tinta, para "Ligar", "Contratar" e "Enviar solicitação".
+- **Do** usar Azul HelpMe (#0231cc) com texto branco na ação principal de cada tela.
+- **Do** reservar o Limão Urgência (#bafc00), com texto Azul HelpMe e contorno Oliva, para "Ligar", "Contratar" e "Enviar solicitação".
 - **Do** escrever o estado em todo selo, etapa e carimbo; a cor só reforça.
 - **Do** manter todo alvo de toque com 44px ou mais e nenhuma rolagem horizontal em 360px.
-- **Do** tirar tons novos das escalas emerald, orange e zinc do Tailwind v3, nunca de um hex solto.
+- **Do** derivar tons novos do azul e do limão por luminosidade (mantendo o matiz) e os neutros da escala zinc do Tailwind v3, sempre como variável, nunca como hex solto.
 - **Do** usar os blocos de carregamento (`.esqueleto-bloco`) no formato do conteúdo, com o texto "Carregando..." para o leitor de tela.
 
 ### Don't:
-- **Don't** pôr texto branco sobre o laranja (3,56:1).
+- **Don't** usar o limão como texto, ícone, borda ou foco sobre o branco (1,23:1).
+- **Don't** pôr texto branco sobre o limão.
 - **Don't** fixar a cor do texto de uma sigla de categoria: use `pintarSigla()`.
 - **Don't** usar sombra dura sem desfoque nem `backdrop-filter` como enfeite.
 - **Don't** usar a Via Amarela fora do bloco de orçamento.
