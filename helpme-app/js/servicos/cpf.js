@@ -10,7 +10,7 @@ function normalizarCpf(valor) {
 
 
 // 11 dígitos com os verificadores certos. Todos iguais (111.111.111-11) passa na conta,
-// mas não é CPF de verdade.
+// mas é recusado: não é CPF de verdade.
 function cpfValido(valor) {
     const cpf = normalizarCpf(valor);
     if (!/^\d{11}$/.test(cpf) || /^(\d)\1{10}$/.test(cpf)) return false;
