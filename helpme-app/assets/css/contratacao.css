@@ -37,7 +37,7 @@ input[type="datetime-local"] {
 
 .resumo-profissional .resumo-local {
     color: var(--cor-texto-suave);
-    font-size: 0.95rem;
+    font-size: var(--fs-apoio);
 }
 
 /* ==========================================
@@ -51,7 +51,7 @@ input[type="datetime-local"] {
 .grupo-contratacoes h2 {
     margin: 0 0 0.75rem;
     font-family: var(--fonte-titulo);
-    font-size: 1.15rem;
+    font-size: var(--fs-titulo-card);
     color: var(--cor-texto);
 }
 
@@ -126,7 +126,7 @@ input[type="datetime-local"] {
     margin: 0;
     padding: 0.35rem 0.7rem;
     border-radius: 8px;
-    font-size: 0.88rem;
+    font-size: var(--fs-meta);
     font-weight: 700;
     overflow-wrap: anywhere;
 }
@@ -155,7 +155,7 @@ input[type="datetime-local"] {
 }
 
 .detalhe-contratacao dt {
-    font-size: 0.85rem;
+    font-size: var(--fs-meta);
     font-weight: 600;
     color: var(--cor-texto-suave);
 }
@@ -170,7 +170,7 @@ input[type="datetime-local"] {
     display: inline-block;
     padding: 0.2rem 0.6rem;
     border-radius: 999px;
-    font-size: 0.8rem;
+    font-size: var(--fs-micro);
     font-weight: 700;
 }
 
@@ -288,7 +288,7 @@ input[type="datetime-local"] {
 
 .chat-msg-autor {
     margin: 0;
-    font-size: 0.85rem;
+    font-size: var(--fs-meta);
     font-weight: 700;
     color: var(--cor-primaria-escura);
 }
@@ -302,7 +302,7 @@ input[type="datetime-local"] {
 
 .chat-msg-hora {
     display: block;
-    font-size: 0.8rem;
+    font-size: var(--fs-micro);
     color: var(--cor-texto-suave);
 }
 
@@ -334,7 +334,7 @@ input[type="datetime-local"] {
 
 .bloco-orcamento h2 {
     margin: 0;
-    font-size: 1.05rem;
+    font-size: var(--fs-titulo-card);
 }
 
 .orcamento-situacao {
@@ -450,7 +450,7 @@ input[type="datetime-local"] {
 }
 
 .ficha-cabecalho h1 {
-    font-size: clamp(1.5rem, 1.15rem + 1.5vw, 2rem);
+    font-size: var(--fs-headline);
     line-height: 1.1;
     letter-spacing: -0.02em;
 }
@@ -485,7 +485,7 @@ input[type="datetime-local"] {
     gap: 8px;
     padding-right: 6px;
     counter-increment: etapa;
-    font-size: 0.9rem;
+    font-size: var(--fs-apoio);
     font-weight: 600;
     line-height: 1.25;
     color: var(--cor-texto-suave);
@@ -516,7 +516,7 @@ input[type="datetime-local"] {
     border-radius: 50%;
     background: var(--cor-branco);
     font-family: var(--fonte-titulo);
-    font-size: 0.85rem;
+    font-size: var(--fs-meta);
     font-weight: 800;
     color: var(--cor-texto-suave);
 }
@@ -607,7 +607,7 @@ input[type="datetime-local"] {
     mix-blend-mode: multiply;
     color: var(--cor-ok-texto);
     font-family: var(--fonte-titulo);
-    font-size: 1.3rem;
+    font-size: var(--fs-titulo-bloco);
     font-weight: 800;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -618,7 +618,7 @@ input[type="datetime-local"] {
 }
 
 .carimbo-data {
-    font-size: 0.75rem;
+    font-size: var(--fs-micro);
     font-weight: 700;
     letter-spacing: 0.02em;
     font-variant-numeric: tabular-nums;
@@ -644,11 +644,11 @@ input[type="datetime-local"] {
 
 @media (max-width: 400px) {
     .linha-servico li {
-        font-size: 0.8rem;
+        font-size: var(--fs-micro);
     }
 
     .carimbo {
-        font-size: 1.05rem;
+        font-size: var(--fs-titulo-card);
         padding: 3px 10px 5px;
     }
 }

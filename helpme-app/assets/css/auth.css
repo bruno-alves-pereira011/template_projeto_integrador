@@ -57,7 +57,7 @@ body.pagina-auth {
 }
 
 .login-header h1 {
-    font-size: 1.5rem;
+    font-size: var(--fs-titulo-cartao);
     margin-bottom: 6px;
 }
 
@@ -106,7 +106,7 @@ body.pagina-auth {
 }
 
 .dica-campo {
-    font-size: 0.85rem;
+    font-size: var(--fs-meta);
     color: var(--cor-texto-suave);
 }
 
@@ -156,7 +156,7 @@ fieldset[aria-invalid="true"] {
 }
 
 .campo-erro {
-    font-size: 0.9rem;
+    font-size: var(--fs-apoio);
     font-weight: 600;
     color: var(--cor-perigo);
 }
@@ -170,7 +170,7 @@ fieldset[aria-invalid="true"] {
     display: grid;
     grid-template-columns: 1fr;
     gap: 2px 12px;
-    font-size: 0.85rem;
+    font-size: var(--fs-meta);
     color: var(--cor-texto-suave);
 }
 
@@ -235,7 +235,7 @@ fieldset[aria-invalid="true"] {
 
 .grupo-opcoes legend {
     padding: 0 6px;
-    font-size: 0.9rem;
+    font-size: var(--fs-apoio);
     font-weight: 600;
 }
 
@@ -363,7 +363,7 @@ button.btn-link {
 }
 
 .status-painel h2 {
-    font-size: 1.25rem;
+    font-size: var(--fs-titulo-bloco);
     margin-bottom: 8px;
 }
 
@@ -380,7 +380,7 @@ button.btn-link {
     margin-bottom: 12px;
     padding: 4px 12px;
     border-radius: 999px;
-    font-size: 0.85rem;
+    font-size: var(--fs-meta);
     font-weight: 700;
     background: var(--cor-alerta-fundo);
     color: var(--cor-alerta-texto);

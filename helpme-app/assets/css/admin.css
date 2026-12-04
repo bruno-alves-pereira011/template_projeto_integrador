@@ -12,7 +12,7 @@
     border-radius: 999px;
     background: var(--cor-primaria);
     color: #fff;
-    font-size: 0.75rem;
+    font-size: var(--fs-micro);
     font-weight: 700;
     letter-spacing: 0.02em;
 }
@@ -35,7 +35,7 @@
     border-radius: 999px;
     background: var(--cor-alerta-fundo);
     color: var(--cor-alerta-texto);
-    font-size: 0.75rem;
+    font-size: var(--fs-micro);
     font-weight: 700;
     white-space: nowrap;
 }
@@ -62,7 +62,7 @@
 .card-admin h2 {
     margin: 0;
     font-family: var(--fonte-titulo);
-    font-size: 1.05rem;
+    font-size: var(--fs-titulo-card);
     color: var(--cor-texto);
 }
 
@@ -128,7 +128,7 @@ body.painel .btn-secundario {
     display: inline-block;
     padding: 0.15rem 0.6rem;
     border-radius: 999px;
-    font-size: 0.8rem;
+    font-size: var(--fs-micro);
     font-weight: 700;
     white-space: nowrap;
 }
@@ -239,7 +239,7 @@ body.painel .btn-secundario {
     margin: 0.25rem 0 0;
     padding-left: 1.1rem;
     color: var(--cor-alerta-texto);
-    font-size: 0.9rem;
+    font-size: var(--fs-apoio);
 }
 
 /* Resultado do lote e mensagens da decisão */
@@ -292,7 +292,7 @@ body.painel .btn-secundario {
 
 .card-admin h3 {
     margin: 0.5rem 0 0;
-    font-size: 0.95rem;
+    font-size: var(--fs-apoio);
 }
 
 .dados-perfil {
@@ -411,7 +411,7 @@ body.painel .btn-secundario {
 .indicadores-cabecalho h2 {
     margin: 0;
     font-family: var(--fonte-titulo);
-    font-size: 1.25rem;
+    font-size: var(--fs-titulo-bloco);
     color: var(--cor-texto);
 }
 
@@ -422,7 +422,7 @@ body.painel .btn-secundario {
 .grupo-kpi-titulo {
     margin: 1.5rem 0 0.6rem;
     font-family: var(--fonte-titulo);
-    font-size: 1rem;
+    font-size: var(--fs-corpo);
     color: var(--cor-texto);
 }
 
@@ -446,14 +446,14 @@ body.painel .btn-secundario {
 }
 
 .kpi-rotulo {
-    font-size: 0.9rem;
+    font-size: var(--fs-apoio);
     font-weight: 600;
     color: var(--cor-texto-suave);
 }
 
 .kpi-valor {
     font-family: var(--fonte-titulo);
-    font-size: 2rem;
+    font-size: var(--fs-destaque);
     font-weight: 700;
     line-height: 1.1;
     color: var(--cor-texto);
@@ -461,7 +461,7 @@ body.painel .btn-secundario {
 }
 
 .kpi-nota {
-    font-size: 0.85rem;
+    font-size: var(--fs-meta);
     color: var(--cor-texto-suave);
     overflow-wrap: anywhere;
 }
@@ -505,7 +505,7 @@ body.painel .btn-secundario {
     border-radius: 999px;
     background: var(--cor-alerta-fundo);
     color: var(--cor-alerta-texto);
-    font-size: 0.85rem;
+    font-size: var(--fs-meta);
     font-weight: 600;
 }
 
@@ -532,7 +532,7 @@ body.painel .btn-secundario {
 .tabela-kpi caption {
     padding: 0.75rem 1rem 0.25rem;
     text-align: left;
-    font-size: 0.85rem;
+    font-size: var(--fs-meta);
     color: var(--cor-texto-suave);
 }
 
@@ -549,7 +549,7 @@ body.painel .btn-secundario {
 }
 
 .tabela-kpi thead th {
-    font-size: 0.85rem;
+    font-size: var(--fs-meta);
     color: var(--cor-texto-suave);
 }
 
@@ -574,7 +574,7 @@ body.painel .btn-secundario {
     }
 
     .kpi-valor {
-        font-size: 1.6rem;
+        font-size: var(--fs-titulo-cartao);
     }
 
     .tabela-kpi th,
@@ -608,7 +608,7 @@ body.painel .btn-secundario {
     margin: 0;
     min-width: 0;
     font-family: var(--fonte-titulo);
-    font-size: 1.05rem;
+    font-size: var(--fs-titulo-card);
     color: var(--cor-texto);
     overflow-wrap: anywhere;
 }
@@ -671,7 +671,7 @@ body.painel .btn-secundario {
     display: inline-block;
     padding: 0.15rem 0.6rem;
     border-radius: 999px;
-    font-size: 0.8rem;
+    font-size: var(--fs-micro);
     font-weight: 700;
     white-space: nowrap;
     background: var(--cor-neutro-fundo);
@@ -727,7 +727,7 @@ body.painel .btn-secundario {
 
     .tabela-contratacoes td::before {
         content: attr(data-rotulo);
-        font-size: 0.85rem;
+        font-size: var(--fs-meta);
         font-weight: 600;
         color: var(--cor-texto-suave);
     }
@@ -749,7 +749,7 @@ body.painel .btn-secundario {
 .titulo-secao-admin {
     margin: 0 0 0.25rem;
     font-family: var(--fonte-titulo);
-    font-size: 1.15rem;
+    font-size: var(--fs-titulo-card);
     color: var(--cor-texto);
 }
 
@@ -880,7 +880,7 @@ body.painel .btn-secundario {
 .card-categoria-nome {
     margin: 0;
     font-family: var(--fonte-titulo);
-    font-size: 1.05rem;
+    font-size: var(--fs-titulo-card);
     color: var(--cor-texto);
     overflow-wrap: anywhere;
 }
@@ -895,7 +895,7 @@ body.painel .btn-secundario {
     grid-area: selo;
     padding: 0.2rem 0.6rem;
     border-radius: 999px;
-    font-size: 0.85rem;
+    font-size: var(--fs-meta);
     font-weight: 700;
     white-space: nowrap;
 }

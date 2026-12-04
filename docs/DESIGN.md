@@ -38,13 +38,28 @@ typography:
     letterSpacing: "-0.02em"
   headline:
     fontFamily: "Plus Jakarta Sans, system-ui, sans-serif"
-    fontSize: "clamp(1.5rem, 1.2rem + 1.4vw, 2.1rem)"
+    fontSize: "clamp(1.5rem, 1.2rem + 1.4vw, 2.125rem)"
     fontWeight: 800
     lineHeight: 1.15
     letterSpacing: "-0.02em"
+  destaque:
+    fontFamily: "Plus Jakarta Sans, system-ui, sans-serif"
+    fontSize: "2rem"
+    fontWeight: 700
+    lineHeight: 1.1
+  titulo-cartao:
+    fontFamily: "Plus Jakarta Sans, system-ui, sans-serif"
+    fontSize: "1.5rem"
+    fontWeight: 700
+    lineHeight: 1.2
+  titulo-bloco:
+    fontFamily: "Plus Jakarta Sans, system-ui, sans-serif"
+    fontSize: "1.25rem"
+    fontWeight: 700
+    lineHeight: 1.25
   title:
     fontFamily: "Plus Jakarta Sans, system-ui, sans-serif"
-    fontSize: "1.05rem"
+    fontSize: "1.125rem"
     fontWeight: 700
     lineHeight: 1.25
   body:
@@ -54,9 +69,19 @@ typography:
     lineHeight: 1.5
   label:
     fontFamily: "Plus Jakarta Sans, system-ui, sans-serif"
-    fontSize: "0.9rem"
+    fontSize: "0.9375rem"
     fontWeight: 600
     lineHeight: 1.4
+  meta:
+    fontFamily: "Plus Jakarta Sans, system-ui, sans-serif"
+    fontSize: "0.875rem"
+    fontWeight: 400
+    lineHeight: 1.4
+  micro:
+    fontFamily: "Plus Jakarta Sans, system-ui, sans-serif"
+    fontSize: "0.8rem"
+    fontWeight: 700
+    lineHeight: 1.3
 rounded:
   sm: "8px"
   md: "12px"
@@ -179,14 +204,25 @@ Azul e limão sobre papel branco e tinta quase preta, com cinzas neutros (zinc) 
 **Character:** uma única família geométrica e amigável; a hierarquia vem do peso (400 a 800) e do tamanho, com títulos apertados (-0,02em) e texto corrido aberto (1,5 de entrelinha).
 
 ### Hierarchy
-- **Display** (700, clamp(1.75rem, 1.2rem + 2vw, 2.5rem), 1.1): título da página no topo do conteúdo ("Encontre um profissional", "Minhas contratações").
-- **Headline** (800, clamp(1.5rem, 1.2rem + 1.4vw, 2.1rem), 1.15): nome do profissional no cabeçalho do perfil e título da ficha do serviço.
-- **Title** (700, 1.05rem, 1.25): títulos de seção e de card ("Serviços", "Orçamento", "Avaliações").
-- **Body** (400, 1rem, 1.5): texto corrido, descrições e comentários.
-- **Label** (600, 0.9rem): rótulos de campo; selos e chips usam 0.75rem a 0.92rem em 700.
+Toda `font-size` do app usa uma variável de papel do `global.css` (DEBT-017); nunca um valor solto.
+
+- **Display** (`--fs-display`, 700, clamp(1.75rem, 1.2rem + 2vw, 2.5rem), 1.1): título da página no topo do conteúdo ("Encontre um profissional", "Minhas contratações").
+- **Headline** (`--fs-headline`, 800, clamp(1.5rem, 1.2rem + 1.4vw, 2.125rem), 1.15): nome do profissional no perfil e título da ficha do serviço.
+- **Destaque** (`--fs-destaque`, 700, 2rem): número grande dos indicadores e iniciais do avatar do perfil.
+- **Título de cartão** (`--fs-titulo-cartao`, 700, 1.5rem): título das telas em cartão (login, cadastro) e valores de KPI.
+- **Título de bloco** (`--fs-titulo-bloco`, 700, 1.25rem): títulos de bloco, logo e carimbo.
+- **Title** (`--fs-titulo-card`, 700, 1.125rem, 1.25): título de card e de seção, nomes de categoria e de profissional.
+- **Body** (`--fs-corpo`, 400, 1rem, 1.5): texto corrido e descrições; até 65ch por linha.
+- **Label** (`--fs-apoio`, 600, 0.9375rem): rótulos de campo, itens de menu, chips, subtítulos.
+- **Meta** (`--fs-meta`, 400–600, 0.875rem): metadados, dicas de campo, tabelas, legendas.
+- **Micro** (`--fs-micro`, 700, 0.8rem): selos de estado, hora, rótulos das abas, siglas.
+
+Títulos usam `text-wrap: balance` e o corpo `text-wrap: pretty`. Pesos carregados: 400, 600, 700 e 800.
 
 ### Named Rules
 **The One Family Rule.** Uma só fonte no app inteiro. Ênfase vem do peso e do tamanho, nunca de outra família nem de texto em degradê.
+
+**The Role Scale Rule.** Um tamanho novo só entra se um papel novo existir; senão use a variável do papel mais próximo.
 
 ## Layout
 

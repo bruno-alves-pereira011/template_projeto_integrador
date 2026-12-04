@@ -59,6 +59,18 @@
     --fonte-titulo: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
     --fonte-texto: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
+    /* Escala tipográfica (DEBT-017): papéis, não valores. Toda font-size do app usa uma destas. */
+    --fs-micro: 0.8rem;          /* selos, hora, rótulos das abas, siglas */
+    --fs-meta: 0.875rem;         /* metadados, dicas de campo, tabelas, legendas */
+    --fs-apoio: 0.9375rem;       /* rótulos de campo, menu, chips, subtítulos */
+    --fs-corpo: 1rem;            /* texto corrido e descrições */
+    --fs-titulo-card: 1.125rem;  /* título de card e de seção, nomes */
+    --fs-titulo-bloco: 1.25rem;  /* título de bloco, logo, carimbo */
+    --fs-titulo-cartao: 1.5rem;  /* título das telas em cartão, KPIs */
+    --fs-destaque: 2rem;         /* número grande, avatar do perfil */
+    --fs-display: clamp(1.75rem, 1.2rem + 2vw, 2.5rem);    /* título da página */
+    --fs-headline: clamp(1.5rem, 1.2rem + 1.4vw, 2.125rem); /* nome no perfil e título da ficha */
+
     --raio: 8px;
     --raio-card: 14px;
 
@@ -109,7 +121,7 @@ body {
     background: var(--cor-fundo);
     color: var(--cor-texto);
     font-family: var(--fonte-texto);
-    font-size: 1rem;
+    font-size: var(--fs-corpo);
     line-height: 1.5;
 }
 
@@ -118,6 +130,11 @@ h1, h2, h3 {
     font-weight: 700;
     line-height: 1.25;
     color: var(--cor-texto);
+    text-wrap: balance;  /* títulos sem palavra sozinha na última linha (ignorado onde não houver suporte) */
+}
+
+p, li, dd {
+    text-wrap: pretty;   /* corpo sem viúva de uma palavra */
 }
 
 a {
@@ -200,7 +217,7 @@ textarea {
    CAMPOS DE TEXTO
    ========================================== */
 label {
-    font-size: 0.9rem;
+    font-size: var(--fs-apoio);
     font-weight: 600;
     color: var(--cor-texto);
 }
@@ -240,7 +257,7 @@ textarea:focus {
     align-items: center;
     gap: 0.6rem;
     font-family: var(--fonte-titulo);
-    font-size: 1.2rem;
+    font-size: var(--fs-titulo-bloco);
     font-weight: 700;
     color: var(--cor-primaria-escura);
 }

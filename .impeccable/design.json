@@ -134,23 +134,43 @@
     "typographyMeta": {
       "display": {
         "displayName": "Display",
-        "purpose": "Título da página no topo do conteúdo."
+        "purpose": "Título da página (--fs-display)."
       },
       "headline": {
         "displayName": "Headline",
-        "purpose": "Nome do profissional no perfil e título da ficha do serviço."
+        "purpose": "Nome no perfil e título da ficha (--fs-headline)."
+      },
+      "destaque": {
+        "displayName": "Destaque",
+        "purpose": "Número grande e avatar do perfil (--fs-destaque)."
+      },
+      "titulo-cartao": {
+        "displayName": "Título de cartão",
+        "purpose": "Telas em cartão e KPIs (--fs-titulo-cartao)."
+      },
+      "titulo-bloco": {
+        "displayName": "Título de bloco",
+        "purpose": "Blocos, logo, carimbo (--fs-titulo-bloco)."
       },
       "title": {
         "displayName": "Title",
-        "purpose": "Títulos de seção e de card."
+        "purpose": "Card, seção e nomes (--fs-titulo-card)."
       },
       "body": {
         "displayName": "Body",
-        "purpose": "Texto corrido, descrições e comentários."
+        "purpose": "Texto corrido (--fs-corpo)."
       },
       "label": {
         "displayName": "Label",
-        "purpose": "Rótulos de campo; selos e chips em 0.75 a 0.92rem 700."
+        "purpose": "Rótulos, menu, chips, subtítulos (--fs-apoio)."
+      },
+      "meta": {
+        "displayName": "Meta",
+        "purpose": "Metadados, dicas, tabelas (--fs-meta)."
+      },
+      "micro": {
+        "displayName": "Micro",
+        "purpose": "Selos, hora, abas, siglas (--fs-micro)."
       }
     },
     "shadows": [
@@ -335,6 +355,11 @@
         "name": "The Press Rule",
         "body": "Um botão afunda 1px e perde sombra ao ser pressionado; só os botões de contato do perfil também sobem 2px no hover (com mouse).",
         "section": "elevation"
+      },
+      {
+        "name": "The Role Scale Rule",
+        "body": "Um tamanho novo só entra se um papel novo existir; senão use a variável do papel mais próximo.",
+        "section": "typography"
       }
     ],
     "dos": [
