@@ -45,14 +45,14 @@ Toda conta nova tem CPF válido e único, foto de perfil e senha forte. O CPF fi
   - salva quadrada, com no máximo 512×512 px e 2 MB, **sem os metadados da câmera** (como a localização GPS);
   - cada pessoa grava, troca e apaga só arquivos da **própria pasta**, e o perfil só aponta para a própria pasta.
 - **BR40** — Senha (cadastro e redefinição):
-  - de **8** a 72 caracteres (o limite superior é do armazenamento da senha);
+  - de **8** a **16** caracteres (D12, DEBT-017; era até 72);
   - pelo menos uma **maiúscula**, uma **minúscula**, um **número** e um **símbolo**;
-  - sem espaço no começo ou no fim;
+  - só **letras sem acento**, **números** e os símbolos `! @ # $ % & * _ - + = ? .` (D12): sem espaço em lugar nenhum, sem acento, emoji, invisíveis nem caracteres de código;
   - não pode ser uma **senha comum** (lista curta, como `Senha@123`);
   - não pode **conter o nome ou o e-mail** da pessoa (pedaços de 4 letras ou mais);
   - não pode ter o mesmo caractere **4 vezes seguidas**.
 
-  O servidor (Supabase Auth) exige o tamanho mínimo e os quatro tipos de caractere; as demais regras são só da tela. Senhas de contas que já existem não precisam ser trocadas.
+  O servidor (Supabase Auth) exige o tamanho mínimo e os quatro tipos de caractere; as demais regras (incluindo o máximo de 16 e a lista fechada) são só da tela. O login não aplica a regra. Senhas de contas que já existem não precisam ser trocadas.
 - **BR41** — O **administrador** não precisa de CPF nem de foto: não é bloqueado nem avisado (BR10/BR11: ele não contrata nem aparece para ninguém).
 
 ## Non-Functional Requirements

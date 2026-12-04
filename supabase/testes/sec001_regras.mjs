@@ -9,7 +9,7 @@ import { dirname, join } from 'node:path';
 const require = createRequire(import.meta.url);
 const SERVICOS = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'helpme-app', 'js', 'servicos');
 const { normalizarCpf, cpfValido, formatarCpf } = require(join(SERVICOS, 'cpf.js'));
-const { avaliarSenha, SENHA_MINIMO } = require(join(SERVICOS, 'senha.js'));
+const { avaliarSenha, SENHA_MINIMO, SENHA_SIMBOLOS } = require(join(SERVICOS, 'senha.js'));
 const { detectarTipoImagem, FOTO_CAMINHO } = require(join(SERVICOS, 'foto-perfil.js'));
 
 let passou = 0;
@@ -46,15 +46,31 @@ check('S08', 'contém o nome', !r('Roberto#2024', { nome: 'Roberto Silva' }).val
 check('S09', 'contém o usuário do e-mail', !r('Xmarquinhos#9', { email: 'marquinhos@gmail.com' }).valida);
 check('S10', 'nome curto (até 3 letras) não gera falso alarme', r('Ana#Verde42', { nome: 'Ana' }).valida);
 check('S11', 'acento no nome é comparado sem acento', !r('Joao#Casa42', { nome: 'João Pedro' }).valida);
-const longa = 'Aa1!' + 'kw'.repeat(35); // 74 bytes, sem repetição
-check('S12', 'mais de 72 bytes', !r(longa).valida && r(longa).regras.some((x) => x.id === 'maximo' && !x.ok), r(longa).erro);
-check('S12b', '72 caracteres acentuados passam de 72 bytes', r('Aa1!' + 'çã'.repeat(30)).regras.some((x) => x.id === 'maximo'));
-check('S13', 'espaço no começo/fim', !r(' Casa#Verde42').valida);
+// DEBT-017 / D12: 8 a 16 caracteres; sem espaço; só letras sem acento, números e os símbolos da lista.
+const longa = 'Casa#Verde42Az9!x'; // 17
+check('S12', 'mais de 16 caracteres', !r(longa).valida && r(longa).erro.includes('no máximo 16'), r(longa).erro);
+check('S12b', 'exatamente 16 caracteres passa', r('Casa#Verde42Az9!').valida, r('Casa#Verde42Az9!').erro);
+check('S13', 'espaço em qualquer lugar (começo, meio, fim)',
+    [' Casa#Verde42', 'Casa #Verde42', 'Casa#Verde42 '].every((x) => !r(x).valida && r(x).erro.includes('espaço')));
 check('S14', 'mesmo caractere 4x seguidas', !r('Caaaa#Verde42').valida);
-check('S15', 'letra acentuada conta como letra, não como símbolo', !r('Ação1234').valida && r('Ação1234').erro.includes('símbolo'));
+check('S15', 'letra acentuada recusada', !r('Ação#Verde42').valida && r('Ação#Verde42').erro.includes('sem acento'), r('Ação#Verde42').erro);
 check('S16', 'checklist sempre traz as 5 regras básicas',
     ['tamanho', 'minuscula', 'maiuscula', 'numero', 'simbolo'].every((id) => r('').regras.some((x) => x.id === id)));
 check('S17', 'senha não-string não quebra', r(undefined).valida === false && r(12345678).valida === false);
+const proibido = (x) => !r(x).valida && r(x).erro.includes('sem acento');
+check('S18', 'emoji recusado', proibido('Casa#Verde42\u{1F600}'), r('Casa#Verde42\u{1F600}').erro);
+const injecoes = ['<script>Ab1', "Ab1';DROP--", 'Ab1"x</b>', 'Ab1`$(rm)', 'Ab1{x}|y\\', 'Ab1#<img/src=x>', 'Ab1#a,b:c'];
+check('S19', 'caracteres de código (< > \' " ` \\ ; { } ( ) | / , :) recusados', injecoes.every(proibido),
+    injecoes.filter((x) => !proibido(x)).join('  '));
+check('S20', 'cada símbolo da lista vale como símbolo', [...SENHA_SIMBOLOS].every((c) => r('Casa' + c + 'Verde42').valida),
+    [...SENHA_SIMBOLOS].filter((c) => !r('Casa' + c + 'Verde42').valida).join(' '));
+check('S21', 'invisíveis recusados (tab, quebra de linha, espaço sem quebra, largura zero)',
+    ['Casa#\tVerde42', 'Casa#\nVerde42', 'Casa# Verde42', 'Casa#Ver​de42'].every((x) => !r(x).valida));
+check('S22', 'letra parecida de outro alfabeto recusada (Ｃ largo, "а" cirílico)', ['Ｃasa#Verde42', 'Cаsa#Verde42'].every(proibido));
+check('S23', 'símbolo do teclado fora da lista (^ ~ [ ]) recusado', ['Casa^Verde42', 'Casa~Verde42', 'Casa[Verde42]'].every(proibido));
+check('S24', 'caractere proibido vira regra extra e é o primeiro erro mostrado',
+    r('casa verde').regras.some((x) => x.id === 'espaco' && !x.ok) && r('casa verde').erro.includes('espaço'), r('casa verde').erro);
+check('S25', 'lista de símbolos não tem caracteres de código', !/[<>'"`\\;{}()|\/,:\s]/.test(SENHA_SIMBOLOS), SENHA_SIMBOLOS);
 
 // ---------- Foto: tipo pela assinatura ----------
 const bytes = (...b) => Uint8Array.from([...b, ...new Array(12).fill(0)].slice(0, 12));

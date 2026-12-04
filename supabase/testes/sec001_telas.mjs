@@ -284,6 +284,30 @@ try {
         check('T10', 'senha fraca (só minúscula e número): erro e nada enviado',
             (await js(`__t.erro('erro-senha')`)).startsWith('Senha fraca') && (await js('__chamadas.signUp.length')) === 0);
 
+        // ---- DEBT-017 / D12: 8 a 16 caracteres, sem espaço, lista fechada de caracteres ----
+        const tentar = async (senha) => {
+            await js(`${preencher} __t.digitar('senha', ${JSON.stringify(senha)}); __t.digitar('confirmar-senha', ${JSON.stringify(senha)}); __t.enviar()`);
+            await sleep(200);
+            return js(`({ erro: __t.erro('erro-senha'), chamadas: __chamadas.signUp.length,
+                regras: [...document.querySelectorAll('#regras-senha li')].map((li) => ({ id: li.dataset.regra, falhou: li.classList.contains('falhou') })),
+                injetado: document.querySelectorAll('#erro-senha *, #regras-senha li *').length })`);
+        };
+        let d = await tentar('<script>Ab1#</script>');
+        check('T39', 'cadastro: senha com código (<script>) bloqueada, nada enviado e nada injetado na tela',
+            d.erro.includes('sem acento') && d.chamadas === 0 && d.injetado === 0 && d.regras.some((x) => x.id === 'caractere' && x.falhou), JSON.stringify(d));
+        d = await tentar('Casa #Verde42');
+        check('T40', 'cadastro: espaço no meio bloqueado, com a regra "Não use espaço" na lista',
+            d.erro.includes('espaço') && d.chamadas === 0 && d.regras.some((x) => x.id === 'espaco' && x.falhou), JSON.stringify(d));
+        d = await tentar('Casa#Verde42\u{1F600}');
+        check('T41', 'cadastro: emoji bloqueado e nada enviado', d.erro.includes('sem acento') && d.chamadas === 0, JSON.stringify(d));
+        d = await tentar('Casa#Verde42Az9!xy');
+        check('T42', 'cadastro: 18 caracteres não são cortados; erro "no máximo 16" e nada enviado',
+            (await js(`document.getElementById('senha').value.length`)) === 18 && d.erro.includes('no máximo 16') && d.chamadas === 0, JSON.stringify(d));
+        check('T43', 'cadastro: lista mostra "De 8 a 16" e os símbolos aceitos; campos com maxlength 32 (sem corte calado em 16)',
+            await js(`document.querySelector('#regras-senha li[data-regra=tamanho]').textContent === 'De 8 a 16 caracteres' &&
+                document.querySelector('#regras-senha li[data-regra=simbolo]').textContent === 'Um símbolo: ! @ # $ % & * _ - + = ? .' &&
+                document.getElementById('senha').maxLength === 32 && document.getElementById('confirmar-senha').maxLength === 32`));
+
         // O banco recusa o CPF (repetido/ inválido): o Auth devolve o texto genérico, a tela aponta o CPF.
         await js(`__t.falsificar({ data: { user: null, session: null }, error: { message: 'Database error saving new user', status: 500 } })`);
         await js(`${preencher} __t.enviar()`);
@@ -344,11 +368,14 @@ try {
     // index.html também carrega auth.js, mas sem cpf.js/senha.js/foto-perfil.js: não pode quebrar.
     const login = await abrir('index.html', "document.getElementById('login-form') && window.HelpMeAuth");
     check('T22', 'index.html (login) continua carregando sem erro de JS', login && excecoes.length === 0, excecoes.join(' | '));
+    // DEBT-017: contas antigas podem ter senha com mais de 16 caracteres ou com espaço: o login não aplica a regra nova.
+    check('T45', 'login sem limite nem regra de senha (senhas antigas continuam entrando)',
+        await js(`document.getElementById('senha').maxLength === -1 && typeof avaliarSenha === 'undefined'`));
 
     // ================= US-028: REDEFINIR SENHA (critério 4) =================
     // A página abre no modo "pedir link"; aqui o formulário de nova senha é mostrado direto e o
     // updateUser é falso (registra no sessionStorage, porque o sucesso navega para o login).
-    const SENHA_FRACA_SERVIDOR = 'Senha fraca: use pelo menos 8 caracteres, com letra maiúscula, minúscula, número e símbolo.';
+    const SENHA_FRACA_SERVIDOR = 'Senha fraca: use de 8 a 16 caracteres, com letra maiúscula, minúscula, número e símbolo.';
     const prepararRedefinicao = async (respostaUpdate) => {
         await abrir('redefinir-senha.html', "typeof avaliarSenha === 'function' && window.HelpMeAuth");
         await js(UTIL);
@@ -381,6 +408,12 @@ try {
         await enviarRedefinicao('Casa#Verde42', 'Casa#Verde43');
         check('T24', 'redefinição: confirmação diferente bloqueada e nada enviado',
             (await js(`__t.erro('erro-confirmar-senha')`)).includes('não conferem') && (await js(`sessionStorage.getItem('__update')`)) === null);
+
+        // DEBT-017: a mesma lista fechada vale na redefinição.
+        await enviarRedefinicao('Casa#Verde42"<b>', 'Casa#Verde42"<b>');
+        check('T44', 'redefinição: caracteres fora da lista bloqueados e nada enviado',
+            (await js(`__t.erro('erro-nova-senha')`)).includes('sem acento') && (await js(`sessionStorage.getItem('__update')`)) === null,
+            await js(`__t.erro('erro-nova-senha')`));
 
         await enviarRedefinicao('Casa#Verde42', 'Casa#Verde42');
         let enviadoRedef = null;
