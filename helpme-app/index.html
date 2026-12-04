@@ -1,9 +1,18 @@
 <!--
-  TELA: Home de apresentação (index.html) — US-037. NÃO exige login: visitante e logado veem a mesma página.
+  TELA: Home de apresentação (index.html) — US-037. NÃO exige login: visitante e logado veem a mesma página
+  (o logado vê o menu da conta no lugar de "Entrar" e "Cadastrar-se").
   OBJETIVO: mostrar o que o HelpMe faz, profissionais reais, as categorias e como contratar.
   O login mudou para entrar.html. O script no <head> leva para lá os links antigos do login
-  (?confirmado=, ?senha=, ?voltar= e o retorno do Supabase Auth no #), antes de pintar a home.
+  (?confirmado=, ?senha=, ?voltar=, ?code= e o retorno do Supabase Auth no #), antes de pintar a home.
+  ELEMENTOS (ids usados pelo js/telas/home.js):
+  - #form-busca-hero com #busca-hero: busca entre as categorias ativas (sem JS, vai para home-cliente.html?busca=).
+  - #hero-vitrine: até 3 cards de profissionais (<template id="modelo-card-hero">); sem profissional,
+    ou com o Supabase fora do ar, fica a ordem de serviço de exemplo (#hero-exemplo).
+  - #lista-categorias-home (<template id="modelo-categoria-home">), #categorias-home-carregando,
+    #categorias-home-erro (+ #btn-categorias-home-tentar) e #categorias-home-vazio.
+  - #sobre: âncora do "Sobre nós" da barra de topo.
   Design: docs/superpowers/specs/2026-12-03-redesign-salvia-design.md (5.5 a 5.7).
+  Scripts no final: Supabase CDN -> supabase-config.js -> categorias.js -> foto-perfil.js -> sessao.js -> navegacao.js -> home.js.
 -->
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -24,7 +33,7 @@
     <!-- US-036: aplica o tema claro/escuro antes da pintura -->
     <script src="js/servicos/tema.js"></script>
     <title>HelpMe - Profissionais de confiança para a sua casa</title>
-    <meta name="description" content="Encontre encanadores, eletricistas e outros profissionais verificados perto de você e combine o serviço direto pelo app.">
+    <meta name="description" content="Encontre encanadores, eletricistas e outros profissionais verificados perto de você e combine o serviço direto pelo app, sem taxa.">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -35,8 +44,11 @@
     <link rel="stylesheet" href="assets/css/global.css">
     <link rel="stylesheet" href="assets/css/dashboard.css">
     <link rel="stylesheet" href="assets/css/topo.css">
+    <link rel="stylesheet" href="assets/css/home.css">
 </head>
 <body class="painel pagina-topo pagina-home">
+
+    <a class="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
 
     <!-- Barra de topo (US-036), montada por js/telas/navegacao.js. Sem JS: marca, Início e Entrar. -->
     <header class="topo">
@@ -57,17 +69,214 @@
         </div>
     </header>
 
-    <main class="home">
-        <section class="home-hero">
-            <h1>Encontre o profissional certo para você.</h1>
+    <main class="home" id="conteudo">
+
+        <!-- 1. Hero -->
+        <section class="home-hero" aria-labelledby="titulo-hero">
+            <div class="home-largura home-hero-grade">
+                <div class="home-hero-texto">
+                    <p class="home-rotulo">Serviços para a sua casa</p>
+                    <h1 id="titulo-hero">Encontre o profissional <em>certo</em> para <em>você</em>.</h1>
+                    <p class="home-hero-apoio">Encanador, eletricista, pintor e mais: profissionais aprovados um a um, que você chama direto pelo app e combina tudo por escrito.</p>
+
+                    <form class="home-busca" id="form-busca-hero" action="home-cliente.html" method="get" role="search">
+                        <label for="busca-hero" class="visualmente-oculto">Qual serviço você precisa?</label>
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+                        <input type="search" id="busca-hero" name="busca" placeholder="Ex.: encanador, eletricista" autocomplete="off" enterkeyhint="search">
+                        <button type="submit" class="btn btn-primario">Encontrar</button>
+                    </form>
+
+                    <ul class="home-garantias" aria-label="Garantias do HelpMe">
+                        <li>Perfis verificados</li>
+                        <li>Sem taxa</li>
+                        <li>Tudo registrado</li>
+                    </ul>
+                </div>
+
+                <!-- Até 3 profissionais reais (home.js). Sem profissional ou sem conexão, fica o exemplo. -->
+                <div class="home-hero-vitrine" id="hero-vitrine" aria-live="polite">
+                    <figure class="os-exemplo" id="hero-exemplo">
+                        <figcaption class="os-etiqueta">Exemplo de serviço</figcaption>
+                        <div class="os-cabecalho">
+                            <span class="os-numero">Ordem de serviço nº 0142</span>
+                            <strong class="os-titulo">Troca do registro do banheiro</strong>
+                            <span class="os-quem">Carlos · Encanador</span>
+                        </div>
+                        <ol class="os-etapas">
+                            <li class="feita">Solicitada</li>
+                            <li class="feita">Aceita</li>
+                            <li class="atual" aria-current="step">Valor aprovado</li>
+                            <li>Concluída</li>
+                        </ol>
+                        <p class="os-valor"><span>Valor aprovado</span> <strong>R$ 180,00</strong></p>
+                        <p class="os-mensagem">“Chego amanhã às 9h com a peça.”</p>
+                    </figure>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. Categorias -->
+        <section class="home-secao revelar" aria-labelledby="titulo-categorias">
+            <div class="home-largura">
+                <h2 id="titulo-categorias" class="home-titulo-secao">Do que você precisa hoje?</h2>
+
+                <div id="categorias-home-carregando" class="home-categorias home-categorias-esqueleto" role="status" hidden>
+                    <span class="visualmente-oculto">Carregando serviços...</span>
+                    <span class="esqueleto-bloco" aria-hidden="true"></span>
+                    <span class="esqueleto-bloco" aria-hidden="true"></span>
+                    <span class="esqueleto-bloco" aria-hidden="true"></span>
+                    <span class="esqueleto-bloco" aria-hidden="true"></span>
+                </div>
+
+                <div id="categorias-home-erro" class="estado-suave estado-suave-erro" role="alert" hidden>
+                    <p>Não foi possível carregar os serviços agora. Confira a sua conexão e tente de novo.</p>
+                    <button type="button" id="btn-categorias-home-tentar" class="btn btn-contorno">Tentar de novo</button>
+                </div>
+
+                <p id="categorias-home-vazio" class="estado-suave" hidden>Ainda não há serviços cadastrados.</p>
+
+                <ul class="home-categorias" id="lista-categorias-home"></ul>
+
+                <a class="home-link-seta" href="home-cliente.html">Ver todos os serviços <span aria-hidden="true">→</span></a>
+            </div>
+        </section>
+
+        <!-- 3. Como funciona -->
+        <section class="home-secao home-secao-alt revelar" aria-labelledby="titulo-como">
+            <div class="home-largura home-como-grade">
+                <div>
+                    <h2 id="titulo-como" class="home-titulo-secao">Como funciona</h2>
+                    <ol class="home-passos">
+                        <li>
+                            <strong>Encontre e fale direto</strong>
+                            <span>Escolha o serviço, veja os profissionais da sua região e ligue ou chame no WhatsApp.</span>
+                        </li>
+                        <li>
+                            <strong>Combine pelo app</strong>
+                            <span>Peça o serviço, receba o valor e aprove antes de começar. A conversa fica guardada.</span>
+                        </li>
+                        <li>
+                            <strong>Conclua e avalie</strong>
+                            <span>Quando terminar, marque como concluído e conte como foi para ajudar outras pessoas.</span>
+                        </li>
+                    </ol>
+                </div>
+
+                <figure class="os-exemplo os-exemplo-como">
+                    <figcaption class="os-etiqueta">Exemplo de serviço</figcaption>
+                    <div class="os-cabecalho">
+                        <span class="os-numero">Ordem de serviço nº 0217</span>
+                        <strong class="os-titulo">Tomada da cozinha sem energia</strong>
+                        <span class="os-quem">Renata · Eletricista</span>
+                    </div>
+                    <ol class="os-etapas">
+                        <li class="feita">Solicitada</li>
+                        <li class="feita">Aceita</li>
+                        <li class="feita">Valor aprovado</li>
+                        <li class="atual" aria-current="step">Concluída</li>
+                    </ol>
+                    <p class="os-valor"><span>Valor aprovado</span> <strong>R$ 120,00</strong></p>
+                    <p class="os-mensagem">“Troquei a tomada e conferi o disjuntor. Tudo certo!”</p>
+                </figure>
+            </div>
+        </section>
+
+        <!-- 4. Por que o HelpMe -->
+        <section class="home-secao revelar" aria-labelledby="titulo-porque">
+            <div class="home-largura">
+                <h2 id="titulo-porque" class="home-titulo-secao">Por que o HelpMe</h2>
+                <ul class="home-motivos">
+                    <li>
+                        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>
+                        <h3>Verificado de verdade</h3>
+                        <p>Ninguém aparece aqui sem passar pela análise da nossa equipe: maioridade, CPF, foto e serviços conferidos.</p>
+                    </li>
+                    <li>
+                        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>
+                        <h3>Sem intermediário</h3>
+                        <p>Você fala direto com o profissional. O HelpMe não cobra pelo contato nem pelo serviço.</p>
+                    </li>
+                    <li>
+                        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M8 13h8M8 17h5"/></svg>
+                        <h3>Tudo registrado</h3>
+                        <p>Pedido, valor aprovado, conversa e conclusão ficam guardados, como uma ordem de serviço.</p>
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- 5. Você é profissional? -->
+        <section class="home-secao revelar" aria-labelledby="titulo-profissional">
+            <div class="home-largura">
+                <div class="home-chamada">
+                    <div>
+                        <h2 id="titulo-profissional">Você é profissional?</h2>
+                        <p>Cadastre seus serviços, seja encontrado por quem mora perto e trabalhe sem ninguém cobrando no meio.</p>
+                    </div>
+                    <a class="btn btn-claro" href="cadastro.html?tipo=profissional">Quero me cadastrar</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. Sobre nós -->
+        <section class="home-secao home-sobre revelar" id="sobre" aria-labelledby="titulo-sobre">
+            <div class="home-largura home-sobre-conteudo">
+                <h2 id="titulo-sobre" class="home-titulo-secao">Sobre nós</h2>
+                <p>O HelpMe nasceu para resolver um problema de todo mundo: quando algo quebra em casa, achar alguém de confiança leva tempo e dá insegurança. Por isso juntamos, num lugar só, profissionais verificados um a um e um jeito simples de combinar o serviço do começo ao fim. Você encontra quem atende perto de você, fala direto com a pessoa e tem tudo registrado. E quem trabalha com as próprias mãos é encontrado sem pagar nada a ninguém.</p>
+            </div>
         </section>
     </main>
 
+    <footer class="home-rodape">
+        <div class="home-largura home-rodape-conteudo">
+            <a class="marca" href="index.html" aria-label="HelpMe, página inicial"><span class="marca-nome">helpme</span><span class="marca-ponto" aria-hidden="true">.</span></a>
+            <nav aria-label="Rodapé">
+                <ul class="home-rodape-links">
+                    <li><a href="home-cliente.html">Serviços</a></li>
+                    <li><a href="#sobre">Sobre nós</a></li>
+                    <li><a href="entrar.html">Entrar</a></li>
+                    <li><a href="cadastro.html">Cadastrar-se</a></li>
+                </ul>
+            </nav>
+            <p class="home-rodape-nota">© 2026 HelpMe · Profissionais verificados para a sua casa.</p>
+        </div>
+    </footer>
+
+    <!-- Modelo de card de profissional do hero (home.js): textos sempre por textContent. -->
+    <template id="modelo-card-hero">
+        <a class="hero-card">
+            <span class="hero-card-avatar" aria-hidden="true"></span>
+            <span class="hero-card-textos">
+                <span class="hero-card-nome"></span>
+                <span class="hero-card-servico"></span>
+                <span class="hero-card-nota"></span>
+            </span>
+            <span class="selo-verificado hero-card-selo">Verificado</span>
+        </a>
+    </template>
+
+    <!-- Modelo de categoria da seção "Do que você precisa hoje?" (home.js). -->
+    <template id="modelo-categoria-home">
+        <li>
+            <a class="home-categoria">
+                <span class="home-categoria-sigla" aria-hidden="true"></span>
+                <span class="home-categoria-nome"></span>
+            </a>
+        </li>
+    </template>
+
+    <!-- 1. Biblioteca oficial do Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
+    <!-- 2. Conexão (cria a global supabaseClient) -->
     <script src="js/servicos/supabase-config.js"></script>
+    <!-- 3. Categorias (carregarCategorias, pintarSigla) e foto do perfil (urlDaFoto) -->
+    <script src="js/servicos/categorias.js"></script>
+    <script src="js/servicos/foto-perfil.js"></script>
+    <!-- 4. Sessão e menu por papel -->
     <script src="js/servicos/sessao.js"></script>
     <script src="js/telas/navegacao.js"></script>
-    <script>montarNavegacao();</script>
+    <!-- 5. Lógica da home -->
+    <script src="js/telas/home.js"></script>
 
 </body>
 </html>

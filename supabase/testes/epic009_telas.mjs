@@ -159,11 +159,11 @@ try {
         if (p === 'contratacoes.html') continue; // exige login: coberta pelo T11 e pelo T12
         await abrir(p, menuPronto);
         const r = await js(menuLido);
-        const ok = r.topo && !r.sidebar && r.links.join('|') === 'Início'
+        const ok = r.topo && !r.sidebar && r.links.join('|') === 'Início|Serviços|Sobre nós'
             && JSON.stringify(r.conta) === JSON.stringify([['Entrar', 'entrar.html'], ['Cadastrar-se', 'cadastro.html']]) && excecoes.length === 0;
         if (!ok) t9.push(`${p}: ${JSON.stringify(r)} ${excecoes.join(' | ')}`);
     }
-    check('T09', 'visitante: barra de topo com Início, Entrar e Cadastrar-se, sem barra lateral (Serviços entra na US-037)', t9.length === 0, t9.join(' || '));
+    check('T09', 'visitante: barra de topo com Início · Serviços · Sobre nós, Entrar e Cadastrar-se, sem barra lateral', t9.length === 0, t9.join(' || '));
 
     // T09b: sem JS, fica o fallback do HTML (marca, Início e Entrar) na barra de topo
     await cdp('Emulation.setScriptExecutionDisabled', { value: true });

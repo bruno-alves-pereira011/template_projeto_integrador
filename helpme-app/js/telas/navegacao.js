@@ -114,6 +114,8 @@ const montarNavegacao = (function () {
         painel: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
         editar: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
         publico: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+        servicos: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',
+        sobre: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7.5h.01"/>',
         sair: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/>'
     };
 
@@ -121,7 +123,10 @@ const montarNavegacao = (function () {
     // um item cujo destino der vazio não aparece (ex.: perfil público de quem não está aprovado).
     // curto: rótulo da barra de abas do celular (US-032); o `texto` completo continua para o leitor de tela.
     const ITENS_MENU = [
-        { texto: 'Início', curto: 'Início', icone: 'inicio', papeis: ['todos'], href: () => PAGINA_INICIAL_CLIENTE },
+        // US-037: "Início" é a home de apresentação; "Serviços" é o catálogo (home-cliente.html).
+        { texto: 'Início', curto: 'Início', icone: 'inicio', papeis: ['todos'], href: () => 'index.html' },
+        { texto: 'Serviços', curto: 'Serviços', icone: 'servicos', papeis: ['todos'], href: () => 'home-cliente.html' },
+        { texto: 'Sobre nós', curto: 'Sobre', icone: 'sobre', papeis: ['visitante'], href: () => 'index.html#sobre' },
         { texto: 'Minhas contratações', curto: 'Contratações', icone: 'contratacoes', papeis: ['cliente'], href: () => 'contratacoes.html' },
         { texto: 'Meu perfil', curto: 'Perfil', icone: 'perfil', papeis: ['cliente'], href: () => 'meu-perfil.html' },
         { texto: 'Meu painel', curto: 'Painel', icone: 'painel', papeis: ['profissional', 'admin'], href: (info) => info.paginaInicial },
@@ -189,10 +194,13 @@ const montarNavegacao = (function () {
     }
 
     // O link leva à página aberta agora? (mesmo arquivo e os mesmos parâmetros que o link exige)
+    // Link para uma âncora (index.html#sobre) nunca é "a página atual": é um ponto dentro dela.
     function ehPaginaAtual(href) {
         const destino = new URL(href, window.location.href);
         const atual = new URL(window.location.href);
-        if (destino.pathname !== atual.pathname) return false;
+        if (destino.hash) return false;
+        const arquivo = (url) => url.pathname.replace(/\/$/, '/index.html'); // "/" é o index.html
+        if (arquivo(destino) !== arquivo(atual)) return false;
         for (const [chave, valor] of destino.searchParams) {
             if (atual.searchParams.get(chave) !== valor) return false;
         }

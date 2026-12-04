@@ -88,7 +88,7 @@ check('K23', 'sem o limão (#bafc00 / #d0ff4d) no global.css', !/#bafc00|#d0ff4d
 
 // K24: as outras folhas não têm cor solta
 const soltas = [];
-for (const arq of ['dashboard.css', 'auth.css', 'contratacao.css', 'admin.css', 'topo.css']) {
+for (const arq of ['dashboard.css', 'auth.css', 'contratacao.css', 'admin.css', 'topo.css', 'home.css']) {
     const caminho = join(CSS, arq);
     if (!existsSync(caminho)) continue;
     const texto = semComentario(readFileSync(caminho, 'utf8'));
