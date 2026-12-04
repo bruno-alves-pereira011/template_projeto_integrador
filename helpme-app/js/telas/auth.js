@@ -210,6 +210,14 @@
         });
         propagarVoltar('link-login');
 
+        // US-037: a chamada "Você é profissional?" da home abre com ?tipo=profissional já marcado.
+        // Só aceita os dois valores do formulário; qualquer outro é ignorado.
+        const tipoDaUrl = new URLSearchParams(window.location.search).get('tipo');
+        if (tipoDaUrl === 'profissional' || tipoDaUrl === 'cliente') {
+            const opcao = formCadastro.querySelector(`input[name="tipo_usuario"][value="${tipoDaUrl}"]`);
+            if (opcao) opcao.checked = true;
+        }
+
         // Senha não pode conter o nome nem o e-mail: as regras dependem desses dois campos.
         function avaliar() {
             return avaliarSenha(campoSenha.value, { nome: campoNome.value, email: campoEmail.value });

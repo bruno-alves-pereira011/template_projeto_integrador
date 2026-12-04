@@ -203,6 +203,106 @@ try {
     await js('localStorage.clear()');
     cenario = {};
 
+    // ===== TASK-003: dados reais e busca =====
+    const prof = (id, nome, slug, media, total, criado, foto = null) => ({ id, nome, cidade: 'Serra', bairro: 'Centro', categorias: [slug],
+        media_notas: media, total_avaliacoes: total, created_at: criado, foto_path: foto, whatsapp: '27999990000', telefone: '(27) 99999-0000' });
+    const FOTO = '11111111-2222-4333-8444-555555555555/22222222-3333-4444-8555-666666666666.webp';
+    const lerHero = `({ cards: [...document.querySelectorAll('#hero-vitrine .hero-card')].map((c) => ({ nome: c.querySelector('.hero-card-nome').textContent,
+            href: c.getAttribute('href'), servico: c.querySelector('.hero-card-servico').textContent, nota: c.querySelector('.hero-card-nota').textContent.trim(),
+            avatar: c.querySelector('.hero-card-avatar').textContent, img: c.querySelector('.hero-card-avatar img')?.getAttribute('src') || null,
+            cor: c.querySelector('.hero-card-avatar').style.getPropertyValue('--cor-categoria'), texto: c.textContent })),
+        exemplo: !!document.querySelector('#hero-vitrine #hero-exemplo:not([hidden])'),
+        consulta: decodeURIComponent((window.__chamadas || []).join(' ')) })`;
+    const heroPronto = `document.getElementById('hero-vitrine').dataset.estado === 'pronto'`;
+    const consultaView = () => chamadas.find((c) => c.includes('/profissionais_publicos')) || '';
+
+    // D1: 4 profissionais fora de ordem -> os 3 primeiros por nota, depois total, depois mais recente
+    cenario = { view: [prof('p1', 'Ana Souza', 'pintor', 4.5, 10, '2026-10-01T00:00:00Z'), prof('p2', 'Bruno Dias', 'encanador', 4.9, 5, '2026-10-02T00:00:00Z', FOTO),
+        prof('p3', 'Caio Lima', 'eletricista', 4.9, 20, '2026-10-03T00:00:00Z'), prof('p4', 'Davi Melo', 'encanador', 4.5, 10, '2026-11-01T00:00:00Z')] };
+    await abrir('index.html', heroPronto);
+    const d1 = await js(lerHero); const q1 = consultaView();
+    check('D1', 'hero: até 3 profissionais, ordem nota → total → recente, com serviço, nota, foto ou iniciais na cor da categoria, link do perfil',
+        JSON.stringify(d1.cards.map((c) => c.nome)) === JSON.stringify(['Caio Lima', 'Bruno Dias', 'Davi Melo'])
+        && d1.cards[0].href === 'profissional.html?id=p3' && d1.cards[0].servico === 'Eletricista · Centro, Serra'
+        && /4,9/.test(d1.cards[0].nota) && /20 avaliações/.test(d1.cards[0].nota)
+        && d1.cards[0].avatar === 'CL' && d1.cards[0].cor === '#b0502a'
+        && /\/storage\/v1\/object\/public\/avatars\//.test(d1.cards[1].img || '') && !d1.exemplo && excecoes.length === 0,
+        JSON.stringify(d1) + ' ' + excecoes.join(' | '));
+    check('D1b', 'hero não pede nem mostra contato (telefone, WhatsApp)',
+        /select=/.test(q1) && !/whatsapp|telefone/.test(q1) && d1.cards.every((c) => !/9999|27999/.test(c.texto)), q1);
+
+    // D2: ninguém avaliado -> os aprovados mais recentes, com "Novo no HelpMe" no lugar da nota
+    cenario = { view: [prof('n1', 'Eva Rocha', 'pintor', null, 0, '2026-09-01T00:00:00Z'), prof('n2', 'Fábio Reis', 'encanador', null, 0, '2026-11-20T00:00:00Z')] };
+    await abrir('index.html', heroPronto);
+    const d2 = await js(lerHero);
+    check('D2', 'sem avaliações: os mais recentes primeiro, com "Novo no HelpMe"',
+        d2.cards.map((c) => c.nome).join('|') === 'Fábio Reis|Eva Rocha' && d2.cards.every((c) => c.nota === 'Novo no HelpMe'), JSON.stringify(d2));
+
+    // D3 e D4: sem profissionais, ou com a view fora do ar -> o exemplo continua
+    cenario = { view: [] };
+    await abrir('index.html', heroPronto);
+    const d3 = await js(lerHero);
+    cenario = { falhar: ['/profissionais_publicos'] };
+    await abrir('index.html', heroPronto);
+    const d4 = await js(lerHero);
+    check('D3', 'sem profissionais: a ordem de serviço de exemplo continua na vitrine', d3.cards.length === 0 && d3.exemplo, JSON.stringify(d3));
+    check('D4', 'view fora do ar: o exemplo continua e não há exceção', d4.cards.length === 0 && d4.exemplo && excecoes.length === 0, JSON.stringify(d4) + excecoes.join(' | '));
+
+    // D5: categorias ativas, com erro e "Tentar de novo"
+    cenario = {};
+    await abrir('index.html', `document.querySelectorAll('#lista-categorias-home .home-categoria').length > 0`);
+    const d5 = await js(`({ itens: [...document.querySelectorAll('#lista-categorias-home .home-categoria')].map((a) => [a.textContent.replace(/\\s+/g, ''), a.getAttribute('href'),
+        a.querySelector('.home-categoria-sigla').style.getPropertyValue('--cor-categoria')]), consulta: '' })`);
+    const q5 = chamadas.find((c) => c.includes('/categorias')) || '';
+    cenario = { falhar: ['/categorias'] };
+    await abrir('index.html', `!document.getElementById('categorias-home-erro').hidden`);
+    const d5erro = await js(`({ erro: !document.getElementById('categorias-home-erro').hidden, itens: document.querySelectorAll('#lista-categorias-home li').length,
+        carregando: !document.getElementById('categorias-home-carregando').hidden })`);
+    cenario = {};
+    await js(`document.getElementById('btn-categorias-home-tentar').click()`);
+    await sleep(800);
+    const d5volta = await js(`({ erro: !document.getElementById('categorias-home-erro').hidden, itens: document.querySelectorAll('#lista-categorias-home li').length })`);
+    check('D5', 'categorias ativas com sigla na cor e link da lista; erro com "Tentar de novo" que recarrega',
+        d5.itens.length === 3 && d5.itens[0][0] === 'ENEncanador' && d5.itens[0][1] === 'profissionais.html?categoria=encanador' && d5.itens[0][2] === '#2a7a5a'
+        && /ativa=eq\.true/.test(q5) && d5erro.erro && d5erro.itens === 0 && !d5erro.carregando && !d5volta.erro && d5volta.itens === 3,
+        JSON.stringify({ d5, q5, d5erro, d5volta }));
+
+    // D6: busca do hero
+    const buscar = async (termo, antes = true) => {
+        cenario = {};
+        await abrir('index.html', antes ? `document.querySelectorAll('#lista-categorias-home li').length === 3` : 'true');
+        await js(`document.getElementById('busca-hero').value = ${JSON.stringify(termo)}; document.getElementById('form-busca-hero').requestSubmit()`);
+        for (let i = 0; i < 40; i++) { await sleep(100); try { const p = await js('location.pathname'); if (p !== '/index.html') break; } catch {} }
+        await sleep(200);
+        return js('location.pathname.slice(1) + location.search');
+    };
+    const d6 = { um: await buscar('encanador'), acento: await buscar('  ELÉTRI '), varios: await buscar('a'), nenhum: await buscar('jardinagem'), vazio: await buscar('   ') };
+    check('D6', 'busca: uma categoria vai direto à lista; várias ou nenhuma vão a Serviços filtrada; vazia vai a Serviços',
+        d6.um === 'profissionais.html?categoria=encanador' && d6.acento === 'profissionais.html?categoria=eletricista'
+        && d6.varios === 'home-cliente.html?busca=a' && d6.nenhum === 'home-cliente.html?busca=jardinagem' && d6.vazio === 'home-cliente.html', JSON.stringify(d6));
+    cenario = { falhar: ['/categorias'] };
+    await abrir('index.html', `!document.getElementById('categorias-home-erro').hidden`);
+    await js(`document.getElementById('busca-hero').value = 'encanador'; document.getElementById('form-busca-hero').requestSubmit()`);
+    await sleep(800);
+    const d6b = await js('location.pathname.slice(1) + location.search');
+    check('D6b', 'busca com as categorias fora do ar: vai a Serviços com o termo', d6b === 'home-cliente.html?busca=encanador', d6b);
+
+    // D7: Serviços abre filtrada pelo ?busca=
+    cenario = {};
+    await abrir('home-cliente.html?busca=pint', `document.querySelectorAll('#lista-categorias .card-categoria').length > 0`);
+    const d7 = await js(`({ valor: document.getElementById('busca-categoria').value, nomes: [...document.querySelectorAll('#lista-categorias .card-categoria-nome')].map((e) => e.textContent) })`);
+    check('D7', 'home-cliente.html?busca=pint abre com o campo preenchido e só Pintor', d7.valor === 'pint' && d7.nomes.join('|') === 'Pintor', JSON.stringify(d7));
+
+    // D8: cadastro.html?tipo=profissional já marca "prestar serviços"
+    await abrir('cadastro.html?tipo=profissional', `!!document.querySelector('input[name=tipo_usuario]')`);
+    await sleep(200);
+    const d8 = await js(`document.querySelector('input[name=tipo_usuario]:checked')?.value || null`);
+    await abrir('cadastro.html?tipo=admin', `!!document.querySelector('input[name=tipo_usuario]')`);
+    await sleep(200);
+    const d8b = await js(`document.querySelector('input[name=tipo_usuario]:checked')?.value || null`);
+    check('D8', 'cadastro.html?tipo=profissional marca o tipo; valor desconhecido não marca nada', d8 === 'profissional' && d8b === null, JSON.stringify({ d8, d8b }));
+    cenario = {};
+
     // ===== Capturas para o PR: CAPTURAS=1 node supabase/testes/us037_home.mjs =====
     // Página inteira da home e do entrar.html, em 1280 e 360px, claro e escuro, em docs/tasks/capturas_US-037/.
     if (process.env.CAPTURAS) {

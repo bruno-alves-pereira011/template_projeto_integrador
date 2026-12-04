@@ -18,6 +18,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     montarNavegacao().then(mostrarSaudacao);
 
     if (document.getElementById('lista-categorias')) {
+        // US-037: a busca da home manda ?busca=<termo> quando bate com várias categorias ou nenhuma.
+        // O campo já abre preenchido, e a lista é desenhada filtrada assim que as categorias chegam.
+        const buscaDaUrl = new URLSearchParams(window.location.search).get('busca');
+        if (buscaDaUrl) document.getElementById('busca-categoria').value = buscaDaUrl.slice(0, 100);
+
         document.getElementById('busca-categoria').addEventListener('input', (e) => {
             renderizarCategorias(e.target.value);
         });

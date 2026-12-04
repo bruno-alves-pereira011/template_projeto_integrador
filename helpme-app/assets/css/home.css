@@ -664,6 +664,11 @@
         margin-left: auto;
     }
 
+    /* Folga para os cards girados não passarem da margem da página. */
+    .home-hero-vitrine {
+        padding: 0 1.25rem 0 0.5rem;
+    }
+
     .home-como-grade {
         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
         gap: 4rem;

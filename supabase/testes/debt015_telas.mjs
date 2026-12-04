@@ -51,7 +51,7 @@ ws.onmessage = (e) => {
         else {
             chamadas.push(u.pathname);
             if (u.pathname.endsWith('/categorias')) corpo = JSON.stringify([{ slug: 'encanador', nome: 'Encanador', descricao: 'x', sigla: 'EN', cor: '#2a7', ativa: true }]);
-            else if (u.pathname.endsWith('/profissionais_publicos')) corpo = JSON.stringify(cenario.view);
+            else if (u.pathname.endsWith('/profissionais_publicos')) corpo = JSON.stringify(cenario.view ?? []);
             else if (u.pathname.endsWith('/rpc/avaliacoes_do_profissional')) { corpo = JSON.stringify(cenario.rpc ?? []); if (cenario.rpcStatus) status = cenario.rpcStatus; }
         }
         // Single row (maybeSingle) pede objeto: o PostgREST devolve objeto com Accept vnd.pgrst.object

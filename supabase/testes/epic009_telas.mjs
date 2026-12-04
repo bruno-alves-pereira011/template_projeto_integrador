@@ -51,7 +51,7 @@ ws.onmessage = (e) => {
         else {
             chamadas.push(u.pathname);
             if (u.pathname.endsWith('/categorias')) corpo = JSON.stringify([{ slug: 'encanador', nome: 'Encanador', descricao: 'x', sigla: 'EN', cor: '#2a7', ativa: true }]);
-            else if (u.pathname.endsWith('/profissionais_publicos')) corpo = JSON.stringify(cenario.view);
+            else if (u.pathname.endsWith('/profissionais_publicos')) corpo = JSON.stringify(cenario.view ?? []);
             else if (u.pathname.endsWith('/rpc/avaliacoes_do_profissional')) { corpo = JSON.stringify(cenario.rpc ?? []); if (cenario.rpcStatus) status = cenario.rpcStatus; }
             // Task 4: papel de quem está logado (lerPapel em sessao.js)
             else if (u.pathname.endsWith('/usuarios')) corpo = JSON.stringify(cenario.usuario ? [cenario.usuario] : []);
