@@ -102,17 +102,21 @@ try {
         ['index.html?confirmado=1', 'entrar.html?confirmado=1'],
         ['index.html?senha=redefinida', 'entrar.html?senha=redefinida'],
         ['index.html?voltar=meu-perfil.html', 'entrar.html?voltar=meu-perfil.html'],
-        ['index.html#access_token=abc&type=signup', 'entrar.html#access_token=abc&type=signup'],
+        // Confirmação que caiu na Site URL (sem ?confirmado=1): o repasse acrescenta, para o login tratar como confirmação
+        ['index.html#access_token=abc&type=signup', 'entrar.html?confirmado=1#access_token=abc&type=signup'],
+        ['index.html?confirmado=1#access_token=abc&type=signup', 'entrar.html?confirmado=1#access_token=abc&type=signup'],
+        // Link de redefinição que caiu na Site URL: vai para a tela de nova senha, que lê o # (US-011)
+        ['index.html#access_token=abc&type=recovery', 'redefinir-senha.html#access_token=abc&type=recovery'],
         ['index.html#error=access_denied&error_code=otp_expired', 'entrar.html#error=access_denied&error_code=otp_expired']];
     const r3 = [];
     for (const [de, para] of repasses) {
         await abrir('cadastro.html', 'true');
         const antes = await js('navigation.currentEntry.index');
-        await abrir(de, `location.pathname.endsWith('/entrar.html')`);
+        await abrir(de, `location.pathname !== '/index.html'`);
         const r = await js(`({ url: window.__urlInicial, indice: navigation.currentEntry.index })`);
         if (r.url !== `${BASE}/${para}` || r.indice !== antes + 1) r3.push(`${de} -> ${r.url} (índice ${r.indice}, antes ${antes})`);
     }
-    check('L3', 'links antigos do index.html vão para entrar.html com a mesma query e o mesmo #, sem entrada a mais no histórico', r3.length === 0, r3.join(' || '));
+    check('L3', 'links antigos do index.html vão para entrar.html (ou redefinir-senha.html, se for recuperação) com a mesma query e o mesmo #, sem entrada a mais no histórico', r3.length === 0, r3.join(' || '));
 
     await abrir('index.html', 'true');
     await sleep(300);

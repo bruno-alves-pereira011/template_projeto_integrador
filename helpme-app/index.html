@@ -26,7 +26,17 @@
             var p = new URLSearchParams(window.location.search);
             var retornoAuth = /(^#|&)(access_token|refresh_token|error|error_code|error_description)=/.test(window.location.hash);
             if (p.has('confirmado') || p.has('senha') || p.has('voltar') || p.has('code') || retornoAuth) {
-                window.location.replace('entrar.html' + window.location.search + window.location.hash);
+                var hash = window.location.hash;
+                // Retorno do Supabase Auth que caiu aqui (Site URL) em vez do endereço pedido:
+                // - recuperação de senha vai para a tela de nova senha, que lê o # (US-011);
+                // - confirmação de e-mail ganha o ?confirmado=1 que o login usa para avisar e encaminhar.
+                if (/[#&]type=recovery(&|$)/.test(hash)) {
+                    window.location.replace('redefinir-senha.html' + window.location.search + hash);
+                    return;
+                }
+                if (/[#&]type=signup(&|$)/.test(hash) && !p.has('confirmado')) p.set('confirmado', '1');
+                var busca = p.toString();
+                window.location.replace('entrar.html' + (busca ? '?' + busca : '') + hash);
                 return;
             }
 
@@ -103,7 +113,7 @@
                 </div>
 
                 <!-- Até 3 profissionais reais (home.js). Sem profissional ou sem conexão, fica o exemplo. -->
-                <div class="home-hero-vitrine" id="hero-vitrine" aria-live="polite">
+                <div class="home-hero-vitrine" id="hero-vitrine">
                     <figure class="os-exemplo" id="hero-exemplo">
                         <figcaption class="os-etiqueta">Exemplo de serviço</figcaption>
                         <div class="os-cabecalho">

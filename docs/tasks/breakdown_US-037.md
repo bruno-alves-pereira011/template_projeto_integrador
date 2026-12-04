@@ -80,6 +80,31 @@ Os testes de cada task entram junto com ela, em `supabase/testes/us037_home.mjs`
 | `debt015_telas.mjs` | 12/12 |
 | `contratacao_telas.mjs` | Fica com o PO (`HELPME_SENHA`); ajustado para `entrar.html` e com a sintaxe conferida |
 
+## Code Review (/code-review ScrumAIDev, 2026-12-04)
+
+Revisor: agente de IA (Claude), o mesmo que implementou. Não substitui o reviewer humano do DoD.
+
+- **Contexto:** branch `feat/US-037-home-apresentacao` × `main` (5 commits de código e 1 de documentação); Nível 1; sem Spec, Contract nem BDD (dispensas na story); Behavior change YES.
+- **Checagem de consistência (passo 0, aplicável por Behavior change YES):** story × Sprint 05 × backlog coerentes (Sprint 06, Review). **Lacuna de cobertura:** a Touch List não citava a troca da marca para `index.html` em 15 telas nem os ajustes de mock e do K24. Corrigido na story.
+- **Status geral: Aprovar com ressalvas** (ressalvas de processo, abaixo).
+
+| Severidade | Achado | Ação |
+|---|---|---|
+| Importante | Confirmação de e-mail que cai na Site URL (sem `?confirmado=1`) chegava ao login sem aviso nem encaminhamento | Corrigido: o repasse acrescenta `?confirmado=1` quando o `#` traz `type=signup` |
+| Importante | Link de redefinição de senha (`type=recovery`) que caísse no `index.html` ia ao login: a sessão de recuperação logaria a pessoa sem trocar a senha | Corrigido: vai para `redefinir-senha.html` com o mesmo `#` |
+| Importante | `aria-live` na vitrine fazia o leitor de tela anunciar os 3 cards a cada carregamento | Corrigido: atributo retirado |
+| Importante | Premissas sem registro ("Sem taxa", Site URL do Auth, custo da ordenação) | Registradas em `docs/assumptions.md` |
+| Sugestão | `normalizar()` repetido em `cliente.js` e `home.js` | Levar para `js/servicos/categorias.js` na US-039 (Serviços) |
+| Sugestão | Ordenação da home por `media_avaliacoes()` calculada por linha | Ver assumption; rever com base maior |
+| Sugestão | Testes de tela dependem do CDN do supabase-js e de esperas fixas | Mesmo padrão dos outros testes; manter |
+
+- **Arquitetura e qualidade:** `home.js` isolado numa IIFE, só usa `servicos/` que já existiam (`carregarCategorias`, `pintarSigla`, `urlDaFoto`); CSS só com tokens. Sem acoplamento novo.
+- **Performance:** 2 consultas na home (categorias e 3 profissionais com `limit`), mais as do menu. Sem N+1.
+- **Segurança (OWASP):** textos do banco só por `textContent`; `id` e termo da busca por `encodeURIComponent`; `?tipo=` em lista fechada; `?busca=` só preenche o campo (até 100 caracteres); a consulta não pede telefone nem WhatsApp; o repasse só monta caminhos fixos do próprio app (sem redirecionamento aberto).
+- **Erros:** categorias com mensagem e "Tentar de novo"; profissionais caem no exemplo; detalhes só no console.
+- **Testes depois das correções:** `us037_home` 25/25 (L3 agora com 7 casos de repasse), `epic009_tokens` 47/47, `epic009_telas` 15/15, `sec001_regras` 47/47, `sec001_telas` 45/45, `debt015_telas` 12/12.
+- **DoD, o que falta (humano ou processo):** PR com o template; 1 reviewer humano e um segundo (Behavior change YES); issue da US no GitHub (`/publish-github-planning`); `contratacao_telas.mjs` com `HELPME_SENHA`; passo do PO no Supabase Auth (Critério 9). O projeto não tem CI (registrado em `docs/context.md`).
+
 ## Pull Request (texto para o GitHub)
 
 Base `main`, branch `feat/US-037-home-apresentacao`. Copiar o bloco abaixo na descrição do PR.
@@ -99,7 +124,7 @@ Base `main`, branch `feat/US-037-home-apresentacao`. Copiar o bloco abaixo na de
 
 ## Mudanças
 - **Login em `entrar.html`** (`git mv`): `PAGINA_LOGIN`, e-mail de confirmação, fim da redefinição de senha e todos os links "Entrar" apontam para ele.
-- **Repasse:** `index.html?confirmado=`, `?senha=`, `?voltar=`, `?code=` e o retorno do Supabase Auth no `#` vão para `entrar.html` com a mesma query e o mesmo `#`, sem entrada nova no histórico.
+- **Repasse:** `index.html?confirmado=`, `?senha=`, `?voltar=`, `?code=` e o retorno do Supabase Auth no `#` vão para `entrar.html` com a mesma query e o mesmo `#`, sem entrada nova no histórico. Confirmação sem `?confirmado=1` ganha o parâmetro; recuperação de senha (`type=recovery`) vai para `redefinir-senha.html`.
 - **Home nova no `index.html`:**
   - hero com busca e até 3 profissionais reais (maior nota, depois mais avaliações, depois mais recentes), sem dado de contato;
   - sem profissional, ou sem conexão, aparece uma ordem de serviço de exemplo, sempre com a etiqueta "Exemplo de serviço";
@@ -120,6 +145,7 @@ Base `main`, branch `feat/US-037-home-apresentacao`. Copiar o bloco abaixo na de
 ## Checklist
 - [x] Critérios 1 a 7 da US-037 atendidos
 - [x] Commits seguem Conventional Commits com scope
+- [x] `/code-review` (ScrumAIDev) feito: relatório no breakdown da US-037
 - [x] Testes: `us037_home` 25/25, `epic009_tokens` 47/47, `epic009_telas` 15/15, `sec001_regras` 47/47, `sec001_telas` 45/45, `debt015_telas` 12/12
 - [ ] `contratacao_telas.mjs` com `HELPME_SENHA` (PO; já ajustado para `entrar.html`)
 - [ ] Passo do PO no Supabase Auth (Critério 9)
