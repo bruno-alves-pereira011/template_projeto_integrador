@@ -88,9 +88,10 @@ Após o primeiro /sprint-planning de um projeto derivado, atualizar este manifes
 - **Sprints anteriores:** Sprints 01 a 04, todas com retrospectiva (`docs/retrospectives/sprint_01_retro.md` a `sprint_04_retro.md`).
 - **Backlog** (`docs/product_backlog.md`, conferido em 04/12):
   - Done: US-001 a US-010 e US-012 a US-021.
-  - Review: US-011, US-022 a US-026, US-028, US-029, US-032 a US-037, DEBT-012 a DEBT-018.
+  - Review: US-011, US-022 a US-026, US-028, US-029, US-032 a US-037, DEBT-012 a DEBT-017.
   - To Do: US-027, US-030 e US-031. Backlog: US-038 a US-041 (EPIC-009, Sprint 06).
   - Dívidas abertas: DEBT-001 e DEBT-002 (DoD do Marco 2) e os itens 5 a 19 da banca do DEBT-010.
+  - Done em 04/12: DEBT-018 (comentários do `helpme-app/` mais curtos, PR #127).
 - **EPIC-009 — Reformulação visual (D13, Sálvia & Terracota):**
   - US-036 (base visual) está na `main` desde 03/12 (PR #123 com as TASK-001 a 003 e PR #124 com a barra de topo e o `DESIGN.md`). Status Review: os dois merges foram feitos pelo Lucas, então o DoD ainda pede revisão de outra pessoa, o `contratacao_telas.mjs` com `HELPME_SENHA` e o aceite do PO registrado no PR.
   - US-037 (home de apresentação no `index.html` e **login em `entrar.html`**) está pronta em `feat/US-037-home-apresentacao` (5 commits sobre a `main`). Contada na Sprint 06. Falta abrir o PR e o passo do PO no Supabase Auth (Redirect URLs com `entrar.html`).
