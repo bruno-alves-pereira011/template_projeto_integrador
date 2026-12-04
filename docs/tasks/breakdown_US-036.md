@@ -32,8 +32,8 @@
 | TASK-001 | Tokens Sálvia nos dois temas e script de contraste | 1 pt | Done (PR #123) |
 | TASK-002 | Fontes, marca "helpme." e ícone nas 20 telas | 1 pt | Done (PR #123) |
 | TASK-003 | Tema claro/escuro com botão e preferência salva | 1 pt | Done (PR #123) |
-| TASK-004 | Barra de topo nas páginas de diretório, menu ☰ e abas do logado | 1,5 pt | Review (`feat/US-036-barra-topo`) |
-| TASK-005 | `DESIGN.md`, capturas e PR | 0,5 pt | Review (`feat/US-036-barra-topo`) |
+| TASK-004 | Barra de topo nas páginas de diretório, menu ☰ e abas do logado | 1,5 pt | Done (PR #124) |
+| TASK-005 | `DESIGN.md`, capturas e PR | 0,5 pt | Done (PR #124) |
 
 ## Notas
 
