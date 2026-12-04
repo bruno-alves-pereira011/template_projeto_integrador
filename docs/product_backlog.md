@@ -157,6 +157,19 @@ Use `Spec`, `Contract` e `BDD` para rastrear os artefatos tecnicos quando a User
 | US-030 | - | Foto de perfil obrigatoria e tela "Complete seu cadastro" (depende da US-029) | 5 | To Do | - | - | - | - |
 | US-031 | - | Foto de perfil nas telas do app (depende da US-030) | 5 | To Do | - | - | - | - |
 
+#### EPIC-009 — Reformulação visual (Sálvia & Terracota)
+
+**Origem:** pedido do Lucas em 2026-12-03 (plataforma moderna, minimalista e elegante, sem "cara de IA", com home de apresentação e modo escuro). Brainstorming com protótipo aprovado; design em `docs/superpowers/specs/2026-12-03-redesign-salvia-design.md`. Decisão **D13** (falta o aceite do PO): substitui a paleta da US-035.
+
+| ID | Issue | Titulo | Story Points | Status | Sprint | Spec | Contract | BDD |
+|----|-------|--------|--------------|--------|--------|------|----------|-----|
+| US-036 | - | Base visual: paleta Sálvia & Terracota (claro e escuro), Bricolage + Figtree, logo "helpme.", botão de tema e barra de topo nas páginas de diretório (`docs/stories/US-036_base-visual.md`) | 5 | In Progress | Sprint 05 (se o PO antecipar) / 06 | - | - | - |
+| US-037 | - | Home de apresentação no `index.html` (hero com profissionais reais, categorias, "Como funciona", "Por que", profissional, sobre nós) e login em `entrar.html`, com repasse dos links antigos | 5 | Backlog | Sprint 06 | - | - | - |
+| US-038 | - | Telas de entrada redesenhadas: entrar, cadastro, redefinir senha, completar perfil e bloqueio | 3 | Backlog | Sprint 06 | - | - | - |
+| US-039 | - | Busca e perfis redesenhados: Serviços, lista de profissionais, perfil público e meu perfil | 5 | Backlog | Sprint 06 | - | - | - |
+| US-040 | - | Telas do serviço redesenhadas: solicitar, espera, contratações, ordem de serviço, chat, orçamento e avaliações | 5 | Backlog | Sprint 06 | - | - | - |
+| US-041 | - | Painel administrativo redesenhado (6 telas, barra lateral, tabelas e indicadores) | 3 | Backlog | Sprint 06 | - | - | - |
+
 #### Polimento visual (sem epic)
 
 **Origem:** retomada do DEBT-005 ("o polimento visual pode voltar como story própria, com teste visual"). `/scope-idea` LIGHT PROCESS em 2026-12-02 (C0 e Review & Adjust aprovados pelo Lucas); depende do DEBT-014.
@@ -225,6 +238,7 @@ Use `Spec`, `Contract` e `BDD` para rastrear os artefatos tecnicos quando a User
 
 - [ ] EPIC-005 — orcamento, pagamento simulado, avaliacoes, favoritos, testes e deploy de teste
 - [ ] EPIC-008 — seguranca do cadastro: senha forte, CPF e foto de perfil (US-028 a US-031)
+- [ ] EPIC-009 — reformulacao visual Salvia & Terracota, modo escuro e home de apresentacao (US-036 a US-041)
 
 ---
 

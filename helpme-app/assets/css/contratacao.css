@@ -191,7 +191,7 @@ input[type="datetime-local"] {
 /* Verde escuro (e não o #25D366 da marca) para o texto branco ter contraste AA */
 .btn-whatsapp {
     background: var(--cor-whatsapp);
-    color: #fff;
+    color: var(--cor-sobre-whatsapp);
 }
 
 .btn-whatsapp:hover {
@@ -532,7 +532,7 @@ input[type="datetime-local"] {
 .linha-servico li[data-estado="feita"] .etapa-marca {
     border-color: var(--cor-primaria);
     background: var(--cor-primaria);
-    color: #fff;
+    color: var(--cor-sobre-primaria);
 }
 
 .linha-servico li[data-estado="feita"] .etapa-marca::before {

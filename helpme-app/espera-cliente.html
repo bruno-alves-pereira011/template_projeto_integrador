@@ -18,11 +18,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- US-036: aplica o tema claro/escuro antes da pintura; precisa ser o primeiro script -->
+    <script src="js/servicos/tema.js"></script>
     <title>HelpMe - Acompanhar solicitação</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" href="assets/img/icone.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="assets/img/icone-180.png">
 
     <link rel="stylesheet" href="assets/css/global.css">
     <link rel="stylesheet" href="assets/css/auth.css">
@@ -32,12 +36,8 @@
 
     <main class="login-container largo">
         <div class="barra-topo">
-            <a href="home-cliente.html" class="logo" aria-label="HelpMe - ir para a página inicial">
-                <span class="logo-icone" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>
-                </span>
-                HelpMe
-            </a>
+            <a class="marca logo" href="home-cliente.html" aria-label="HelpMe, página inicial"><span class="marca-nome">helpme</span><span class="marca-ponto" aria-hidden="true">.</span></a>
+            <button type="button" class="botao-tema" data-tema-botao aria-label="Mudar o tema" hidden></button>
             <!-- DEBT-013: no topo fica "Voltar para o início"; "Sair" no topo era clicado por engano -->
             <a href="home-cliente.html" id="link-inicio" class="btn btn-contorno btn-voltar-inicio">Voltar para o início</a>
         </div>
