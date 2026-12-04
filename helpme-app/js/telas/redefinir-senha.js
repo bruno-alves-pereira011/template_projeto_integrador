@@ -1,24 +1,16 @@
-// REDEFINIR SENHA (redefinir-senha.js) — US-011
-// OBJETIVO: pedir o link de redefinição por e-mail e, quando o link é aberto, gravar a nova senha.
-// COMO O SUPABASE FUNCIONA AQUI (fluxo implícito, padrão do supabase-js no navegador):
-//   1. resetPasswordForEmail(email, { redirectTo }) manda o e-mail (só se a conta existir; a resposta é igual).
-//   2. O link do e-mail passa pelo Supabase e volta para esta página com #access_token=...&type=recovery.
-//      O supabase-js abre uma sessão de recuperação sozinho e limpa o #hash.
-//      Link expirado ou já usado volta com #error_code=otp_expired (ou outro error_code).
-//   3. updateUser({ password }) grava a nova senha usando essa sessão.
-// DEPENDE DE: supabase-config.js (supabaseClient) e auth.js (window.HelpMeAuth). O endereço original do
-// link é guardado em window.HELPME_URL_INICIAL por um script inline no topo da página.
+// Esqueci minha senha (US-011). Primeiro a pessoa pede o link por e-mail. Quando ela abre o link,
+// o Supabase volta para esta página com uma sessão de recuperação, e aí a nova senha é gravada.
+// Link vencido ou já usado volta com erro, e a tela pede um link novo.
 
 (function () {
     'use strict';
 
     const auth = window.HelpMeAuth;
 
-    // Marca que esta aba está no meio de uma redefinição: se a página for recarregada, o #hash já foi
-    // limpo, mas a sessão de recuperação continua; sem a marca a tela voltaria para "pedir link".
+    // Lembra que esta aba está no meio de uma troca de senha, para não voltar a "pedir link" se recarregar.
     const CHAVE_RECUPERACAO = 'helpme-redefinindo-senha';
 
-    // Resposta única, exista ou não a conta (BR22: não revelar quem tem cadastro).
+    // A mesma resposta exista ou não a conta, para não revelar quem tem cadastro (BR22).
     const TEXTO_LINK_ENVIADO = 'Se este e-mail estiver cadastrado, enviamos um link para criar uma nova senha. ' +
         'Veja também a caixa de spam. O link vale por pouco tempo e só pode ser usado uma vez.';
 
@@ -49,7 +41,7 @@
     const botaoSalvar = el('btn-salvar-senha');
     const listaRegras = el('regras-senha');
 
-    // E-mail da conta em recuperação: a nova senha não pode contê-lo (regra de senha.js — SEC-001).
+    // A nova senha não pode conter o e-mail da conta.
     let emailDaConta = '';
 
     function avaliar() {
@@ -63,11 +55,9 @@
     campoNova.addEventListener('input', atualizarRegrasSenha);
 
 
-    // ==========================================
-    // MODOS DA TELA
-    // ==========================================
+    // ---------- Modos da tela ----------
 
-    // Troca título, subtítulo e formulário visível. `focar` = leva o foco ao título (anuncia a mudança).
+    // `focar` leva o foco ao título, para o leitor de tela anunciar a mudança.
     function mostrarModo(modo, focar) {
         const textos = MODOS[modo];
         el('redefinir-titulo').textContent = textos.titulo;
@@ -87,7 +77,7 @@
             'Este link de redefinição expirou ou já foi usado. Peça um novo link para continuar.', 'erro');
     }
 
-    // Lê o endereço do link (guardado antes do supabase-js limpar o #hash).
+    // O endereço foi guardado antes de o supabase-js limpar o link.
     function lerLinkRecebido() {
         const inicial = window.HELPME_URL_INICIAL || { hash: window.location.hash, search: window.location.search };
         const hash = new URLSearchParams((inicial.hash || '').replace(/^#/, ''));
@@ -99,7 +89,6 @@
         };
     }
 
-    // Decide o modo inicial. getSession() espera o supabase-js terminar de ler o link.
     async function iniciar() {
         const link = lerLinkRecebido();
         const temMarca = sessionStorage.getItem(CHAVE_RECUPERACAO) === '1';
@@ -122,7 +111,7 @@
             return;
         }
 
-        // Veio do link (ou recarregou no meio): confere se a sessão de recuperação abriu.
+        // Veio do link: confere se a sessão de recuperação abriu.
         const verificando = el('redefinir-verificando');
         verificando.hidden = false;
         formPedir.hidden = true;
@@ -149,7 +138,7 @@
         }
     }
 
-    // Tira tokens/erros da barra de endereço e do histórico (o supabase-js já limpa o sucesso; o erro, não).
+    // Tira o token e o erro da barra de endereço.
     function limparEnderecoDoLink() {
         if (window.location.hash || window.location.search) {
             window.history.replaceState(null, '', window.location.pathname);
@@ -157,9 +146,7 @@
     }
 
 
-    // ==========================================
-    // PEDIR O LINK
-    // ==========================================
+    // ---------- Pedir o link ----------
     formPedir.addEventListener('submit', async (evento) => {
         evento.preventDefault();
         auth.mostrarMensagem(mensagem, '');
@@ -178,8 +165,8 @@
             return;
         }
 
-        // O link volta para esta página (só em http/https; em file:// o Supabase usa a Site URL do painel).
-        // A URL precisa estar em Authentication -> URL Configuration -> Redirect URLs (TASK-004).
+        // O link do e-mail volta para cá. Este endereço precisa estar liberado no painel do Supabase
+        // (Authentication > URL Configuration).
         const opcoes = {};
         if (/^https?:$/.test(window.location.protocol)) {
             opcoes.redirectTo = new URL('redefinir-senha.html', window.location.href).href;
@@ -194,9 +181,7 @@
                 console.error('Erro ao pedir o link de redefinição:', error);
                 const traduzido = auth.traduzirErroAuth(error);
                 const codigo = error.code || '';
-                // Limite de envio (429, critério 5) e falta de rede podem ser mostrados sem revelar nada.
-                // Falta de rede = status 0. (O supabase-js também chama um 5xx de AuthRetryableFetchError,
-                // por isso o nome do erro não basta.)
+                // Limite de envios e falta de internet podem aparecer, porque não revelam nada.
                 const motivoConhecido = error.status === 429 || codigo.indexOf('rate_limit') !== -1 || !error.status;
 
                 if (traduzido.campo === 'email') {
@@ -205,8 +190,7 @@
                 } else if (motivoConhecido) {
                     auth.mostrarMensagem(mensagem, traduzido.texto);
                 } else {
-                    // Outro erro (ex.: falha no envio do e-mail) só acontece com conta existente:
-                    // mostrar a causa revelaria o cadastro (BR22). O detalhe fica no console.
+                    // Os outros erros só acontecem quando a conta existe; mostrar entregaria isso (BR22).
                     auth.mostrarMensagem(mensagem, TEXTO_LINK_ENVIADO, 'sucesso');
                 }
                 return;
@@ -222,11 +206,9 @@
     });
 
 
-    // ==========================================
-    // GRAVAR A NOVA SENHA
-    // ==========================================
+    // ---------- Gravar a nova senha ----------
 
-    // Erros que indicam sessão de recuperação ausente/expirada: o link precisa ser pedido de novo.
+    // Estes erros querem dizer que o link venceu e é preciso pedir outro.
     function sessaoDeRecuperacaoPerdida(erro) {
         const codigo = (erro && erro.code) || '';
         return (erro && erro.name === 'AuthSessionMissingError') ||
@@ -238,7 +220,7 @@
         evento.preventDefault();
         auth.mostrarMensagem(mensagem, '');
 
-        // Senha NÃO leva trim: espaço pode fazer parte dela.
+        // Sem trim na senha.
         const senha = campoNova.value;
         const confirmacao = campoConfirmar.value;
 
@@ -272,7 +254,7 @@
                 return;
             }
 
-            // Senha trocada: encerra a sessão de recuperação (e as outras sessões da conta) e volta ao login.
+            // Senha trocada: sai de todas as sessões e volta para o login.
             sessionStorage.removeItem(CHAVE_RECUPERACAO);
             try {
                 await supabaseClient.auth.signOut();
@@ -289,9 +271,7 @@
     });
 
 
-    // ==========================================
-    // MOSTRAR/ESCONDER SENHA (um botão por campo)
-    // ==========================================
+    // ---------- Mostrar/esconder senha (um botão por campo) ----------
     document.querySelectorAll('.btn-mostrar-senha[data-alvo]').forEach((botao) => {
         botao.addEventListener('click', () => {
             const campo = el(botao.dataset.alvo);

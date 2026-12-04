@@ -1,17 +1,7 @@
 /*
-  BARRA DE TOPO (topo.css) — US-036
-  OBJETIVO: a barra de cima das páginas de diretório (Serviços, lista de profissionais, perfil público e
-  Minhas contratações), no lugar da barra lateral. O admin continua com a lateral (dashboard.css/admin.css).
-  ESTRUTURA (HTML das 4 páginas; o menu é montado por js/telas/navegacao.js):
-    header.topo > .topo-conteudo > a.marca, #menu-principal.topo-painel (nav.topo-links[data-menu-papel]
-    + [data-menu-conta]), .botao-tema, .botao-menu[data-menu-abrir]
-  TRÊS MODOS:
-    - computador (≥ 860px): tudo numa linha;
-    - celular com JS (.topo--js): o painel fica escondido e desce pelo ☰ (.topo--aberto);
-    - celular, cliente/profissional logado (body.com-abas, < 760px): links numa barra de abas fixa
-      embaixo (US-032), "Sair" no topo e sem ☰.
-  Sem JS, o painel aparece aberto, numa segunda linha.
-  Só usa tokens do global.css.
+  A barra de topo (US-036), usada em todas as telas menos no admin, que tem a lateral.
+  No computador fica tudo numa linha. No celular, o menu desce pelo ☰; para cliente e
+  profissional logados, os links viram abas fixas embaixo. Sem JS, o menu já aparece aberto.
 */
 
 /* A barra lateral reservava a coluna da esquerda; aqui a página é uma coluna só. */

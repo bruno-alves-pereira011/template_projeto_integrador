@@ -1,29 +1,17 @@
-// FOTO DE PERFIL (foto-perfil.js) — SEC-001
-// OBJETIVO: escolher, conferir, reduzir e enviar a foto de perfil para o bucket "avatars" (migration 020).
-// SEGURANÇA (front + banco):
-//   - o tipo é conferido pelos primeiros bytes do arquivo (assinatura), não pelo nome nem pelo tipo
-//     que o navegador informa: um ".jpg" que é outra coisa é recusado;
-//   - a imagem é redesenhada num canvas de no máximo 512x512 e salva de novo. Isso apaga os metadados
-//     EXIF (inclusive a localização GPS da câmera do celular) e qualquer conteúdo escondido no arquivo;
-//   - o nome do arquivo é <uid>/<uuid aleatório>.<ext>: nada digitado pela pessoa vai para o caminho;
-//   - o banco repete tudo: bucket com limite de 2 MB e só webp/jpeg/png, RLS que só deixa gravar na
-//     própria pasta, e usuarios.foto_path só aceita caminho dentro da pasta do dono.
-// COMO USAR: script clássico, depois de supabase-config.js. API PÚBLICA (globais):
-//   FOTO_BUCKET, FOTO_TAMANHO_MAXIMO, detectarTipoImagem(bytes), validarArquivoFoto(file),
-//   prepararFoto(file), enviarFotoPerfil(uid, file, caminhoAnterior), urlDaFoto(caminho),
-//   montarSeletorFoto(opcoes), traduzirErroFoto(erro).
+// Foto de perfil: escolher, conferir, reduzir e enviar para o bucket "avatars".
+// Cuidados de segurança:
+// - o tipo é conferido pelos primeiros bytes, não pelo nome: um ".jpg" falso é recusado;
+// - a foto é redesenhada em 512x512, o que apaga a localização GPS e qualquer coisa escondida;
+// - o nome do arquivo é gerado aqui, nada que a pessoa digitou vai para o caminho;
+// - o banco confere tudo de novo (tamanho, tipo e só a própria pasta).
 
 const FOTO_BUCKET = 'avatars';
-const FOTO_TAMANHO_MAXIMO = 5 * 1024 * 1024; // arquivo escolhido (antes de reduzir)
-const FOTO_LADO = 512;                       // px do lado da foto salva (quadrada)
+const FOTO_TAMANHO_MAXIMO = 5 * 1024 * 1024; // antes de reduzir
+const FOTO_LADO = 512;                       // a foto salva é quadrada
 const FOTO_CAMINHO = /^[0-9a-f-]{36}\/[0-9a-f-]{36}\.(webp|jpg|png)$/;
 
 
-// Tipo real pela assinatura dos primeiros bytes. bytes = Uint8Array (12 primeiros bastam).
-//   FF D8 FF                 -> image/jpeg
-//   89 50 4E 47 0D 0A 1A 0A  -> image/png
-//   "RIFF" .... "WEBP"       -> image/webp
-// Qualquer outra coisa -> null.
+// O tipo de verdade, pelos primeiros bytes (jpeg, png ou webp). Outro tipo -> null.
 function detectarTipoImagem(bytes) {
     if (!bytes || bytes.length < 12) return null;
     const b = (i) => bytes[i];
@@ -37,7 +25,7 @@ function detectarTipoImagem(bytes) {
 }
 
 
-// Confere o arquivo escolhido. Devolve '' se está ok ou o texto do erro.
+// '' se está tudo certo, senão o texto do erro.
 async function validarArquivoFoto(arquivo) {
     if (!arquivo) return 'Escolha uma foto.';
     if (arquivo.size > FOTO_TAMANHO_MAXIMO) return 'A foto é muito grande: escolha uma de até 5 MB.';
@@ -49,8 +37,7 @@ async function validarArquivoFoto(arquivo) {
 }
 
 
-// Reduz para no máximo 512x512, recortando o centro (a foto aparece redonda/quadrada no app).
-// Devolve { blob, extensao }. Lança erro se o navegador não conseguir abrir a imagem.
+// Recorta o centro e reduz para 512x512, já que no app a foto aparece redonda ou quadrada.
 async function prepararFoto(arquivo) {
     const imagem = await createImageBitmap(arquivo);
     try {
@@ -66,7 +53,7 @@ async function prepararFoto(arquivo) {
         );
 
         const gerar = (tipo) => new Promise((resolver) => canvas.toBlob(resolver, tipo, 0.85));
-        // WEBP fica menor; navegador sem WEBP devolve PNG no lugar, aí usa JPEG.
+        // WEBP fica menor; se o navegador não souber gerar, vai JPEG.
         let blob = await gerar('image/webp');
         if (blob && blob.type === 'image/webp') return { blob: blob, extensao: 'webp' };
         blob = await gerar('image/jpeg');
@@ -78,15 +65,14 @@ async function prepararFoto(arquivo) {
 }
 
 
-// Endereço público da foto, ou null se o caminho não tiver o formato esperado.
 function urlDaFoto(caminho) {
     if (!supabaseClient || typeof caminho !== 'string' || !FOTO_CAMINHO.test(caminho)) return null;
     return supabaseClient.storage.from(FOTO_BUCKET).getPublicUrl(caminho).data.publicUrl;
 }
 
 
-// Envia a foto, grava o caminho em usuarios.foto_path e apaga a anterior. Devolve o caminho novo.
-// Se gravar no perfil falhar, apaga o arquivo recém-enviado (nada fica órfão no bucket).
+// Envia a foto nova e apaga a antiga. Se não conseguir gravar no perfil, apaga a que acabou
+// de subir, para não sobrar arquivo perdido no bucket.
 async function enviarFotoPerfil(uid, arquivo, caminhoAnterior) {
     if (!supabaseClient) throw new Error('Cliente do Supabase indisponível.');
 
@@ -153,10 +139,7 @@ function traduzirErroFoto(erro) {
 }
 
 
-// Liga um <input type="file"> a uma pré-visualização. A foto só é conferida aqui; o envio é de
-// quem chama (cadastro envia depois de criar a conta; meu-perfil envia na hora).
-// opcoes = { input, preview (img), idErro, aoEscolher(arquivo) opcional }
-// Devolve { arquivo() } com o arquivo aceito (ou null).
+// Liga o campo de arquivo à prévia. Aqui só confere; quem envia é a tela que chamou.
 function montarSeletorFoto(opcoes) {
     const input = opcoes.input;
     const preview = opcoes.preview;
@@ -199,7 +182,7 @@ function montarSeletorFoto(opcoes) {
 }
 
 
-// Permite testar as partes puras no Node
+// Para os testes no Node.
 if (typeof module !== 'undefined' && module.exports) {
     module.exports = { detectarTipoImagem, FOTO_CAMINHO };
 }

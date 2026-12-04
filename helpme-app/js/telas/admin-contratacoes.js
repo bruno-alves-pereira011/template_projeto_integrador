@@ -1,10 +1,6 @@
-// CONTRATAÇÕES PARA O ADMIN (admin-contratacoes.js) — US-020
-// DEPENDE DE (nesta ordem): CDN supabase-js -> supabase-config.js -> sessao.js -> admin-comum.js.
-// Fluxo:
-//   1. exigirSessao('admin'). Lê ?profissional=<uuid>, ?status= e ?dias= para pré-filtrar.
-//   2. rpc('contratacoes_admin') com status, período, nome e profissional; 50 por página ("Carregar mais").
-//   3. Desenha a tabela (no celular cada linha vira um card). Nenhuma ação de escrita, nenhum link para o chat (BR21).
-// SEGURANÇA: a função confere eh_admin() e devolve só nomes, status e datas.
+// Consulta das contratações pelo admin (US-020), com filtros e 50 por página.
+// É só leitura: o admin não muda nada e não vê o chat (BR21). O banco devolve só nomes,
+// status e datas.
 
 (function () {
     'use strict';
@@ -78,7 +74,7 @@
         if (filtros.profissional) el('filtro-profissional-nome').textContent = nome || 'este profissional';
     }
 
-    // novaBusca = true: recomeça do zero; false: "Carregar mais".
+    // novaBusca recomeça do zero; sem ela é o "Carregar mais".
     async function buscar(novaBusca) {
         if (buscando) return;
         buscando = true;
@@ -147,7 +143,7 @@
         const profissional = params.get('profissional');
         if (UUID.test(profissional || '')) {
             filtros.profissional = profissional;
-            el('filtro-periodo').value = ''; // do detalhe do profissional: todo o histórico
+            el('filtro-periodo').value = ''; // vindo do profissional, mostra o histórico todo
         }
         if (STATUS[params.get('status')]) el('filtro-status').value = params.get('status');
         if (params.has('dias') && PERIODOS.includes(params.get('dias'))) el('filtro-periodo').value = params.get('dias');

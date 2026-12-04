@@ -1,9 +1,5 @@
-/* ==========================================
-   CONTRATAÇÃO (contratacao.css) — Fluxo 3
-   Estilos das telas de contratação (solicitar-pedido.html, contratacoes.html,
-   espera-cliente.html, servico-andamento.html e contratacao.html). Carregar DEPOIS de global.css e auth.css/dashboard.css.
-   Cores e fontes vêm só das variáveis de global.css (DEBT-014).
-   ========================================== */
+/* Telas da contratação: contratar, lista, espera, serviço em andamento e chat.
+   Carregue depois do global.css. */
 
 /* O global.css estiliza text/email/tel/date, mas não datetime-local. */
 input[type="datetime-local"] {
@@ -118,8 +114,8 @@ input[type="datetime-local"] {
 .status-recusada,
 .status-cancelada  { background: var(--cor-neutro-fundo); color: var(--cor-neutro-texto); }
 
-/* Situação do orçamento no card (US-024). Mesmas cores dos selos: laranja = a vez é de quem
-   está vendo; azul = espera a outra parte; verde = valor aprovado. */
+/* Situação do orçamento no card (US-024), com as cores dos selos: alerta quando é a sua vez,
+   informação quando espera a outra parte, verde quando o valor foi aprovado. */
 .card-orcamento {
     align-self: flex-start;
     max-width: 100%;
@@ -418,7 +414,7 @@ input[type="datetime-local"] {
 }
 
 .estrelas-avaliacao {
-    color: var(--cor-estrela); /* contraste 5,6:1 no branco; o limão da marca (#bafc00) fica em 1,2:1 no branco */
+    color: var(--cor-estrela); /* cor própria das estrelas, com contraste suficiente */
     letter-spacing: 1px;
 }
 

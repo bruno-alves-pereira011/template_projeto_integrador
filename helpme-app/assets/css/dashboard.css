@@ -1,11 +1,4 @@
-/*
-  ESTILO DOS PAINÉIS (dashboard.css)
-  OBJETIVO: Estilizar as telas internas de navegação.
-  CONTEÚDO:
-  - Grid das categorias em home-cliente.html.
-  - Cards de pedidos do feed-profissional.html.
-  - Badges de status (Aberto, Em Andamento, Concluído).
-*/
+/* Telas de navegação: serviços, lista de profissionais, perfil público e a lateral do admin. */
 
 /* ==========================================
    LAYOUT GERAL (barra lateral + conteúdo)
@@ -162,8 +155,7 @@ body.painel *::after {
     background: var(--cor-branco);
     box-shadow: var(--sombra-card);
 }
-/* Sem efeito de hover: o card de pedido não é um link (só os botões dentro dele são).
-   Antes ele "subia" e parecia clicável (DEBT-014). */
+/* Sem hover: o card não é link, só os botões dentro dele (DEBT-014). */
 
 .card-topo {
     display: flex;
@@ -356,8 +348,7 @@ body.painel *::after {
         order: 3;
         flex-direction: row;
         width: 100%;
-        /* Os itens quebram linha em vez de rolar para o lado: antes o menu do profissional
-           ficava cortado ("Editar meu p…") sem sinal de que havia mais itens (DEBT-009). */
+        /* Quebra a linha em vez de rolar, para nenhum item ficar cortado (DEBT-009). */
         flex-wrap: wrap;
     }
 
@@ -535,7 +526,6 @@ body.painel *::after {
    HOME PÚBLICA: ESTADOS, ACESSIBILIDADE E TOQUE (US-001)
    ========================================================= */
 
-/* .visualmente-oculto foi para o global.css (US-032): as telas sem dashboard.css também usam. */
 
 /* Botão "Tentar novamente" dentro do aviso de erro */
 .feed-vazio .btn-secundario {
@@ -925,7 +915,7 @@ body.painel button:focus-visible {
 }
 
 .item-avaliacao-estrelas {
-    color: var(--cor-estrela); /* 5,6:1 no branco; o laranja da marca fica abaixo de 3:1 */
+    color: var(--cor-estrela); /* cor própria das estrelas, com contraste suficiente */
     letter-spacing: 1px;
 }
 
@@ -1035,7 +1025,7 @@ body.painel button:focus-visible {
     box-shadow: var(--sombra-botao-apertado);
 }
 
-/* "Ligar" é a ação de emergência: limão com texto azul e contorno oliva (US-035). */
+/* "Ligar" é a ação mais urgente, então usa a cor de destaque. */
 .btn-contato-ligar {
     border: 1px solid var(--cor-destaque-borda);
     background: var(--cor-destaque);

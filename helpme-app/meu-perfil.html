@@ -1,24 +1,12 @@
 <!--
-  TELA: Meu perfil do cliente (meu-perfil.html) — US-012
-  OBJETIVO: O cliente edita nome e telefone. O telefone é o contato que o profissional recebe depois de
-  aceitar a contratação (BR07, função contato_contraparte).
-  REGRAS: só cliente logado (exigirSessao('cliente')). Grava só a própria linha de 'usuarios' (RLS);
-  tipo_usuario é protegido pelo trigger proteger_usuario.
-  ELEMENTOS (ids usados pelo js/telas/meu-perfil.js):
-  - #perfil-carregando / #perfil-erro-carga (+ #btn-recarregar).
-  - #form-perfil: #nome, #telefone, #erro-nome, #erro-telefone, #perfil-email (só leitura), #btn-salvar.
-  - SEC-001: #grupo-foto (#foto, #foto-preview, #foto-status, #erro-foto); #grupo-cpf-leitura (#perfil-cpf
-    mascarado) ou #grupo-cpf (#cpf, #erro-cpf) para conta antiga sem CPF.
-  - #perfil-mensagem: confirmação ou erro ao salvar. "Voltar para o início" na barra do topo; #btn-sair no rodapé (DEBT-013).
-  - Scripts: Supabase CDN -> js/servicos/supabase-config.js -> js/servicos/sessao.js -> js/servicos/telefone.js
-    -> js/servicos/cpf.js -> js/servicos/cpf-perfil.js -> js/servicos/foto-perfil.js -> js/telas/meu-perfil.js.
+  Meu perfil do cliente (US-012): nome, telefone, foto e CPF mascarado.
 -->
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <!-- US-036: aplica o tema claro/escuro antes da pintura; precisa ser o primeiro script -->
+    <!-- Tema claro ou escuro: tem que ser o primeiro script, para a página não piscar -->
     <script src="js/servicos/tema.js"></script>
     <title>HelpMe - Meu perfil</title>
 
@@ -37,7 +25,7 @@
         <div class="barra-topo">
             <a class="marca logo" href="index.html" aria-label="HelpMe, página inicial"><span class="marca-nome">helpme</span><span class="marca-ponto" aria-hidden="true">.</span></a>
             <button type="button" class="botao-tema" data-tema-botao aria-label="Mudar o tema" hidden></button>
-            <!-- DEBT-013: no topo fica "Voltar para o início"; "Sair" no topo era clicado por engano -->
+            <!-- "Voltar para o início" no lugar do "Sair", que era clicado sem querer (DEBT-013). -->
             <a href="home-cliente.html" class="btn btn-contorno btn-voltar-inicio">Voltar para o início</a>
         </div>
 
@@ -54,10 +42,10 @@
         </div>
 
         <form id="form-perfil" class="login-form" novalidate hidden>
-            <!-- Confirmação ou erro ao salvar. tabindex="-1": recebe o foco para o leitor de tela anunciar. -->
+            <!-- Confirmação ou erro; recebe o foco para o leitor de tela anunciar. -->
             <p id="perfil-mensagem" class="mensagem" role="alert" tabindex="-1" hidden></p>
 
-            <!-- Foto (SEC-001): enviada assim que escolhida. Escondida se o banco ainda não tem a migration 020. -->
+            <!-- Foto: enviada assim que escolhida. -->
             <div class="input-group" id="grupo-foto" hidden>
                 <label for="foto">Foto de perfil</label>
                 <div class="seletor-foto">
@@ -75,7 +63,7 @@
                 <p class="dica-campo">O e-mail é o seu login e não pode ser alterado aqui.</p>
             </div>
 
-            <!-- CPF (SEC-001): mascarado e só leitura. Conta antiga sem CPF vê o campo para informar uma vez. -->
+            <!-- CPF mascarado; conta antiga sem CPF pode informar uma vez. -->
             <div class="input-group" id="grupo-cpf-leitura" hidden>
                 <span class="rotulo-leitura">CPF</span>
                 <p id="perfil-cpf" class="valor-leitura"></p>
@@ -111,19 +99,14 @@
         </footer>
     </main>
 
-    <!-- 1. Biblioteca oficial do Supabase -->
+    <!-- Scripts: a ordem importa. Primeiro o Supabase e a configuração, depois os serviços e, por último, a tela. -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
-    <!-- 2. Conexão (cria a global supabaseClient) -->
     <script src="js/servicos/supabase-config.js"></script>
-    <!-- 3. Sessão e proteção da página (exigirSessao, sair) -->
     <script src="js/servicos/sessao.js"></script>
-    <!-- 4. Regra do telefone (telefoneValido) -->
     <script src="js/servicos/telefone.js"></script>
-    <!-- 5. CPF e foto de perfil (SEC-001) -->
     <script src="js/servicos/cpf.js"></script>
     <script src="js/servicos/cpf-perfil.js"></script>
     <script src="js/servicos/foto-perfil.js"></script>
-    <!-- 6. Lógica desta tela -->
     <script src="js/telas/meu-perfil.js"></script>
 
 </body>

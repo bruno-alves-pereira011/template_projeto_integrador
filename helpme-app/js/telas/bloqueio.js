@@ -1,18 +1,7 @@
-// SITUAÇÃO DO CADASTRO (bloqueio.js) — US-006, US-013, US-019
-// DEPENDE DE (nesta ordem): CDN supabase-js -> js/servicos/supabase-config.js -> js/servicos/sessao.js.
-// - Visitante: exigirSessao manda para o login (com ?voltar=bloqueio.html).
-// - Cliente: exigirSessao manda para a home.
-// - Profissional: a mesma regra do login (calcularDestino) decide. Se o destino não for
-//   esta página (aprovado ou perfil incompleto), redireciona; senão mostra pendente/recusado/suspenso.
-// - Motivo da recusa (US-013) e da suspensão (US-019): última decisão lida direto em
-//   'analises_profissional' pela política analises_dono_le (011). Só as colunas liberadas
-//   (acao, motivo, created_at): pedir outra coluna dá erro de permissão.
-// - Pendências da última triagem (US-013): rpc('minhas_pendencias'), no pendente e no recusado.
-//   Sinais de suspeita nunca vêm do banco para cá.
-// - Reenvio (US-013, BR17): rpc('reenviar_para_analise'); o status volta a 'pendente' e a tela
-//   recarrega no painel "em análise". O profissional continua nesta página.
-// Se a leitura do motivo ou das pendências falhar, o painel aparece sem eles (nunca trava a tela).
-// Textos do banco entram só com textContent.
+// Situação do cadastro do profissional: em análise, recusado ou suspenso (US-006, US-013, US-019).
+// Mostra o motivo da decisão e o que falta corrigir, e deixa reenviar para análise (BR17).
+// Os sinais de suspeita nunca chegam aqui: o profissional só vê o que ele mesmo pode corrigir.
+// Se não der para ler o motivo, a tela aparece sem ele, mas não trava.
 
 (function () {
     'use strict';
@@ -32,12 +21,10 @@
         return quando && !Number.isNaN(quando.getTime()) ? ` em ${quando.toLocaleDateString('pt-BR')}` : '';
     }
 
-    // Decisões do admin (o reenvio é do próprio profissional e não conta como decisão).
+    // O reenvio é do próprio profissional, não conta como decisão do admin.
     const ACOES_DECISAO = ['aprovacao', 'recusa', 'suspensao', 'reativacao'];
 
-    // acao: 'recusa' | 'suspensao'; prefixo dos ids: 'recusado' | 'suspenso'.
-    // Mostra o motivo só se a ÚLTIMA decisão for a esperada (uma recusa antiga não aparece
-    // depois de uma aprovação, por exemplo).
+    // Só mostra o motivo se for a última decisão: uma recusa antiga não aparece depois de aprovado.
     async function mostrarMotivo(uid, acao, prefixo) {
         const caixa = document.getElementById(prefixo + '-motivo-caixa');
         caixa.hidden = true;
@@ -61,7 +48,6 @@
         }
     }
 
-    // Devolve quantas pendências foram mostradas (0 se nenhuma ou se a leitura falhou).
     async function mostrarPendencias(prefixo) {
         const caixa = document.getElementById(prefixo + '-pendencias-caixa');
         const lista = document.getElementById(prefixo + '-pendencias');
@@ -98,7 +84,6 @@
         return 'Não foi possível reenviar agora. Tente novamente em alguns instantes.';
     }
 
-    // opcoes.reenviado: mostra a confirmação no painel "em análise" (logo depois do reenvio).
     async function verificar(opcoes) {
         const reenviado = Boolean(opcoes && opcoes.reenviado);
         carregando.hidden = false;
@@ -114,7 +99,6 @@
             if (!sessao) return; // já redirecionou
 
             const situacao = await buscarSituacaoProfissional(sessao.user.id);
-            // null no voltar: aqui não há página de retorno, só a regra de status.
             const destino = calcularDestino({ tipo: 'profissional', status: situacao.status, totalCategorias: situacao.totalCategorias }, null);
 
             if (destino !== PAGINA_BLOQUEIO) {
@@ -159,7 +143,7 @@
             console.error('Erro ao reenviar para análise:', falha);
             const mensagem = traduzirErroReenvio(falha);
             if (falha && falha.code === '22023') {
-                // O status mudou por outro caminho (ex.: o admin decidiu): mostra a situação real.
+                // O admin pode ter decidido nesse meio-tempo.
                 await verificar();
             }
             if (!painelRecusado.hidden) {

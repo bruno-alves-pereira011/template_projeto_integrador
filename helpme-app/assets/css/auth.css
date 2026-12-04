@@ -1,11 +1,6 @@
 /*
-  ESTILO DE AUTENTICAÇÃO (auth.css)
-  OBJETIVO: Layout centralizado em cartão para index.html, cadastro.html,
-  completar-perfil.html e bloqueio.html.
-  Usa SOMENTE as variáveis de global.css (antes usava --primary/--bg-surface,
-  que não existiam, e as cores caíam no padrão do navegador).
-  Regras de acessibilidade/mobile: alvos de toque com 44px, foco visível,
-  nada mais largo que a tela em 360px.
+  Telas em cartão no centro: login, cadastro, perfil e situação do cadastro.
+  Toque de 44px, foco visível e nada mais largo que a tela em 360px.
 */
 
 @keyframes subirSuave {

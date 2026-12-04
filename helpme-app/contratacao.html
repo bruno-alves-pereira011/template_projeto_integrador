@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <!-- US-036: aplica o tema claro/escuro antes da pintura; precisa ser o primeiro script -->
+    <!-- Tema claro ou escuro: tem que ser o primeiro script, para a página não piscar -->
     <script src="js/servicos/tema.js"></script>
     <title>HelpMe - Conversa da contratação</title>
 
@@ -23,7 +23,7 @@
         <div class="barra-topo">
             <a class="marca logo" href="index.html" aria-label="HelpMe, página inicial"><span class="marca-nome">helpme</span><span class="marca-ponto" aria-hidden="true">.</span></a>
             <button type="button" class="botao-tema" data-tema-botao aria-label="Mudar o tema" hidden></button>
-            <!-- DEBT-013: "Voltar para o início" no lugar do "Sair", que era clicado por engano. O script troca o destino pelo início do papel (profissional: o painel) -->
+            <!-- "Voltar para o início" no lugar do "Sair", que era clicado sem querer (DEBT-013). -->
             <a href="home-cliente.html" id="link-inicio" class="btn btn-contorno btn-voltar-inicio">Voltar para o início</a>
         </div>
 

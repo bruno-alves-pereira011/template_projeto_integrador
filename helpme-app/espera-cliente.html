@@ -1,24 +1,13 @@
 <!--
-  TELA: Espera do cliente (espera-cliente.html?id=<id da contratação>) — US-009 (decisão D8)
-  OBJETIVO: O cliente acompanha a contratação enquanto ela está 'solicitada' (aguardando o profissional)
-  e pode cancelar. Atualiza sozinha (Realtime): quando o profissional aceita, vai para
-  servico-andamento.html; se recusar, mostra o desfecho.
-  (O nome antigo foi mantido; agora lê a tabela 'contratacoes', não a antiga 'pedidos'.)
-  REGRAS: exige sessão. Só as partes enxergam a contratação (RLS); outro usuário vê "não encontrada".
-  O profissional não usa esta tela: é mandado para contratacoes.html (ou servico-andamento.html).
-  ELEMENTOS (ids usados pelo js/telas/espera-cliente.js):
-  - #espera-carregando / #espera-erro (+ #btn-tentar-novamente) / #espera-nao-encontrada.
-  - #espera-detalhe: #detalhe-profissional, #detalhe-status, #detalhe-data, #detalhe-descricao, #detalhe-endereco,
-    #espera-situacao (texto do momento) e #btn-cancelar.
-  - #espera-aviso: avisos de ação. "Voltar para o início" na barra do topo, sem "Sair" (DEBT-013: sair fica na home, em Minhas contratações e em Meu perfil).
-  - Scripts: Supabase CDN -> js/servicos/supabase-config.js -> js/servicos/sessao.js -> js/servicos/contratacao-comum.js -> js/telas/espera-cliente.js.
+  Espera do cliente (US-009, D8): aguarda o profissional responder e pode cancelar.
+  Quando ele aceita, a tela vai sozinha para o serviço em andamento.
 -->
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <!-- US-036: aplica o tema claro/escuro antes da pintura; precisa ser o primeiro script -->
+    <!-- Tema claro ou escuro: tem que ser o primeiro script, para a página não piscar -->
     <script src="js/servicos/tema.js"></script>
     <title>HelpMe - Acompanhar solicitação</title>
 
@@ -38,7 +27,7 @@
         <div class="barra-topo">
             <a class="marca logo" href="index.html" aria-label="HelpMe, página inicial"><span class="marca-nome">helpme</span><span class="marca-ponto" aria-hidden="true">.</span></a>
             <button type="button" class="botao-tema" data-tema-botao aria-label="Mudar o tema" hidden></button>
-            <!-- DEBT-013: no topo fica "Voltar para o início"; "Sair" no topo era clicado por engano -->
+            <!-- "Voltar para o início" no lugar do "Sair", que era clicado sem querer (DEBT-013). -->
             <a href="home-cliente.html" id="link-inicio" class="btn btn-contorno btn-voltar-inicio">Voltar para o início</a>
         </div>
 

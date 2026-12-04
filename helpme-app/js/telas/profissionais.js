@@ -1,37 +1,26 @@
-// LISTA DE PROFISSIONAIS POR CATEGORIA (profissionais.js) — US-002 / HU01
-// OBJETIVO: Em profissionais.html?categoria=<slug>, mostrar os profissionais APROVADOS da categoria,
-// com filtro por cidade e bairro. Página pública: funciona com ou sem login.
-// O QUE FAZ AQUI:
-// - Busca a categoria (nome/cor) via carregarCategorias() e os profissionais na view 'profissionais_publicos'
-//   (a view só tem aprovados e não expõe data de nascimento). NUNCA lê a tabela 'profissionais' direto.
-// - Desenha um card por profissional, que leva para 'profissional.html?id=<id>&categoria=<slug>'.
-// - Estados: carregando, erro (com "Tentar novamente"), vazio, sem resultado no filtro e categoria não encontrada.
-// DEPENDE DE: supabase-config.js, categorias.js, sessao.js e navegacao.js carregados antes deste arquivo.
-// Tudo fica dentro de uma IIFE para não criar variáveis globais (evita colidir com outros scripts).
+// Profissionais aprovados de uma categoria (US-002), com filtro por cidade e bairro.
+// Página pública. Lê só a view pública, nunca a tabela de profissionais.
 
 (function () {
     'use strict';
 
-    // Slug da categoria vindo da URL (ex.: ?categoria=encanador)
     const slugCategoria = (new URLSearchParams(window.location.search).get('categoria') || '').trim();
 
-    // Profissionais vindos do banco; guardados para o filtro funcionar sem consultar o Supabase de novo
+    // Guardados para o filtro não ir ao banco de novo.
     let profissionaisCarregados = [];
 
-    // Evita que uma resposta antiga (ex.: clique duplo em "Tentar novamente") sobrescreva a mais nova
+    // Para uma resposta atrasada não apagar a mais nova.
     let consultaAtual = 0;
 
-    // Atalho para pegar elementos pelo id
     const el = (id) => document.getElementById(id);
 
     document.addEventListener('DOMContentLoaded', () => {
-        // Menu por papel, Entrar/Sair e "Voltar" pelo histórico (js/telas/navegacao.js — DEBT-009)
         montarNavegacao();
 
         el('filtro-cidade').addEventListener('input', renderizarProfissionais);
         el('filtro-bairro').addEventListener('input', renderizarProfissionais);
 
-        // Enter no campo não deve recarregar a página
+        // Enter no filtro não recarrega a página.
         el('filtros-profissionais').addEventListener('submit', (e) => e.preventDefault());
 
         el('btn-limpar-filtros').addEventListener('click', () => {
@@ -47,20 +36,17 @@
     });
 
 
-    // Busca a categoria e os profissionais e decide qual estado mostrar
     async function carregarPagina() {
         const minhaConsulta = ++consultaAtual;
 
         mostrarEstado('carregando');
 
-        // Sem slug na URL: nem consulta o banco
         if (!slugCategoria) {
             mostrarCategoriaNaoEncontrada();
             return;
         }
 
         try {
-            // As duas consultas são independentes: rodam ao mesmo tempo
             const [categorias, profissionais] = await Promise.all([
                 carregarCategorias(),
                 buscarProfissionaisDaCategoria(slugCategoria)
@@ -83,7 +69,6 @@
         } catch (falha) {
             if (minhaConsulta !== consultaAtual) return;
 
-            // Detalhe técnico só no console; o usuário vê uma mensagem amigável
             console.error('Erro ao carregar profissionais:', falha);
             profissionaisCarregados = [];
             mostrarEstado('erro');
@@ -91,8 +76,7 @@
     }
 
 
-    // Consulta a view pública filtrando pela categoria (coluna 'categorias' é um array de slugs).
-    // Lança erro em caso de falha, para a tela mostrar o estado de erro.
+    // A coluna 'categorias' da view é uma lista de slugs.
     async function buscarProfissionaisDaCategoria(slug) {
         if (!supabaseClient) {
             throw new Error('Cliente do Supabase indisponível.');
@@ -110,14 +94,12 @@
     }
 
 
-    // Mostra só um dos blocos de estado da tela
     function mostrarEstado(estado) {
         el('profissionais-carregando').hidden = estado !== 'carregando';
         el('profissionais-erro').hidden = estado !== 'erro';
         el('categoria-nao-encontrada').hidden = estado !== 'nao-encontrada';
         el('lista-profissionais').hidden = estado !== 'lista';
 
-        // Vazio e "sem resultado" são decididos em renderizarProfissionais()
         el('profissionais-vazio').hidden = true;
         el('profissionais-sem-resultado').hidden = true;
 
@@ -145,7 +127,6 @@
     }
 
 
-    // Desenha os cards, aplicando os filtros de cidade e bairro
     function renderizarProfissionais() {
         const lista = el('lista-profissionais');
         const modelo = el('modelo-card-profissional');
@@ -159,7 +140,7 @@
 
         lista.replaceChildren();
 
-        // Categoria sem nenhum aprovado x filtro que não achou ninguém
+        // Uma coisa é a categoria não ter ninguém; outra é o filtro não achar.
         el('profissionais-vazio').hidden = profissionaisCarregados.length > 0;
         el('profissionais-sem-resultado').hidden =
             profissionaisCarregados.length === 0 || encontrados.length > 0;
@@ -167,11 +148,11 @@
         encontrados.forEach((prof) => {
             const card = modelo.content.cloneNode(true);
 
-            // O slug vai junto para o "Voltar" do perfil retornar a esta lista
+            // O slug vai junto para o "Voltar" do perfil voltar para esta lista.
             card.querySelector('.card-profissional').href =
                 `profissional.html?id=${encodeURIComponent(prof.id)}&categoria=${encodeURIComponent(slugCategoria)}`;
 
-            // textContent (e não innerHTML) impede que um texto do banco vire HTML/script na página
+            // textContent, para texto do banco nunca virar HTML.
             card.querySelector('.avatar-profissional').textContent = iniciais(prof.nome);
             card.querySelector('.card-profissional-nome').textContent = prof.nome || 'Profissional';
             card.querySelector('.card-profissional-local').textContent = textoLocal(prof);
@@ -225,7 +206,7 @@
     }
 
 
-    // Minúsculo e sem acento: "são paulo" encontra "São Paulo"
+    // Sem acento e minúsculo: "sao paulo" acha "São Paulo".
     function normalizarTexto(texto) {
         return (texto || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
     }

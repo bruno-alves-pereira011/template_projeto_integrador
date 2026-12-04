@@ -1,30 +1,16 @@
-// NAVEGAÇÃO POR PAPEL (navegacao.js) — DEBT-009, barra de topo da US-036
-// OBJETIVO: o menu da barra de topo mostra os caminhos de quem está logado, e o "Voltar" das telas
-// não cria um vaivém no histórico do navegador.
-// POR QUÊ: antes todos os links das páginas públicas levavam a home-cliente.html. O profissional que
-// abria o próprio perfil público só tinha saídas para a home do cliente e ficava preso entre as duas
-// telas. E o "Voltar" era um link comum: empilhava a página anterior de novo, e o botão voltar do
-// navegador trazia o usuário de volta à tela que ele tinha acabado de deixar.
-// COMO USAR (no HTML):
-//   <nav class="topo-links" data-menu-papel>      o menu é montado AQUI, a partir de ITENS_MENU (uma lista
-//       só para todas as páginas). O que estiver dentro do <nav> no HTML é o que fica se este script não rodar.
-//   <a ... data-menu-conta>                       vira "Entrar" + "Cadastrar-se" (visitante) ou o botão
-//                                                 "Sair" (#btn-sair).
-//   <button data-menu-abrir aria-controls="id">   botão ☰ do celular: abre e fecha o painel com esse id
-//                                                 (Esc fecha, o Tab fica preso no menu aberto).
-// No <body>, a classe com-abas marca cliente e profissional logados: no celular, o CSS (topo.css) põe
-// os links numa barra de abas embaixo (US-032) em vez do ☰.
-//   data-sair-para="pagina.html" no <nav>         para onde o "Sair" leva (páginas que exigem login).
-//                                                 Sem ele, o "Sair" recarrega a página, agora como visitante.
-//   data-voltar-historico em um link              se a entrada anterior DESTA aba for o destino do link,
-//                                                 volta pelo histórico em vez de empilhar.
-// O menu é só visual: quem decide o acesso é exigirSessao (js/servicos/sessao.js) e o RLS do banco.
-// DEPENDE DE (nesta ordem): js/servicos/supabase-config.js -> js/servicos/sessao.js -> este arquivo.
-// Global criada aqui (NÃO redeclarar): montarNavegacao.
+// O menu da barra de topo, montado conforme quem está logado (DEBT-009, US-036). É uma lista só
+// para todas as páginas; se o script não rodar, fica o menu que está escrito no HTML.
+// Atributos usados no HTML:
+//   data-menu-papel no <nav>: onde o menu é montado;
+//   data-menu-conta: vira "Entrar" e "Cadastrar-se" ou o botão "Sair";
+//   data-menu-abrir: o botão ☰ do celular;
+//   data-sair-para: para onde o "Sair" leva (sem ele, a página recarrega como visitante);
+//   data-voltar-historico: o "Voltar" usa o histórico em vez de empilhar a página de novo.
+// O menu é só visual: quem libera acesso é o sessao.js e o banco.
 
 
-// Menu ☰ da barra de topo no celular (US-036). Independe do Supabase: liga mesmo com a biblioteca fora do ar.
-// Sem JS o botão fica escondido e o painel aparece aberto (topo.css só o esconde com .topo--js).
+// Menu ☰ do celular. Não depende do Supabase, então funciona mesmo com ele fora do ar.
+// Sem JS o botão some e o menu já aparece aberto.
 (function ligarMenuDoTopo() {
     'use strict';
 
@@ -44,7 +30,6 @@
         topo.classList.toggle('topo--aberto', abrir);
     }
 
-    // O que dá para focar na barra agora (a marca, os itens do painel, o tema e o próprio ☰).
     function focaveis() {
         return [...topo.querySelectorAll('a[href], button:not([disabled])')].filter((el) => {
             const r = el.getBoundingClientRect();
@@ -63,7 +48,7 @@
             return;
         }
 
-        // Tab e Shift+Tab ficam presos na barra enquanto o menu está aberto.
+        // Com o menu aberto, o Tab fica dentro dele.
         if (evento.key !== 'Tab') return;
         const lista = focaveis();
         if (lista.length === 0) return;
@@ -80,25 +65,20 @@
         if (aberto() && evento.target instanceof Node && !topo.contains(evento.target)) definir(false);
     });
 
-    // Passou para a largura de computador: o painel vira a barra normal, então o estado "aberto" sai.
+    // Na largura de computador o menu vira a barra normal, então deixa de estar "aberto".
     const largo = window.matchMedia('(min-width: 860px)');
     largo.addEventListener('change', () => { if (largo.matches) definir(false); });
 })();
 
 
-// Lê o papel de quem está vendo e monta o menu. Chamadas repetidas devolvem a mesma promessa.
-// montarNavegacao(sessao) aceita o resultado de exigirSessao() para não repetir as consultas.
-// Nunca rejeita. Resultado: { papel, uid, usuario, paginaInicial, perfilPublico }
-//   papel: 'visitante' | 'cliente' | 'profissional' | 'admin' | 'desconhecido' (há sessão, mas o papel
-//          não pôde ser lido: o menu mostra só Início e Sair);
-//   paginaInicial: para onde o login leva este usuário (pode ser a tela de bloqueio ou completar perfil);
-//   perfilPublico: 'profissional.html?id=<uid>' só para profissional liberado; senão null.
+// Descobre quem está vendo e monta o menu. Pode receber a sessão já lida, para não consultar o
+// banco de novo. Se não der para saber o papel, o menu mostra só Início e Sair.
 const montarNavegacao = (function () {
     'use strict';
 
     const VISITANTE = { papel: 'visitante', uid: null, usuario: null, paginaInicial: 'home-cliente.html', perfilPublico: null };
 
-    // Ordem errada dos scripts: avisa com clareza e deixa a página funcionar com o menu do HTML.
+    // Scripts na ordem errada: avisa e fica o menu do HTML.
     if (typeof supabaseClient === 'undefined' || typeof lerPapel !== 'function') {
         console.error('js/telas/navegacao.js precisa de js/servicos/supabase-config.js e js/servicos/sessao.js '
             + 'carregados ANTES dele. O menu fica como está no HTML.');
@@ -119,11 +99,9 @@ const montarNavegacao = (function () {
         sair: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/>'
     };
 
-    // O menu de TODAS as páginas. papeis: quem vê ('todos' = qualquer um). href(info): destino;
-    // um item cujo destino der vazio não aparece (ex.: perfil público de quem não está aprovado).
-    // curto: rótulo da barra de abas do celular (US-032); o `texto` completo continua para o leitor de tela.
+    // O menu de todas as páginas. Item sem destino não aparece (ex.: perfil público de quem não
+    // foi aprovado). `curto` é o nome na barra de abas do celular.
     const ITENS_MENU = [
-        // US-037: "Início" é a home de apresentação; "Serviços" é o catálogo (home-cliente.html).
         { texto: 'Início', curto: 'Início', icone: 'inicio', papeis: ['todos'], href: () => 'index.html' },
         { texto: 'Serviços', curto: 'Serviços', icone: 'servicos', papeis: ['todos'], href: () => 'home-cliente.html' },
         { texto: 'Sobre nós', curto: 'Sobre', icone: 'sobre', papeis: ['visitante'], href: () => 'index.html#sobre' },
@@ -136,7 +114,7 @@ const montarNavegacao = (function () {
 
     let promessa = null;
     let uidMostrado = null; // de quem é o menu na tela (null = visitante)
-    let voltando = false;   // um "Voltar" pelo histórico já foi disparado
+    let voltando = false;
 
     function infoDoPapel(uid, papelLido) {
         const liberado = papelLido.papel === 'profissional' && profissionalLiberado(papelLido.situacao);
@@ -172,7 +150,7 @@ const montarNavegacao = (function () {
         try {
             return infoDoPapel(uid, await lerPapel(uid));
         } catch (falha) {
-            // Há sessão, mas o papel não pôde ser lido: o uid basta para a página reconhecer o próprio perfil.
+            // Sem o papel, o id já basta para a página reconhecer o próprio perfil.
             console.error('Erro ao ler o papel do usuário para o menu:', falha);
             return papelDesconhecido(uid);
         }
@@ -189,17 +167,16 @@ const montarNavegacao = (function () {
         svg.setAttribute('stroke-linecap', 'round');
         svg.setAttribute('stroke-linejoin', 'round');
         svg.setAttribute('aria-hidden', 'true');
-        svg.innerHTML = ICONES[nome]; // marcação fixa deste arquivo, nunca dado do banco
+        svg.innerHTML = ICONES[nome]; // ícone fixo deste arquivo, nunca dado do banco
         return svg;
     }
 
-    // O link leva à página aberta agora? (mesmo arquivo e os mesmos parâmetros que o link exige)
-    // Link para uma âncora (index.html#sobre) nunca é "a página atual": é um ponto dentro dela.
+    // O link aponta para a página aberta agora? Link com âncora (#sobre) nunca conta.
     function ehPaginaAtual(href) {
         const destino = new URL(href, window.location.href);
         const atual = new URL(window.location.href);
         if (destino.hash) return false;
-        const arquivo = (url) => url.pathname.replace(/\/$/, '/index.html'); // "/" é o index.html
+        const arquivo = (url) => url.pathname.replace(/\/$/, '/index.html');
         if (arquivo(destino) !== arquivo(atual)) return false;
         for (const [chave, valor] of destino.searchParams) {
             if (atual.searchParams.get(chave) !== valor) return false;
@@ -215,8 +192,7 @@ const montarNavegacao = (function () {
             link.classList.add('ativo');
             link.setAttribute('aria-current', 'page');
         }
-        // US-032: o texto do link não muda; no celular o CSS mostra o data-curto (como texto
-        // decorativo) e esconde o completo só visualmente, então o leitor de tela lê o completo.
+        // No celular aparece o nome curto, mas o leitor de tela continua lendo o completo.
         const rotulo = document.createElement('span');
         rotulo.className = 'menu-rotulo';
         rotulo.textContent = item.texto;
@@ -253,11 +229,11 @@ const montarNavegacao = (function () {
         return sair;
     }
 
-    // Monta o menu e o "Entrar"/"Sair" para o papel. 'carregando' = há sessão salva e o papel ainda vem do banco.
+    // 'carregando' = já sabemos que tem alguém logado, mas o papel ainda vem do banco.
     function aplicar(info) {
         uidMostrado = info.uid;
 
-        // Celular: cliente e profissional usam a barra de abas embaixo; os outros, o menu ☰ (topo.css).
+        // No celular, cliente e profissional usam abas embaixo; os outros, o ☰.
         document.body.classList.toggle('com-abas', info.papel === 'cliente' || info.papel === 'profissional');
 
         const nav = document.querySelector('[data-menu-papel]');
@@ -282,7 +258,7 @@ const montarNavegacao = (function () {
     async function aoClicarSair(evento) {
         const botao = evento.currentTarget;
         if (botao.disabled) return;
-        botao.disabled = true; // clique duplo não dispara dois signOut
+        botao.disabled = true; // evita sair duas vezes com clique duplo
 
         await encerrarSessao(); // sem rede, apaga a sessão salva mesmo assim
 
@@ -295,9 +271,8 @@ const montarNavegacao = (function () {
         }
     }
 
-    // Entrada anterior DESTA aba no histórico (Navigation API), ou null se não houver ou se o
-    // navegador não souber dizer. history.length não serve: conta também as páginas "à frente"
-    // e as de antes de uma aba aberta com Ctrl+clique.
+    // A página anterior desta aba, ou null se o navegador não souber dizer.
+    // history.length não serve, porque conta também as páginas "à frente".
     function entradaAnteriorDaAba() {
         const navegacao = window.navigation;
         if (!navegacao || typeof navegacao.entries !== 'function' || !navegacao.currentEntry) return null;
@@ -313,16 +288,15 @@ const montarNavegacao = (function () {
         return a.origin === b.origin && a.pathname === b.pathname && a.search === b.search;
     }
 
-    // Clique simples num link data-voltar-historico: se a entrada anterior da aba é o destino dele,
-    // history.back() em vez de empilhar. Ctrl/Cmd/Shift/Alt/botão do meio continuam abrindo
-    // em nova aba/janela. Sem a Navigation API, o link navega normalmente.
+    // Se a página anterior da aba é o destino do "Voltar", volta pelo histórico em vez de empilhar.
+    // Ctrl+clique e botão do meio continuam abrindo em outra aba.
     function aoClicarVoltar(evento) {
         const link = evento.target instanceof Element ? evento.target.closest('a[data-voltar-historico]') : null;
         if (!link) return;
         if (evento.defaultPrevented || evento.button !== 0
             || evento.metaKey || evento.ctrlKey || evento.shiftKey || evento.altKey) return;
 
-        // Clique duplo/triplo: o primeiro já está voltando; os outros não recuam mais páginas.
+        // Clique duplo não volta duas páginas.
         if (voltando) {
             evento.preventDefault();
             return;
@@ -335,7 +309,7 @@ const montarNavegacao = (function () {
         let destino;
         try {
             enderecoAnterior = new URL(anterior);
-            destino = new URL(link.href, window.location.href); // lido no clique: a página pode ter trocado o href
+            destino = new URL(link.href, window.location.href); // lido na hora: o link pode ter mudado
         } catch (falha) {
             return;
         }
@@ -347,8 +321,7 @@ const montarNavegacao = (function () {
         }
     }
 
-    // Login/logout em outra aba, ou volta para uma cópia da página guardada pelo navegador (bfcache)
-    // depois de sair: se a sessão salva não é mais a do menu na tela, recarrega a página.
+    // Se a pessoa entrou ou saiu em outra aba, recarrega para o menu não ficar desatualizado.
     function conferirSessaoDaTela() {
         if (uidDaSessaoSalva() !== uidMostrado) window.location.reload();
     }
@@ -364,8 +337,7 @@ const montarNavegacao = (function () {
         if (evento.key === null || evento.key === chaveDaSessaoSalva()) conferirSessaoDaTela();
     });
 
-    // Já na carga do script (antes de qualquer consulta): quem tem sessão salva não vê "Entrar"
-    // piscando enquanto o papel vem do banco; vê Início e Sair até o menu completo chegar.
+    // Quem já está logado não vê o "Entrar" piscar enquanto o menu carrega.
     const uidSalvo = uidDaSessaoSalva();
     aplicar(uidSalvo ? { ...papelDesconhecido(uidSalvo), papel: 'carregando' } : VISITANTE);
 

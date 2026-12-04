@@ -1,22 +1,12 @@
 <!--
-  TELA: Contratações (admin-contratacoes.html) — US-020
-  OBJETIVO: O admin consulta as contratações, SOMENTE LEITURA: sem mudar status e sem abrir o chat (BR21).
-  REGRAS: exigirSessao('admin'). Dados de rpc('contratacoes_admin', {p_status, p_dias, p_busca, p_profissional_id,
-  p_limite, p_deslocamento}), de 50 em 50. Só nomes, status e datas (sem endereço, telefone, descrição ou mensagens).
-  ?profissional=<uuid> filtra por um profissional (link do detalhe); ?status= e ?dias= pré-selecionam os filtros.
-  ELEMENTOS (ids usados pelo js/telas/admin-contratacoes.js):
-  - #form-filtros: #filtro-status, #filtro-periodo, #filtro-busca, #btn-buscar. #lista-total.
-  - #filtro-profissional (+ #filtro-profissional-nome, #btn-remover-profissional).
-  - #lista-carregando / #lista-erro (+ #lista-erro-texto, #btn-tentar-novamente) / #lista-vazia (+ #btn-limpar).
-  - #tabela-caixa > table > #corpo-contratacoes. #btn-carregar-mais.
-  - Scripts: Supabase CDN -> js/servicos/supabase-config.js -> js/servicos/sessao.js -> js/servicos/admin-comum.js -> js/telas/admin-contratacoes.js.
+  Contratações para o admin (US-020): só leitura, sem mudar status e sem abrir o chat (BR21).
 -->
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <!-- US-036: aplica o tema claro/escuro antes da pintura; precisa ser o primeiro script -->
+    <!-- Tema claro ou escuro: tem que ser o primeiro script, para a página não piscar -->
     <script src="js/servicos/tema.js"></script>
     <title>HelpMe - Contratações</title>
 

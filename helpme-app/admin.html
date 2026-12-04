@@ -1,24 +1,12 @@
 <!--
-  TELA: Área administrativa — painel (admin.html) — US-014
-  OBJETIVO: Ponto de entrada do administrador (quem tem linha em 'administradores', BR11).
-  REGRAS: exigirSessao('admin'). Visitante vai ao login com ?voltar=admin.html; cliente/profissional
-  vai para a página inicial do próprio tipo (FR15). Nenhum dado aparece antes da checagem.
-  ELEMENTOS (ids usados pelo js/telas/admin.js):
-  - #admin-carregando / #admin-erro (+ #btn-tentar-novamente) / #admin-conteudo.
-  - #admin-saudacao: "Olá, <primeiro nome>".
-  - Menu: Painel (esta página), Fila de análise (admin-analise.html, US-015), Categorias (admin-categorias.html, US-018)
-    e #btn-sair.
-  - Indicadores (US-017): #indicadores-carregando / #indicadores-erro / #indicadores-conteudo,
-    #kpi-* (valores e notas), #tabela-contratacoes, #kpi-categorias-lista, #btn-atualizar-indicadores.
-    Falha nos indicadores não esconde o resto do painel.
-  - Scripts: Supabase CDN -> js/servicos/supabase-config.js -> js/servicos/sessao.js -> js/servicos/admin-comum.js -> js/telas/admin.js.
+  Painel do admin (US-014, US-017): a entrada da área administrativa, com os indicadores.
 -->
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <!-- US-036: aplica o tema claro/escuro antes da pintura; precisa ser o primeiro script -->
+    <!-- Tema claro ou escuro: tem que ser o primeiro script, para a página não piscar -->
     <script src="js/servicos/tema.js"></script>
     <title>HelpMe - Área administrativa</title>
 
@@ -81,7 +69,7 @@
             <button type="button" id="btn-tentar-novamente" class="btn-secundario">Tentar novamente</button>
         </div>
 
-        <!-- Só aparece depois que exigirSessao('admin') confirma o papel. -->
+        <!-- Só aparece depois de confirmar que é admin. -->
         <div id="admin-conteudo" hidden>
             <header class="conteudo-cabecalho">
                 <div>
@@ -108,7 +96,7 @@
                 </article>
             </section>
 
-            <!-- Indicadores (US-017): só totais, vindos de rpc('painel_admin') (NFR09). -->
+            <!-- Indicadores (US-017): o banco só manda totais (NFR09). -->
             <section class="indicadores" aria-labelledby="titulo-indicadores">
                 <div class="indicadores-cabecalho">
                     <div>
@@ -208,15 +196,11 @@
         </div>
     </main>
 
-    <!-- 1. Biblioteca oficial do Supabase -->
+    <!-- Scripts: a ordem importa. Primeiro o Supabase e a configuração, depois os serviços e, por último, a tela. -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
-    <!-- 2. Conexão (cria a global supabaseClient) -->
     <script src="js/servicos/supabase-config.js"></script>
-    <!-- 3. Sessão e proteção da página (exigirSessao('admin'), sair) -->
     <script src="js/servicos/sessao.js"></script>
-    <!-- 4. Utilitários da área admin (tradução de erros) -->
     <script src="js/servicos/admin-comum.js"></script>
-    <!-- 5. Lógica desta tela -->
     <script src="js/telas/admin.js"></script>
 
 </body>

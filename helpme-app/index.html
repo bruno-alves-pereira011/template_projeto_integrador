@@ -1,35 +1,22 @@
 <!--
-  TELA: Home de apresentação (index.html) — US-037. NÃO exige login: visitante e logado veem a mesma página
-  (o logado vê o menu da conta no lugar de "Entrar" e "Cadastrar-se").
-  OBJETIVO: mostrar o que o HelpMe faz, profissionais reais, as categorias e como contratar.
-  O login mudou para entrar.html. O script no <head> leva para lá os links antigos do login
-  (?confirmado=, ?senha=, ?voltar=, ?code= e o retorno do Supabase Auth no #), antes de pintar a home.
-  ELEMENTOS (ids usados pelo js/telas/home.js):
-  - #form-busca-hero com #busca-hero: busca entre as categorias ativas (sem JS, vai para home-cliente.html?busca=).
-  - #hero-vitrine: até 3 cards de profissionais (<template id="modelo-card-hero">); sem profissional,
-    ou com o Supabase fora do ar, fica a ordem de serviço de exemplo (#hero-exemplo).
-  - #lista-categorias-home (<template id="modelo-categoria-home">), #categorias-home-carregando,
-    #categorias-home-erro (+ #btn-categorias-home-tentar) e #categorias-home-vazio.
-  - #sobre: âncora do "Sobre nós" da barra de topo.
-  Design: docs/superpowers/specs/2026-12-03-redesign-salvia-design.md (5.5 a 5.7).
-  Scripts no final: Supabase CDN -> supabase-config.js -> categorias.js -> foto-perfil.js -> sessao.js -> navegacao.js -> home.js.
+  Home de apresentação (US-037). Pública: o que o HelpMe faz, profissionais reais, as categorias
+  e como contratar.
 -->
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <!-- US-037: links antigos do login vão para entrar.html (mesma query e mesmo #, sem entrada nova no histórico).
-         Vem antes de tudo, para a home nem começar a carregar. -->
+    <!-- O login mudou para entrar.html (US-037). Links antigos do login são repassados para lá
+         antes de a home começar a carregar. -->
     <script>
         (function () {
             var p = new URLSearchParams(window.location.search);
             var retornoAuth = /(^#|&)(access_token|refresh_token|error|error_code|error_description)=/.test(window.location.hash);
             if (p.has('confirmado') || p.has('senha') || p.has('voltar') || p.has('code') || retornoAuth) {
                 var hash = window.location.hash;
-                // Retorno do Supabase Auth que caiu aqui (Site URL) em vez do endereço pedido:
-                // - recuperação de senha vai para a tela de nova senha, que lê o # (US-011);
-                // - confirmação de e-mail ganha o ?confirmado=1 que o login usa para avisar e encaminhar.
+                // O Supabase às vezes volta para cá: a troca de senha vai para a tela de nova senha
+                // e a confirmação de e-mail vai para o login.
                 if (/[#&]type=recovery(&|$)/.test(hash)) {
                     window.location.replace('redefinir-senha.html' + window.location.search + hash);
                     return;
@@ -40,8 +27,8 @@
                 return;
             }
 
-            // Entrada das seções (home.css/home.js): esconde antes da primeira pintura, para não piscar.
-            // Rede de segurança: se o home.js não ligar o fade em 3 s, tudo aparece.
+            // Esconde as seções antes de pintar, para o fade de entrada não piscar.
+            // Se o home.js não ligar em 3 s, tudo aparece.
             if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
                 var raiz = document.documentElement;
                 raiz.classList.add('com-revelar');
@@ -49,7 +36,7 @@
             }
         })();
     </script>
-    <!-- US-036: aplica o tema claro/escuro antes da pintura -->
+    <!-- Tema claro ou escuro: tem que ser o primeiro script, para a página não piscar -->
     <script src="js/servicos/tema.js"></script>
     <title>HelpMe - Profissionais de confiança para a sua casa</title>
     <meta name="description" content="Encontre encanadores, eletricistas e outros profissionais verificados perto de você e combine o serviço direto pelo app, sem taxa.">
@@ -69,7 +56,7 @@
 
     <a class="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
 
-    <!-- Barra de topo (US-036), montada por js/telas/navegacao.js. Sem JS: marca, Início e Entrar. -->
+    <!-- Barra de topo (US-036). O menu é montado pelo navegacao.js; sem JS, fica o que está aqui. -->
     <header class="topo">
         <div class="topo-conteudo">
             <a class="marca" href="index.html" aria-label="HelpMe, página inicial"><span class="marca-nome">helpme</span><span class="marca-ponto" aria-hidden="true">.</span></a>
@@ -90,7 +77,7 @@
 
     <main class="home" id="conteudo">
 
-        <!-- 1. Hero -->
+        <!-- Scripts: a ordem importa. Primeiro o Supabase e a configuração, depois os serviços e, por último, a tela. -->
         <section class="home-hero" aria-labelledby="titulo-hero">
             <div class="home-largura home-hero-grade">
                 <div class="home-hero-texto">
@@ -134,7 +121,6 @@
             </div>
         </section>
 
-        <!-- 2. Categorias -->
         <section class="home-secao revelar" aria-labelledby="titulo-categorias">
             <div class="home-largura">
                 <h2 id="titulo-categorias" class="home-titulo-secao">Do que você precisa hoje?</h2>
@@ -160,7 +146,6 @@
             </div>
         </section>
 
-        <!-- 3. Como funciona -->
         <section class="home-secao home-secao-alt revelar" aria-labelledby="titulo-como">
             <div class="home-largura home-como-grade">
                 <div>
@@ -200,7 +185,6 @@
             </div>
         </section>
 
-        <!-- 4. Por que o HelpMe -->
         <section class="home-secao revelar" aria-labelledby="titulo-porque">
             <div class="home-largura">
                 <h2 id="titulo-porque" class="home-titulo-secao">Por que o HelpMe</h2>
@@ -224,7 +208,6 @@
             </div>
         </section>
 
-        <!-- 5. Você é profissional? -->
         <section class="home-secao revelar" aria-labelledby="titulo-profissional">
             <div class="home-largura">
                 <div class="home-chamada">
@@ -237,7 +220,6 @@
             </div>
         </section>
 
-        <!-- 6. Sobre nós -->
         <section class="home-secao home-sobre revelar" id="sobre" aria-labelledby="titulo-sobre">
             <div class="home-largura home-sobre-conteudo">
                 <h2 id="titulo-sobre" class="home-titulo-secao">Sobre nós</h2>
@@ -284,17 +266,12 @@
         </li>
     </template>
 
-    <!-- 1. Biblioteca oficial do Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
-    <!-- 2. Conexão (cria a global supabaseClient) -->
     <script src="js/servicos/supabase-config.js"></script>
-    <!-- 3. Categorias (carregarCategorias, pintarSigla) e foto do perfil (urlDaFoto) -->
     <script src="js/servicos/categorias.js"></script>
     <script src="js/servicos/foto-perfil.js"></script>
-    <!-- 4. Sessão e menu por papel -->
     <script src="js/servicos/sessao.js"></script>
     <script src="js/telas/navegacao.js"></script>
-    <!-- 5. Lógica da home -->
     <script src="js/telas/home.js"></script>
 
 </body>

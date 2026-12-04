@@ -1,15 +1,6 @@
-// MEU PERFIL DO CLIENTE (meu-perfil.js) — US-012
-// OBJETIVO: o cliente vê e edita nome e telefone da própria linha em 'usuarios'.
-// SEC-001: também troca a foto de perfil. US-029: CPF mascarado (conta antiga sem CPF informa uma vez),
-// pelo componente de js/servicos/cpf-perfil.js. Erros do banco vão ao console só com resumoDoErro():
-// o `details` do PostgREST traz a linha recusada, com CPF e telefone.
-// DEPENDE DE (nesta ordem): CDN supabase-js -> js/servicos/supabase-config.js -> js/servicos/sessao.js -> js/servicos/telefone.js
-//   -> js/servicos/cpf.js -> js/servicos/cpf-perfil.js -> js/servicos/foto-perfil.js.
-// Fluxo:
-//   1. exigirSessao('cliente'): visitante vai ao login com ?voltar=meu-perfil.html; profissional vai para a tela dele.
-//   2. Preenche o formulário com a linha de 'usuarios' que o exigirSessao já leu.
-//   3. Valida no front (nome obrigatório; telefone opcional com DDD) e grava só nome e telefone.
-//      O RLS só deixa alterar a própria linha e o trigger proteger_usuario barra tipo_usuario.
+// Meu perfil do cliente (US-012): nome, telefone, foto e CPF mascarado.
+// O banco só deixa mudar a própria linha e nunca o tipo da conta.
+// Não jogue o erro inteiro do banco no console: ele traz CPF e telefone. Use resumoDoErro().
 
 (function () {
     'use strict';
@@ -40,7 +31,6 @@
     let caminhoFoto = null;
     let enviandoFoto = false;
 
-    // US-029: bloco de CPF (mascarado ou, em conta antiga, campo para informar uma vez).
     const cpfPerfil = montarCpfDoPerfil({
         grupoLeitura: el.grupoCpfLeitura,
         valorLeitura: el.cpfLeitura,
@@ -50,9 +40,7 @@
     });
 
 
-    // ==========================================
-    // UTILITÁRIOS DE TELA
-    // ==========================================
+    // ---------- Utilitários de tela ----------
 
     function mostrarEstado(estado) {
         el.carregando.hidden = estado !== 'carregando';
@@ -60,7 +48,7 @@
         el.form.hidden = estado !== 'formulario';
     }
 
-    // Sempre por textContent: nada de HTML vindo do banco ou de erro.
+    // Sempre textContent: nada vira HTML.
     function mostrarMensagem(texto, tipo) {
         el.mensagem.textContent = texto || '';
         el.mensagem.className = 'mensagem mensagem-' + (tipo || 'erro');
@@ -81,7 +69,6 @@
         el.btnSalvar.textContent = ativo ? 'Salvando...' : 'Salvar';
     }
 
-    // Erros do banco/rede -> texto claro. Detalhe técnico só no console.
     function traduzirErroBanco(erro) {
         const texto = ((erro && erro.message) || '').toLowerCase();
         if (texto.includes('failed to fetch') || texto.includes('network')) {
@@ -93,11 +80,8 @@
         return 'Não foi possível salvar agora. Tente novamente em instantes.';
     }
 
-    // ==========================================
-    // FOTO (SEC-001)
-    // ==========================================
-    // Lida à parte do perfil: se o banco ainda não tem a migration 020, a coluna não existe.
-    // Aí só esta parte some; nome e telefone continuam funcionando.
+    // ---------- Foto (SEC-001) ----------
+    // Lida separada do resto: se der problema, só a foto some e o perfil continua funcionando.
     async function carregarFoto() {
         try {
             const { data: linha, error } = await supabaseClient.from('usuarios').select('foto_path').eq('id', uid).maybeSingle();
@@ -132,7 +116,7 @@
             console.error('Erro ao enviar a foto:', falha);
             el.fotoStatus.textContent = '';
             seletorFoto.mostrarErro(traduzirErroFoto(falha));
-            mostrarFoto(caminhoFoto); // volta a foto que está salva
+            mostrarFoto(caminhoFoto); // volta para a foto salva
         } finally {
             enviandoFoto = false;
             el.foto.disabled = false;
@@ -148,9 +132,7 @@
     });
 
 
-    // ==========================================
-    // CARREGAR
-    // ==========================================
+    // ---------- Carregar ----------
     async function carregar() {
         mostrarEstado('carregando');
 
@@ -173,9 +155,7 @@
     }
 
 
-    // ==========================================
-    // SALVAR
-    // ==========================================
+    // ---------- Salvar ----------
     async function salvar(evento) {
         evento.preventDefault();
         if (salvando) return;
@@ -184,7 +164,7 @@
         const nome = el.nome.value.trim();
         const telefone = el.telefone.value.trim();
 
-        // CPF é opcional aqui (conta antiga), mas, se digitado, precisa ser válido. null = inválido.
+        // Aqui o CPF é opcional, mas se for digitado tem que ser válido.
         const cpf = cpfPerfil.lerParaSalvar();
 
         const erroNome = nome ? '' : 'Informe seu nome.';
@@ -202,9 +182,7 @@
         definirSalvando(true);
 
         try {
-            // .select() devolve a linha alterada: se o RLS bloquear, vem vazio (sem erro) e não mostramos sucesso falso.
-            // Só 'nome' volta: usuarios.telefone não é lido pela tabela (migration 014), e o
-            // banco grava o telefone como foi enviado.
+            // Se o RLS barrar, volta vazio e sem erro: assim não mostramos um "salvo" falso.
             const { data, error } = await supabaseClient
                 .from('usuarios')
                 .update(campos)
@@ -217,12 +195,11 @@
 
             el.nome.value = data.nome || '';
             el.telefone.value = telefone || '';
-            if (cpf) await cpfPerfil.carregar(); // troca o campo pelo CPF mascarado
+            if (cpf) await cpfPerfil.carregar(); // agora mostra o CPF mascarado
             mostrarMensagem('Dados salvos!', 'sucesso');
             el.mensagem.focus();
 
-            // A saudação da home lê o nome do login (user_metadata). Sincroniza por melhor esforço:
-            // o dado oficial já está em 'usuarios', então uma falha aqui só vai para o console.
+            // Atualiza também o nome guardado no login. Se falhar, tudo bem: o que vale é a tabela.
             supabaseClient.auth.updateUser({ data: { nome: data.nome } }).then(({ error: erroMeta }) => {
                 if (erroMeta) console.error('Perfil salvo, mas o nome do login não foi atualizado:', erroMeta);
             }).catch((erroMeta) => {
@@ -230,7 +207,7 @@
             });
         } catch (falha) {
             console.error('Erro ao salvar o perfil do cliente:', resumoDoErro(falha));
-            if (cpfPerfil.tratarErroDoBanco(falha)) return; // erro no campo CPF; o finally libera o botão
+            if (cpfPerfil.tratarErroDoBanco(falha)) return; // o erro já apareceu no campo do CPF
             const texto = falha && falha.message && falha.message.indexOf('Nenhuma linha alterada') === 0
                 ? 'Sua sessão expirou. Entre de novo para salvar.'
                 : traduzirErroBanco(falha);

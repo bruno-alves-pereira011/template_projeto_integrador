@@ -1,23 +1,13 @@
 <!--
-  TELA: Situação do cadastro (bloqueio.html) — US-006, US-013, US-019
-  OBJETIVO: Mostrar ao profissional pendente/recusado/suspenso por que ele ainda não aparece no
-  diretório e o que fazer. A decisão é do administrador na área admin (D6).
-  REGRAS (js/telas/bloqueio.js): exige sessão de profissional; cliente vai para a home;
-  profissional aprovado ou com perfil incompleto é redirecionado (destinoDoUsuario em js/servicos/sessao.js).
-  ELEMENTOS: #bloqueio-carregando, #bloqueio-erro (+ #btn-recarregar),
-  #painel-pendente (US-013: #pendente-reenviado, #pendente-pendencias-caixa, #pendente-pendencias, #link-perfil-pendente),
-  #painel-recusado (US-013: #recusado-motivo-caixa, #recusado-motivo, #recusado-data,
-    #recusado-pendencias-caixa, #recusado-pendencias, #reenvio-erro, #btn-reenviar),
-  #painel-suspenso (US-019: #suspenso-motivo-caixa, #suspenso-motivo, #suspenso-data) e #btn-sair.
-  Textos vindos do banco (motivo, pendências) entram só com textContent.
-  Scripts: Supabase CDN -> js/servicos/supabase-config.js -> js/servicos/sessao.js -> js/telas/bloqueio.js.
+  Situação do cadastro (US-006, US-013, US-019): mostra ao profissional pendente, recusado ou
+  suspenso por que ele ainda não aparece e o que fazer.
 -->
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <!-- US-036: aplica o tema claro/escuro antes da pintura; precisa ser o primeiro script -->
+    <!-- Tema claro ou escuro: tem que ser o primeiro script, para a página não piscar -->
     <script src="js/servicos/tema.js"></script>
     <title>HelpMe - Situação do cadastro</title>
 
@@ -45,7 +35,7 @@
             <button type="button" id="btn-recarregar" class="btn btn-contorno">Tentar novamente</button>
         </div>
 
-        <!-- Pendente: aguardando a equipe. US-013: pendências da última triagem (rpc 'minhas_pendencias'). -->
+        <!-- Pendente: aguardando a equipe, com o que falta corrigir (US-013). -->
         <section id="painel-pendente" class="status-painel" aria-labelledby="titulo-pendente" hidden>
             <span class="selo-status">Em análise</span>
             <h1 id="titulo-pendente">Seu cadastro está em análise</h1>
@@ -61,8 +51,7 @@
             </div>
         </section>
 
-        <!-- Recusado (US-013): motivo da última recusa (tabela analises_profissional, política da 011), pendências e reenvio
-             (rpc 'reenviar_para_analise'). Se o motivo não puder ser lido, o painel aparece sem ele. -->
+        <!-- Recusado (US-013): o motivo, o que corrigir e o botão de reenviar. -->
         <section id="painel-recusado" class="status-painel" aria-labelledby="titulo-recusado" hidden>
             <span class="selo-status recusado">Recusado</span>
             <h1 id="titulo-recusado">Seu cadastro foi recusado</h1>
@@ -83,7 +72,7 @@
             </div>
         </section>
 
-        <!-- US-019: suspenso pelo administrador. Motivo e data da última decisão (política da 011). -->
+        <!-- Suspenso pelo admin (US-019), com o motivo e a data. -->
         <section id="painel-suspenso" class="status-painel" aria-labelledby="titulo-suspenso" hidden>
             <span class="selo-status suspenso">Suspenso</span>
             <h1 id="titulo-suspenso">Seu cadastro está suspenso</h1>

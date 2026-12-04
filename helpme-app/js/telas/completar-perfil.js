@@ -1,20 +1,7 @@
-// COMPLETAR / EDITAR PERFIL DO PROFISSIONAL (completar-perfil.js) — US-005
-// DEPENDE DE (nesta ordem): CDN supabase-js -> js/servicos/supabase-config.js -> js/servicos/sessao.js.
-// Fluxo:
-//   1. exigirSessao('profissional') — cliente ou visitante não fica aqui.
-//   2. Carrega categorias, o perfil (se já existir) e as categorias marcadas.
-//   3. Ao salvar: valida no front, grava o perfil (insert na 1ª vez, update depois)
-//      e sincroniza as categorias (insere as novas antes de apagar as desmarcadas,
-//      para nunca ficar com zero categorias se a 2ª chamada falhar).
-//   4. Pede a triagem do próprio perfil: rpc('solicitar_analise') (US-016, 005_triagem.sql).
-//      Na edição, as pendências que voltarem aparecem na mensagem de sucesso.
-// SEGURANÇA: 'status_aprovacao' NUNCA é enviado. O banco força 'pendente' no insert e
-// recusa mudança de status vinda do app; a idade 18+ também é garantida por trigger.
-// US-029: bloco de CPF (js/servicos/cpf-perfil.js): mascarado, ou campo para conta antiga sem CPF
-// informar uma vez. O CPF é gravado em 'usuarios' ANTES do perfil: se o banco recusar (repetido,
-// inválido), nada mais é salvo e o erro fica no campo. Erros do banco vão ao console só com
-// resumoDoErro() (o `details` do PostgREST traz a linha recusada, com CPF e telefone).
-// DEPENDE TAMBÉM DE: js/servicos/cpf.js e js/servicos/cpf-perfil.js.
+// Completar ou editar o perfil do profissional (US-005).
+// Ao salvar, grava o perfil e as categorias e pede a triagem automática (US-016).
+// O status de aprovação nunca sai daqui: quem decide é o banco, que também confere os 18 anos.
+// O CPF (US-029) é gravado antes do resto; se o banco recusar, nada mais é salvo.
 
 (function () {
     'use strict';
@@ -55,21 +42,17 @@
         idErro: 'erro-cpf'
     });
 
-    // Estado da página.
     let uid = null;
-    let perfilExiste = false;          // já há linha em 'profissionais'?
-    let primeiroCadastro = true;       // a página abriu sem perfil? (decide o redirecionamento final)
-    let categoriasAtuais = new Set();  // ids gravados no banco neste momento
-    let idsAtivos = new Set();         // US-018: só estas aparecem e só estas são sincronizadas
-    let statusAtual = null;            // status_aprovacao lido na carga (US-013: lembrete do reenvio)
+    let perfilExiste = false;
+    let primeiroCadastro = true;       // decide para onde ir depois de salvar
+    let categoriasAtuais = new Set();  // as que estão gravadas no banco agora
+    let idsAtivos = new Set();         // só as categorias ativas aparecem (US-018)
+    let statusAtual = null;
 
-    // ==========================================
-    // REGRAS PURAS (sem DOM/banco)
-    // ==========================================
+    // ---------- Regras puras (sem tela nem banco) ----------
 
-    // Idade completa em anos a partir de 'AAAA-MM-DD'.
-    // Lê a data pelos números (new Date('AAAA-MM-DD') seria UTC e, no Brasil, viraria o dia anterior).
-    // Retorna null se a data for inválida.
+    // Idade em anos. A data é lida pelos números porque new Date('AAAA-MM-DD') usa UTC e,
+    // no Brasil, cairia no dia anterior.
     function calcularIdade(dataISO, hoje) {
         const partes = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dataISO || '');
         if (!partes) return null;
@@ -78,7 +61,7 @@
         const mes = Number(partes[2]);
         const dia = Number(partes[3]);
 
-        // Rejeita datas impossíveis (ex.: 2001-02-30).
+        // Recusa datas que não existem, como 30/02.
         const conferida = new Date(ano, mes - 1, dia);
         if (conferida.getFullYear() !== ano || conferida.getMonth() !== mes - 1 || conferida.getDate() !== dia) {
             return null;
@@ -90,15 +73,14 @@
         const diaHoje = referencia.getDate();
 
         let idade = anoHoje - ano;
-        // Ainda não fez aniversário este ano. Nascido em 29/02 completa anos em 01/03 nos anos
-        // não bissextos — igual ao banco (current_date - interval '18 years').
+        // Ainda não fez aniversário este ano. Quem nasceu em 29/02 faz em 01/03, igual ao banco.
         if (mesHoje < mes || (mesHoje === mes && diaHoje < dia)) {
             idade -= 1;
         }
         return idade;
     }
 
-    // Data máxima de nascimento para ter 18 anos hoje ('AAAA-MM-DD'), usada no atributo max do campo.
+    // A data mais recente para ter 18 anos hoje (limite do campo).
     function dataLimite18Anos(hoje) {
         const referencia = hoje || new Date();
         const ano = referencia.getFullYear() - 18;
@@ -109,15 +91,13 @@
         return ano + '-' + doisDigitos(mes + 1) + '-' + doisDigitos(dia);
     }
 
-    // Telefone/WhatsApp: 10 a 13 dígitos (DDD + número, com ou sem 55).
+    // DDD + número, com ou sem o 55.
     function telefoneValido(valor) {
         const digitos = valor.replace(/\D/g, '');
         return digitos.length >= 10 && digitos.length <= 13;
     }
 
-    // ==========================================
-    // UTILITÁRIOS DE TELA
-    // ==========================================
+    // ---------- Utilitários de tela ----------
 
     function mostrarMensagem(texto, tipo) {
         el.mensagem.textContent = texto || '';
@@ -125,7 +105,6 @@
         el.mensagem.hidden = !texto;
     }
 
-    // Erro junto ao campo (o <p id="erro-..."> já está no aria-describedby do campo).
     function mostrarErroCampo(campo, idErro, texto) {
         const erro = document.getElementById(idErro);
         erro.textContent = texto || '';
@@ -139,7 +118,7 @@
         el.btnSalvar.textContent = carregando ? 'Salvando...' : 'Salvar perfil';
     }
 
-    // Traduz erros do banco/rede em mensagem para o usuário. Detalhe técnico fica no console.
+    // Frase clara para a pessoa; o detalhe técnico vai para o console.
     function traduzirErroBanco(erro) {
         const texto = ((erro && erro.message) || '').toLowerCase();
         if (texto.includes('18 anos')) return 'É preciso ter 18 anos ou mais para se cadastrar como profissional.';
@@ -149,9 +128,7 @@
         return 'Não foi possível salvar agora. Tente novamente.';
     }
 
-    // ==========================================
-    // CARGA
-    // ==========================================
+    // ---------- Carga ----------
 
     function montarCategorias(categorias) {
         el.listaCategorias.replaceChildren();
@@ -166,7 +143,7 @@
     }
 
     function preencherFormulario(perfil, usuario) {
-        // Primeira vez: o telefone do cadastro (opcional) já vem sugerido.
+        // Na primeira vez, sugere o telefone do cadastro.
         el.whatsapp.value = (perfil && perfil.whatsapp) || '';
         el.telefone.value = (perfil && perfil.telefone) || (usuario && usuario.telefone) || '';
         el.cidade.value = (perfil && perfil.cidade) || '';
@@ -176,8 +153,7 @@
         el.nascimento.max = dataLimite18Anos();
     }
 
-    // Aviso de acordo com o status real do banco (o ?aprovado=1 da URL é só a origem do redirecionamento;
-    // não anunciamos "publicado" sem o banco confirmar).
+    // O aviso segue o status do banco, nunca a URL: só dizemos "publicado" se o banco confirmar.
     function mostrarStatus(status) {
         statusAtual = status;
         el.statusAcoes.hidden = true;
@@ -194,7 +170,7 @@
             el.linkSituacao.hidden = false;
         } else if (status === 'recusado') {
             el.status.className = 'mensagem mensagem-erro';
-            // US-013: o motivo e o botão "Reenviar para análise" ficam em bloqueio.html (link no fim do formulário).
+            // O motivo e o "Reenviar para análise" ficam na tela de situação (US-013).
             el.statusTexto.textContent = 'Seu cadastro foi recusado. Corrija o que for preciso, salve e depois reenvie para análise na situação do cadastro.';
             el.linkSituacao.hidden = false;
         } else {
@@ -214,11 +190,10 @@
             if (!sessao) return; // já redirecionou
 
             uid = sessao.user.id;
-            const carregandoCpf = cpfPerfil.carregar(); // nunca lança: se falhar, o bloco some
+            const carregandoCpf = cpfPerfil.carregar(); // se falhar, só o bloco do CPF some
 
-            // As quatro leituras são independentes: em paralelo.
-            // data_nascimento não tem SELECT liberado na tabela (dado pessoal): vem da função
-            // minha_data_nascimento(), que só devolve a do próprio usuário.
+            // As quatro leituras vão juntas. A data de nascimento é dado pessoal: a tabela não
+            // deixa ler, só a função que devolve a da própria pessoa.
             const [respCategorias, respPerfil, respVinculos, respNascimento] = await Promise.all([
                 supabaseClient.from('categorias').select('id, slug, nome, descricao, sigla, cor, ativa').order('nome', { ascending: true }),
                 supabaseClient.from('profissionais')
@@ -241,8 +216,7 @@
             primeiroCadastro = !perfilExiste;
             categoriasAtuais = new Set((respVinculos.data || []).map((v) => v.categoria_id));
 
-            // US-018 (BR20): só as ativas aparecem na lista. As desativadas que o profissional já
-            // tinha continuam vinculadas (sincronizarCategorias não mexe nelas).
+            // Só as ativas aparecem. As desativadas que o profissional já tinha continuam ligadas (BR20).
             const ativas = (respCategorias.data || []).filter((c) => c.ativa !== false);
             idsAtivos = new Set(ativas.map((c) => c.id));
             if (ativas.length === 0) {
@@ -269,16 +243,14 @@
         }
     }
 
-    // ==========================================
-    // VALIDAÇÃO E GRAVAÇÃO
-    // ==========================================
+    // ---------- Validação e gravação ----------
 
     function categoriasMarcadas() {
         const marcadas = el.listaCategorias.querySelectorAll('input[name="categoria"]:checked');
         return new Set(Array.from(marcadas, (caixa) => Number(caixa.value)));
     }
 
-    // Marca os campos com problema e devolve o primeiro inválido (para receber o foco) ou null.
+    // Marca os campos com problema e devolve o primeiro, para levar o foco até ele.
     function validar(dados, marcadas) {
         let primeiro = null;
         const marcar = (campo, idErro, texto) => {
@@ -306,7 +278,7 @@
         return primeiro;
     }
 
-    // Grava o perfil. Nunca inclui status_aprovacao.
+    // Nunca manda o status de aprovação.
     async function salvarPerfil(dados) {
         if (!perfilExiste) {
             const { error } = await supabaseClient.from('profissionais').insert({ id: uid, ...dados });
@@ -315,7 +287,7 @@
             return;
         }
 
-        // .select() devolve as linhas alteradas: zero linhas = o RLS bloqueou em silêncio.
+        // Se nenhuma linha voltar, o RLS barrou sem avisar.
         const { data, error } = await supabaseClient.from('profissionais').update(dados).eq('id', uid).select('id');
         if (error) throw error;
         if (!data || data.length === 0) {
@@ -325,8 +297,8 @@
         }
     }
 
-    // US-029: conta antiga informa o CPF uma vez, em 'usuarios' (a própria linha; RLS e trigger
-    // proteger_usuario garantem que só passa de vazio para um CPF válido e não repetido).
+    // Conta antiga informa o CPF uma única vez (US-029). O banco só aceita sair de vazio para
+    // um CPF válido e que ninguém usa.
     async function salvarCpf(cpf) {
         const { data, error } = await supabaseClient
             .from('usuarios')
@@ -341,12 +313,11 @@
         }
     }
 
-    // Deixa profissional_categoria igual às caixas marcadas.
-    // Insere antes de apagar: se o delete falhar, o perfil continua com categorias.
-    // ignoreDuplicates = "on conflict do nothing": reenviar não dá erro de chave duplicada.
+    // Deixa as categorias do banco iguais às marcadas. Insere antes de apagar: se apagar falhar,
+    // o perfil não fica sem nenhuma.
     async function sincronizarCategorias(marcadas) {
         const adicionar = [...marcadas].filter((id) => !categoriasAtuais.has(id));
-        // Só remove o que estava na tela: vínculo com categoria desativada é mantido (BR20).
+        // Só tira o que estava na tela; categoria desativada continua ligada (BR20).
         const remover = [...categoriasAtuais].filter((id) => idsAtivos.has(id) && !marcadas.has(id));
 
         if (adicionar.length) {
@@ -369,9 +340,8 @@
         }
     }
 
-    // US-016: triagem do próprio perfil, depois de gravar perfil e categorias (a função lê as duas).
-    // Falha aqui NÃO desfaz o salvamento: o perfil já está gravado, o admin vê "Sem triagem"
-    // e o próximo salvamento tenta de novo. Devolve { resultado, pendencias } ou null.
+    // Pede a triagem depois de gravar tudo (US-016). Se falhar, o perfil continua salvo e a
+    // triagem roda de novo no próximo salvamento.
     async function solicitarAnalise() {
         try {
             const { data, error } = await supabaseClient.rpc('solicitar_analise');
@@ -396,7 +366,7 @@
             data_nascimento: el.nascimento.value
         };
         const marcadas = categoriasMarcadas();
-        // US-029: '' = nada a gravar; string = CPF; null = inválido (erro já no campo).
+        // null = CPF inválido, o erro já está no campo.
         const cpf = cpfPerfil.lerParaSalvar();
 
         const invalido = validar({ ...dados, telefone: dados.telefone || '' }, marcadas);
@@ -417,20 +387,20 @@
             const triagem = await solicitarAnalise();
 
             if (primeiroCadastro) {
-                // Cadastro novo sempre nasce 'pendente': vai para a tela de análise.
+                // Cadastro novo começa pendente e vai para a tela de análise.
                 window.location.replace(PAGINA_BLOQUEIO);
                 return;
             }
 
-            if (cpf) await cpfPerfil.carregar(); // troca o campo pelo CPF mascarado
+            if (cpf) await cpfPerfil.carregar(); // agora mostra o CPF mascarado
 
             const pendencias = (triagem && Array.isArray(triagem.pendencias)) ? triagem.pendencias : [];
-            // Recusado: salvar não reabre a análise; só o botão de bloqueio.html (US-013, BR17).
+            // Recusado não volta para análise só por salvar: precisa reenviar (BR17).
             const lembrete = statusAtual === 'recusado'
                 ? ' Quando terminar, use "Reenviar para análise" na situação do cadastro.'
                 : '';
-            // US-021 (BR18): aprovado cuja edição precisa de revisão voltou para 'pendente'.
-            // O motivo exato (sinal de suspeita) não é revelado; as pendências, sim.
+            // A edição precisou de revisão e o aprovado voltou a pendente (BR18). As pendências
+            // aparecem, mas o sinal de suspeita não.
             if (statusAtual === 'aprovado' && triagem && triagem.status === 'pendente') {
                 mostrarStatus('pendente');
                 mostrarMensagem('Perfil salvo. Uma das alterações precisa ser revisada pela equipe do HelpMe, '
@@ -448,7 +418,7 @@
         } catch (erro) {
             console.error('Erro ao salvar (' + etapa + '):', resumoDoErro(erro));
 
-            // CPF recusado (repetido, inválido, já informado): nada mais foi gravado; o erro fica no campo.
+            // CPF recusado: nada mais foi gravado.
             if (etapa === 'cpf' && cpfPerfil.tratarErroDoBanco(erro)) return;
 
             const texto = traduzirErroBanco(erro);
@@ -456,8 +426,7 @@
                 mostrarErroCampo(el.nascimento, 'erro-data_nascimento', texto);
                 el.nascimento.focus();
             } else if (etapa === 'categorias') {
-                // O perfil foi gravado, as categorias não. Reenviar é seguro (update + upsert idempotente);
-                // e enquanto não houver categoria, o login traz o profissional de volta para cá.
+                // O perfil foi salvo e as categorias não. Dá para salvar de novo sem problema.
                 mostrarMensagem('Seus dados foram salvos, mas as categorias não. ' + texto + ' Clique em "Salvar perfil" de novo.');
                 el.mensagem.focus();
             } else {
@@ -469,7 +438,7 @@
         }
     });
 
-    // Tirar o erro do grupo assim que alguma categoria for marcada.
+    // O erro some assim que alguma categoria é marcada.
     el.listaCategorias.addEventListener('change', () => {
         if (categoriasMarcadas().size) mostrarErroCampo(el.grupoCategorias, 'erro-categorias', '');
     });

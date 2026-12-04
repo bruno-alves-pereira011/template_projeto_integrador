@@ -1,25 +1,12 @@
-// CONTRATAÇÕES (contratacoes.js) — US-008 / FR12 (profissional) e US-009 / FR11 (cliente)
-// DEPENDE DE (nesta ordem): CDN supabase-js -> js/servicos/supabase-config.js -> js/servicos/sessao.js -> js/servicos/contratacao-comum.js -> js/telas/navegacao.js.
-// Fluxo:
-//   1. exigirSessao(). Profissional precisa estar aprovado e com perfil completo (BR03); admin vai para o
-//      painel dele (não contrata, BR10/BR11). O menu lateral vem de js/telas/navegacao.js.
-//   2. Lê as contratações de que a pessoa é parte (o RLS já filtra; o .eq deixa a intenção clara)
-//      e agrupa: aguardando resposta (solicitada), aceitas e encerradas (recusada/cancelada/concluida).
-//   3. Profissional: "Aceitar"/"Recusar" com update condicionado a status = 'solicitada'. Se nenhuma linha
-//      mudar, o cliente cancelou antes (ou outra aba respondeu): aviso e recarga.
-//      Cliente: cada card leva ao acompanhamento (espera-cliente.html ou servico-andamento.html — D8).
-//   4. Realtime: qualquer mudança nas contratações da pessoa recarrega a lista.
-//   5. Cliente (US-025): contratação concluída ganha "Avaliar profissional" (ou "Ver minha avaliação", se
-//      ele já avaliou aquele profissional), que leva ao bloco de avaliação do serviço em andamento.
-//   6. Orçamento (US-024 / FR32): cada aceita mostra a situação do orçamento ("Valor para aprovar: R$ X"...).
-//      Os orçamentos de todas as aceitas vêm numa consulta só; o RLS da 015 só devolve os das partes.
-//      Falha nessa consulta não derruba a lista: os cards só aparecem sem a situação.
-// SEGURANÇA: o trigger validar_contratacao (BR06) recusa qualquer outra transição, inclusive pelo console.
+// Lista de contratações do cliente e do profissional (US-008, US-009), separada em aguardando,
+// aceitas e encerradas, e atualizada sozinha pelo tempo real.
+// O profissional aceita ou recusa daqui; se o cliente cancelou antes, a tela avisa.
+// Cada aceita mostra como está o orçamento (US-024), e a concluída ganha "Avaliar" (US-025).
+// Quem barra qualquer mudança de status errada é o banco (BR06), mesmo vinda do console.
 
 (function () {
     'use strict';
 
-    // Grupo da tela em que cada status aparece
     const GRUPO_DO_STATUS = {
         solicitada: 'grupo-solicitadas',
         aceita: 'grupo-aceitas',
@@ -30,7 +17,7 @@
 
     const GRUPOS = ['grupo-solicitadas', 'grupo-aceitas', 'grupo-encerradas'];
 
-    // Textos que mudam conforme quem está vendo
+    // Os textos mudam conforme quem está vendo.
     const TEXTOS = {
         profissional: {
             titulo: 'Contratações recebidas',
@@ -49,18 +36,15 @@
     const el = (id) => document.getElementById(id);
 
     let uid = null;
-    let papel = null;            // 'cliente' | 'profissional'
-    let consultaAtual = 0;       // descarta respostas antigas (Realtime + "Tentar novamente")
-    let recargaAgendada = null;  // junta vários eventos do Realtime em uma recarga só
-    let avaliados = new Set();   // profissionais que o cliente já avaliou (US-025)
-    let orcamentosPorContratacao = new Map(); // contratacao_id -> orçamentos em ordem de envio (US-024)
+    let papel = null;            // 'cliente' ou 'profissional'
+    let consultaAtual = 0;       // para ignorar respostas que chegaram atrasadas
+    let recargaAgendada = null;  // vários avisos seguidos viram uma recarga só
+    let avaliados = new Set();   // profissionais que o cliente já avaliou
+    let orcamentosPorContratacao = new Map();
 
-    // ==========================================
-    // REGRAS PURAS (sem DOM/banco)
-    // ==========================================
+    // ---------- Regras puras (sem tela nem banco) ----------
 
-    // Separa as contratações por grupo, já na ordem de exibição:
-    // aguardando e aceitas pela data desejada (a mais próxima primeiro); encerradas pela mais recente.
+    // Separa por grupo. Aguardando e aceitas pela data mais próxima; encerradas pela mais recente.
     function agrupar(contratacoes) {
         const grupos = { 'grupo-solicitadas': [], 'grupo-aceitas': [], 'grupo-encerradas': [] };
 
@@ -77,9 +61,7 @@
         return grupos;
     }
 
-    // Situação do orçamento de uma contratação aceita (US-024), conforme quem está vendo.
-    // orcamentos: os da contratação, do mais antigo para o mais novo.
-    // tipo: 'sua-vez' (a ação é de quem vê), 'esperando' (é da outra parte) ou 'aprovado'.
+    // Como está o orçamento para quem está vendo: é a sua vez, está esperando o outro ou aprovado.
     function situacaoOrcamento(orcamentos, papelQueVe) {
         const lista = orcamentos || [];
         const aprovado = lista.find((o) => o.situacao === 'aprovado');
@@ -104,7 +86,6 @@
             : { tipo: 'sua-vez', texto: 'Enviar orçamento' };
     }
 
-    // Traduz erros do banco/rede. Detalhe técnico fica no console.
     function traduzirErroBanco(erro) {
         const texto = ((erro && erro.message) || '').toLowerCase();
         if (texto.includes('somente profissional aprovado')) {
@@ -119,9 +100,7 @@
         return 'Não foi possível concluir a ação agora. Tente novamente.';
     }
 
-    // ==========================================
-    // TELA
-    // ==========================================
+    // ---------- Tela ----------
 
     function mostrarEstado(estado) {
         el('contratacoes-carregando').hidden = estado !== 'carregando';
@@ -136,7 +115,6 @@
         aviso.hidden = !texto;
     }
 
-    // Textos conforme o papel (o menu é de js/telas/navegacao.js)
     function configurarPapel() {
         const textos = TEXTOS[papel];
         document.title = `HelpMe - ${textos.titulo}`;
@@ -165,7 +143,6 @@
         return link;
     }
 
-    // nomes: { profissional_id: nome } (só na visão do cliente)
     function montarCard(c, nomes) {
         const card = el('modelo-card-contratacao').content.cloneNode(true);
 
@@ -180,7 +157,7 @@
 
         card.querySelector('.card-data').textContent = `Para: ${textoDataContratacao(c.data_desejada)}`;
 
-        // Situação do orçamento (US-024): só nas aceitas e só se a consulta dos orçamentos deu certo.
+        // Situação do orçamento, só nas aceitas.
         const linhaOrcamento = card.querySelector('.card-orcamento');
         if (c.status === 'aceita' && orcamentosPorContratacao) {
             const situacao = situacaoOrcamento(orcamentosPorContratacao.get(c.id), papel);
@@ -217,7 +194,7 @@
             }
         }
 
-        // Conversa (US-010): disponível em todo status; depois do fim, só para ler.
+        // O chat aparece sempre; depois do fim, só para ler.
         const ativa = c.status === 'solicitada' || c.status === 'aceita';
         acoes.appendChild(criarLink(ativa ? 'Conversar' : 'Ver conversa', `Abrir a conversa da solicitação nº ${c.id}`, linkDoChat(c.id)));
 
@@ -243,11 +220,9 @@
         });
     }
 
-    // ==========================================
-    // BANCO
-    // ==========================================
+    // ---------- Banco ----------
 
-    // Nome de cada profissional (visão do cliente), pela view pública. Falha não impede a lista.
+    // Nome dos profissionais, pela view pública. Se falhar, a lista aparece mesmo assim.
     async function buscarNomesProfissionais(contratacoes) {
         const ids = [...new Set(contratacoes.map((c) => c.profissional_id))];
         if (!ids.length) return {};
@@ -268,8 +243,7 @@
         }
     }
 
-    // Profissionais que o cliente já avaliou (US-025), só se houver concluída. Falha não impede a lista:
-    // o link sai como "Avaliar profissional" e a tela do serviço mostra o que está no banco.
+    // Quem o cliente já avaliou. Se falhar, o link sai como "Avaliar" e a tela do serviço acerta depois.
     async function buscarAvaliados(contratacoes) {
         if (!contratacoes.some((c) => c.status === 'concluida')) return new Set();
 
@@ -286,8 +260,7 @@
         }
     }
 
-    // Orçamentos de todas as contratações aceitas numa consulta só (US-024, critério 3).
-    // Devolve Map(contratacao_id -> orçamentos), ou null se falhar (a lista aparece sem a situação).
+    // Os orçamentos de todas as aceitas numa consulta só. Se falhar, a lista sai sem eles.
     async function buscarOrcamentosDasAceitas(contratacoes) {
         const ids = contratacoes.filter((c) => c.status === 'aceita').map((c) => c.id);
         const porContratacao = new Map();
@@ -344,7 +317,7 @@
         }
     }
 
-    // Profissional aceita ou recusa (só muda se ainda estiver 'solicitada').
+    // Só muda se ainda estiver solicitada.
     async function responder(id, novoStatus, botoes) {
         botoes.forEach((b) => { b.disabled = true; });
         mostrarAviso('');
@@ -368,9 +341,7 @@
         await carregar();
     }
 
-    // Realtime: o RLS faz cada pessoa receber só eventos das próprias contratações e dos
-    // orçamentos delas (US-024); o filtro das contratações reduz o tráfego. Vários eventos
-    // seguidos viram uma recarga só.
+    // Tempo real: cada um só recebe avisos das próprias contratações (RLS).
     function assinarRealtime() {
         const coluna = papel === 'cliente' ? 'cliente_id' : 'profissional_id';
         const agendarRecarga = () => {
@@ -388,19 +359,16 @@
             .subscribe();
     }
 
-    // ==========================================
-    // INÍCIO
-    // ==========================================
+    // ---------- Início ----------
 
     async function iniciar() {
         mostrarEstado('carregando');
 
         try {
             const sessao = await exigirSessao();
-            if (!sessao) return; // já redirecionou para o login
+            if (!sessao) return; // já redirecionou
 
-            // Admin não contrata nem recebe contratações (BR10/BR11), e profissional só usa esta tela
-            // aprovado e com perfil completo (BR03): os dois vão para onde o login os levaria.
+            // Admin não contrata (BR10) e profissional só entra aprovado (BR03).
             const usaEstaTela = sessao.papel === 'cliente'
                 || (sessao.papel === 'profissional' && profissionalLiberado(sessao.situacao));
             if (!usaEstaTela) {
@@ -410,7 +378,7 @@
 
             papel = sessao.papel;
             uid = sessao.user.id;
-            montarNavegacao(sessao); // menu por papel e "Sair" (js/telas/navegacao.js), sem reler o banco
+            montarNavegacao(sessao);
         } catch (falha) {
             console.error('Erro ao verificar a sessão:', falha);
             mostrarEstado('erro');

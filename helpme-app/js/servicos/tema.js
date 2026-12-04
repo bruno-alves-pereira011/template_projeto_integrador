@@ -1,16 +1,8 @@
 /*
-  TEMA CLARO E ESCURO (tema.js) — US-036
-  Carregado como o PRIMEIRO script do <head> de cada página, sem defer: aplica o tema
-  antes da pintura, então a página não "pisca" no tema errado.
-
-  - Escolha salva em localStorage['helpme-tema'] ('claro' ou 'escuro'). Sem escolha
-    (ou com um valor inválido), segue o sistema e acompanha quando ele muda.
-  - O tema fica em <html data-tema="...">; as cores estão em global.css.
-  - Todo botão [data-tema-botao] vira o botão de troca (ícone, rótulo e aria-pressed).
-  - localStorage bloqueado (modo privado, política do navegador) não quebra nada:
-    o tema só não fica salvo.
-
-  Uso em outros scripts: HelpMeTema.atual(), HelpMeTema.definir('escuro'), HelpMeTema.alternar().
+  Tema claro e escuro (US-036). É o primeiro script do <head>, sem defer, para a página
+  já abrir no tema certo, sem piscar.
+  Sem escolha salva, segue o sistema. Se o navegador bloquear o localStorage, nada quebra:
+  a escolha só não fica guardada.
 */
 (function () {
     var CHAVE = 'helpme-tema';
@@ -85,7 +77,7 @@
         else if (sistemaEscuro.addListener) sistemaEscuro.addListener(mudou);
     }
 
-    // 3) Botões, quando a página terminar de montar (um clique delegado serve até para botões criados depois)
+    // 3) Botões: um clique só no documento serve até para botões criados depois
     document.addEventListener('DOMContentLoaded', pintarBotoes);
     document.addEventListener('click', function (e) {
         var botao = e.target.closest ? e.target.closest('[data-tema-botao]') : null;

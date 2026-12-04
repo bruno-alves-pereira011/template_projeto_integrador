@@ -1,22 +1,12 @@
 <!--
-  TELA: Categorias (admin-categorias.html) — US-018
-  OBJETIVO: O admin cria, edita, desativa e reativa categorias sem usar o painel do Supabase.
-  Não existe apagar (BR20): o vínculo dos profissionais seria apagado junto.
-  REGRAS: exigirSessao('admin'). Lê e grava direto em 'categorias' (políticas "admin cria/edita" da 013).
-  ELEMENTOS (ids usados pelo js/telas/admin-categorias.js):
-  - #categorias-total (role="status"), #categorias-mensagem (resultado da última ação).
-  - #form-categoria: #titulo-form, #nome, #slug, #sigla, #cor (+ #cor-valor), #descricao (+ #descricao-contador),
-    erros #erro-<campo>, #form-mensagem, #btn-salvar, #btn-cancelar-edicao.
-  - #lista-carregando / #lista-erro (+ #lista-erro-texto, #btn-tentar-novamente) / #lista-vazia.
-  - #lista-categorias recebe os cards de <template id="modelo-card-categoria">.
-  - Scripts: Supabase CDN -> js/servicos/supabase-config.js -> js/servicos/sessao.js -> js/servicos/admin-comum.js -> js/telas/admin-categorias.js.
+  Categorias (US-018): o admin cria, edita, desativa e reativa. Não existe apagar (BR20).
 -->
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <!-- US-036: aplica o tema claro/escuro antes da pintura; precisa ser o primeiro script -->
+    <!-- Tema claro ou escuro: tem que ser o primeiro script, para a página não piscar -->
     <script src="js/servicos/tema.js"></script>
     <title>HelpMe - Categorias</title>
 

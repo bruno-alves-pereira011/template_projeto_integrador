@@ -1,21 +1,12 @@
 <!--
-  TELA: Profissionais (admin-profissionais.html) — US-019
-  OBJETIVO: O admin encontra qualquer profissional (pendente, aprovado, suspenso, recusado) e abre o detalhe,
-  onde aprova/recusa (US-015) ou suspende/reativa (US-019).
-  REGRAS: exigirSessao('admin'). Dados de rpc('profissionais_admin', {p_status, p_busca, p_limite, p_deslocamento}),
-  de 50 em 50. ?status= abre a lista já filtrada (links do painel).
-  ELEMENTOS (ids usados pelo js/telas/admin-profissionais.js):
-  - #form-filtros: #filtro-status, #filtro-busca, #btn-buscar. #lista-total.
-  - #lista-carregando / #lista-erro (+ #lista-erro-texto, #btn-tentar-novamente) / #lista-vazia (+ #btn-limpar).
-  - #lista-profissionais recebe os cards de <template id="modelo-card-profissional">. #btn-carregar-mais.
-  - Scripts: Supabase CDN -> js/servicos/supabase-config.js -> js/servicos/sessao.js -> js/servicos/admin-comum.js -> js/telas/admin-profissionais.js.
+  Profissionais para o admin (US-019): busca por status e nome, e abre o detalhe de cada um.
 -->
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <!-- US-036: aplica o tema claro/escuro antes da pintura; precisa ser o primeiro script -->
+    <!-- Tema claro ou escuro: tem que ser o primeiro script, para a página não piscar -->
     <script src="js/servicos/tema.js"></script>
     <title>HelpMe - Profissionais</title>
 

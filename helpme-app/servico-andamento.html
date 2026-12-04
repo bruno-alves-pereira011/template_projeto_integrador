@@ -1,38 +1,13 @@
 <!--
-  TELA: Serviço em andamento (servico-andamento.html?id=<id da contratação>) — US-009 (decisão D8)
-  OBJETIVO: Contratação 'aceita': cliente e profissional veem o contato um do outro (Ligar / WhatsApp)
-  e qualquer um marca como concluída (só com valor aprovado, US-023); o cliente cancela antes de aprovar.
-  'concluida': mostra o resumo, sem ações; o cliente avalia o profissional (US-025) e edita depois.
-  (O nome antigo foi mantido; agora lê a tabela 'contratacoes', não a antiga 'pedidos'.)
-  REGRAS: exige sessão. Só as partes enxergam a contratação (RLS). O contato vem da função
-  contato_contraparte (BR07: o telefone do cliente só é liberado ao profissional depois do aceite).
-  Status 'solicitada'/'recusada'/'cancelada' não ficam aqui: cliente vai para espera-cliente.html,
-  profissional para contratacoes.html.
-  ELEMENTOS (ids usados pelo js/telas/servico-andamento.js):
-  - #servico-carregando / #servico-erro (+ #btn-tentar-novamente) / #servico-nao-encontrada.
-  - #servico-detalhe: #rotulo-outra-parte, #detalhe-outra-parte, #detalhe-status, #detalhe-data,
-    #detalhe-descricao, #detalhe-endereco, #servico-situacao.
-  - Contato: #btn-ligar, #btn-whatsapp, #contato-indisponivel, #link-chat.
-  - Ações (US-023): #btn-concluir (só com valor aprovado; senão #concluir-bloqueado) e
-    #btn-cancelar-contratacao (só o cliente, enquanto não aprovou o valor).
-  - Orçamento (US-022): #orcamento com #orcamento-situacao, #orcamento-observacao; cliente: #orcamento-resposta
-    (#btn-aprovar-orcamento, #btn-recusar-orcamento); profissional: #form-orcamento (#orcamento-valor,
-    #orcamento-obs, #btn-enviar-orcamento); histórico: #orcamento-historico / #orcamento-lista.
-  - Avaliação (US-025, só o cliente e só 'concluida'): #avaliacao com #avaliacao-titulo, #avaliacao-situacao;
-    #avaliacao-resumo (#avaliacao-nota-texto, #avaliacao-comentario-texto, #btn-editar-avaliacao);
-    #form-avaliacao (radios name="avaliacao-nota" em #avaliacao-notas, #erro-avaliacao-nota, #avaliacao-comentario,
-    #avaliacao-contador, #btn-enviar-avaliacao, #btn-cancelar-edicao). "#avaliacao" na URL rola até o bloco.
-  - Visual "ordem de serviço" (US-032): #servico-numero, #linha-servico (etapas) e #carimbo-concluido (+ #carimbo-data).
-  - #servico-aviso: avisos de ação. #link-inicio ("Voltar para o início") na barra do topo (DEBT-013).
-  - Scripts: Supabase CDN -> js/servicos/supabase-config.js -> js/servicos/sessao.js -> js/servicos/telefone.js ->
-    js/servicos/contratacao-comum.js -> js/telas/servico-andamento.js.
+  Serviço em andamento (US-009, D8): contato, orçamento, concluir ou cancelar, e a avaliação
+  depois de concluído.
 -->
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <!-- US-036: aplica o tema claro/escuro antes da pintura; precisa ser o primeiro script -->
+    <!-- Tema claro ou escuro: tem que ser o primeiro script, para a página não piscar -->
     <script src="js/servicos/tema.js"></script>
     <title>HelpMe - Serviço em andamento</title>
 
@@ -52,11 +27,11 @@
         <div class="barra-topo">
             <a class="marca logo" href="index.html" aria-label="HelpMe, página inicial"><span class="marca-nome">helpme</span><span class="marca-ponto" aria-hidden="true">.</span></a>
             <button type="button" class="botao-tema" data-tema-botao aria-label="Mudar o tema" hidden></button>
-            <!-- DEBT-013: "Voltar para o início" no lugar do "Sair", que era clicado por engano. O script troca o destino pelo início do papel (profissional: o painel) -->
+            <!-- "Voltar para o início" no lugar do "Sair", que era clicado sem querer (DEBT-013). -->
             <a href="home-cliente.html" id="link-inicio" class="btn btn-contorno btn-voltar-inicio">Voltar para o início</a>
         </div>
 
-        <!-- US-032: cabeçalho de ficha; #servico-numero recebe "Solicitação nº <id>" (mesmo texto da lista) -->
+        <!-- Cabeçalho de ficha, com o número da solicitação (US-032). -->
         <header class="ficha-cabecalho">
             <div class="ficha-titulo">
                 <h1>Serviço em andamento</h1>
@@ -84,8 +59,7 @@
         <section id="servico-detalhe" class="login-form" aria-labelledby="servico-situacao" hidden>
             <p id="servico-aviso" class="mensagem mensagem-info" role="status" tabindex="-1" hidden></p>
 
-            <!-- US-032: etapas da contratação. js/telas/servico-andamento.js marca cada <li> com
-                 data-estado="feita|atual|futura|pulada" e escreve o estado no .etapa-estado (leitor de tela). -->
+            <!-- Etapas da contratação (US-032); o JS marca qual já foi, qual é a atual e quais faltam. -->
             <ol id="linha-servico" class="linha-servico" aria-label="Etapas do serviço">
                 <li data-etapa="solicitada"><span class="etapa-marca" aria-hidden="true"></span><span class="etapa-nome">Solicitada</span><span class="etapa-estado visualmente-oculto"></span></li>
                 <li data-etapa="aceita"><span class="etapa-marca" aria-hidden="true"></span><span class="etapa-nome">Aceita</span><span class="etapa-estado visualmente-oculto"></span></li>
@@ -97,7 +71,7 @@
 
             <dl class="detalhe-contratacao">
                 <div><dt id="rotulo-outra-parte">Contato</dt><dd id="detalhe-outra-parte"></dd></div>
-                <!-- US-032: carimbo decorativo ao lado do selo (o status já está no texto). Só anima quando a tela vê a conclusão acontecer. -->
+                <!-- Carimbo "Concluído", só decoração: o status já está escrito ao lado. -->
                 <div><dt>Status</dt><dd class="dd-status"><span id="detalhe-status" class="badge-status"></span><span id="carimbo-concluido" class="carimbo" aria-hidden="true" hidden>Concluído<span id="carimbo-data" class="carimbo-data"></span></span></dd></div>
                 <div><dt>Data e horário desejados</dt><dd id="detalhe-data"></dd></div>
                 <div><dt>Serviço</dt><dd id="detalhe-descricao"></dd></div>
@@ -110,7 +84,7 @@
             </div>
             <p id="contato-indisponivel" class="dica-campo" hidden></p>
 
-            <!-- US-022: orçamento depois do aceite. Quem pode enviar/responder é o banco que decide. -->
+            <!-- Orçamento, depois do aceite (US-022). -->
             <section id="orcamento" class="bloco-orcamento via-amarela" aria-labelledby="orcamento-titulo" hidden>
                 <h2 id="orcamento-titulo">Orçamento</h2>
                 <p id="orcamento-situacao" class="orcamento-situacao" role="status"></p>
@@ -142,7 +116,7 @@
                 </details>
             </section>
 
-            <!-- US-025: o cliente avalia o profissional depois de concluída. Quem pode é o banco que decide (018, BR27). -->
+            <!-- Avaliação do cliente, depois de concluído (US-025). -->
             <section id="avaliacao" class="bloco-orcamento bloco-avaliacao" aria-labelledby="avaliacao-titulo" hidden>
                 <h2 id="avaliacao-titulo" tabindex="-1">Avaliar profissional</h2>
                 <p id="avaliacao-situacao" class="orcamento-observacao"></p>
@@ -179,7 +153,7 @@
 
             <div class="acoes">
                 <a id="link-chat" class="btn btn-contorno btn-bloco">Abrir conversa</a>
-                <!-- US-023 (BR23): concluir só com valor aprovado; o cliente cancela enquanto não aprovou. O banco confere. -->
+                <!-- Concluir só com o valor aprovado; antes disso o cliente pode cancelar (BR23). -->
                 <p id="concluir-bloqueado" class="dica-campo" hidden>Combine e aprove o valor antes de concluir.</p>
                 <button type="button" id="btn-concluir" class="btn btn-primario btn-bloco" hidden>Marcar como concluído</button>
                 <button type="button" id="btn-cancelar-contratacao" class="btn btn-contorno btn-bloco btn-perigo" hidden>Cancelar contratação</button>

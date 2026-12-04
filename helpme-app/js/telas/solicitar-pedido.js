@@ -1,22 +1,15 @@
-// SOLICITAR PEDIDO = CONTRATAR PROFISSIONAL (solicitar-pedido.js) — US-007 / FR10
-// (O nome antigo do arquivo foi mantido pela decisão D8; o pedido agora é uma linha em 'contratacoes'.)
-// DEPENDE DE (nesta ordem): CDN supabase-js -> js/servicos/supabase-config.js -> js/servicos/sessao.js.
-// Fluxo:
-//   1. exigirSessao('cliente'): visitante vai ao login com ?voltar=solicitar-pedido.html?profissional=<id>
-//      e volta para cá depois de entrar; profissional é mandado para a página dele.
-//   2. Lê o profissional na view 'profissionais_publicos' (só aprovados). Fora dela = "não disponível".
-//   3. Valida no front e grava em 'contratacoes'. O banco valida de novo:
-//      RLS "cliente contrata profissional aprovado" (BR10) e trigger validar_contratacao (BR09).
-//   4. Deu certo: vai para espera-cliente.html?id=<id> (acompanhamento, US-009 / D8).
-// SEGURANÇA: status, created_at e updated_at NUNCA são enviados (o banco usa 'solicitada' e now()).
+// Contratar um profissional (US-007). O arquivo manteve o nome antigo (D8).
+// O visitante faz login e volta para cá. Depois de enviar, vai para a tela de espera.
+// O status e as datas nunca saem daqui: quem preenche é o banco, que também confere se o
+// profissional está aprovado (BR10) e se a data não ficou no passado (BR09).
 
 (function () {
     'use strict';
 
-    // Os ids dos profissionais são UUIDs (vêm do Auth). Outro formato nem chega ao banco.
+    // id que não é UUID nem chega a ir para o banco.
     const FORMATO_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-    // Mesmos limites do maxlength do HTML (o banco não limita estes campos).
+    // Os mesmos limites do HTML.
     const MAX_DESCRICAO = 1000;
     const MAX_ENDERECO = 200;
 
@@ -34,7 +27,7 @@
         data: document.getElementById('data_desejada'),
         btnEnviar: document.getElementById('btn-enviar'),
         linkVoltarPerfil: document.getElementById('link-voltar-perfil'),
-        // Sem "Sair" nesta tela (DEBT-013): a barra do topo tem "Voltar para o início".
+        // Esta tela não tem "Sair", só "Voltar para o início" (DEBT-013).
     };
 
     const idProfissional = (new URLSearchParams(window.location.search).get('profissional') || '').trim();
@@ -42,19 +35,17 @@
     let uid = null;
     let enviando = false;
 
-    // ==========================================
-    // REGRAS PURAS (sem DOM/banco)
-    // ==========================================
+    // ---------- Regras puras (sem tela nem banco) ----------
 
-    // Date -> 'AAAA-MM-DDTHH:MM' no horário LOCAL (formato do input datetime-local).
-    // toISOString() não serve: devolve UTC e, no Brasil, mostraria 3 horas a mais.
+    // Data no horário local, no formato do campo. toISOString() não serve: usa UTC e, no Brasil,
+    // mostraria 3 horas a mais.
     function paraValorLocal(data) {
         const doisDigitos = (n) => String(n).padStart(2, '0');
         return data.getFullYear() + '-' + doisDigitos(data.getMonth() + 1) + '-' + doisDigitos(data.getDate()) +
             'T' + doisDigitos(data.getHours()) + ':' + doisDigitos(data.getMinutes());
     }
 
-    // 'AAAA-MM-DDTHH:MM' (horário local) -> Date. Retorna null se for inválido (ex.: 30/02).
+    // null se a data não existir (ex.: 30/02).
     function lerDataLocal(valor) {
         const partes = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(valor || '');
         if (!partes) return null;
@@ -69,7 +60,7 @@
         return data;
     }
 
-    // Valida os dados do formulário. Retorna { campo: mensagem } só com os campos inválidos.
+    // Devolve só os campos com problema e a mensagem de cada um.
     function validar(dados, agora) {
         const erros = {};
 
@@ -84,16 +75,14 @@
         } else if (!dados.data) {
             erros.data_desejada = 'Data ou horário inválido.';
         } else if (dados.data.getTime() <= agora.getTime()) {
-            // BR09 — o banco também recusa.
+            // O banco também recusa (BR09).
             erros.data_desejada = 'Escolha uma data e horário a partir de agora.';
         }
 
         return erros;
     }
 
-    // ==========================================
-    // UTILITÁRIOS DE TELA
-    // ==========================================
+    // ---------- Utilitários de tela ----------
 
     function mostrarEstado(estado) {
         el.carregando.hidden = estado !== 'carregando';
@@ -108,7 +97,6 @@
         el.mensagem.hidden = !texto;
     }
 
-    // Erro junto ao campo (o <p id="erro-..."> já está no aria-describedby do campo).
     function mostrarErroCampo(campo, texto) {
         const erro = document.getElementById('erro-' + campo.id);
         erro.textContent = texto || '';
@@ -123,14 +111,13 @@
         el.btnEnviar.textContent = carregando ? 'Enviando...' : 'Enviar solicitação';
     }
 
-    // Traduz erros do banco/rede em mensagem para o usuário. Detalhe técnico fica no console.
-    // Retorna { campo: elemento|null, texto }.
+    // Traduz o erro e diz em qual campo mostrar.
     function traduzirErroBanco(erro) {
         const texto = ((erro && erro.message) || '').toLowerCase();
         if (texto.includes('passado')) {
             return { campo: el.data, texto: 'Escolha uma data e horário a partir de agora.' };
         }
-        // RLS (BR10): profissional deixou de estar aprovado ou a conta não é de cliente.
+        // O profissional deixou de estar aprovado ou a conta não é de cliente (BR10).
         if ((erro && erro.code === '42501') || texto.includes('row-level security')) {
             return { campo: null, texto: 'Não foi possível contratar este profissional: ele pode não estar mais disponível. Volte ao perfil e tente de novo.' };
         }
@@ -146,9 +133,7 @@
         return partes.length ? partes.join(', ') : 'Local não informado';
     }
 
-    // ==========================================
-    // CARGA
-    // ==========================================
+    // ---------- Carga ----------
 
     async function carregar() {
         mostrarEstado('carregando');
@@ -158,7 +143,6 @@
             if (!sessao) return; // já redirecionou
             uid = sessao.user.id;
 
-            // id ausente ou com formato inválido: nem consulta o banco
             if (!FORMATO_UUID.test(idProfissional)) {
                 mostrarEstado('nao-encontrado');
                 return;
@@ -172,7 +156,7 @@
 
             if (error) throw error;
 
-            // Inexistente ou não aprovado: a view não devolve a linha
+            // A view não devolve quem não existe ou não foi aprovado.
             if (!prof) {
                 mostrarEstado('nao-encontrado');
                 return;
@@ -186,7 +170,7 @@
             const linkPerfil = `profissional.html?id=${encodeURIComponent(prof.id)}`;
             el.linkVoltarPerfil.href = linkPerfil;
 
-            // Não deixa escolher data no passado no seletor (o JS e o banco validam de novo)
+            // O seletor não deixa escolher data passada.
             el.data.min = paraValorLocal(new Date());
 
             mostrarEstado('formulario');
@@ -197,13 +181,11 @@
         }
     }
 
-    // ==========================================
-    // ENVIO
-    // ==========================================
+    // ---------- Envio ----------
 
     async function enviar(evento) {
         evento.preventDefault();
-        if (enviando) return; // clique duplo
+        if (enviando) return; // evita clique duplo
 
         mostrarMensagem('');
 
@@ -233,7 +215,7 @@
                     profissional_id: idProfissional,
                     descricao: dados.descricao,
                     endereco: dados.endereco,
-                    // ISO com fuso: o banco guarda timestamptz e compara com now() (BR09)
+                    // Vai com o fuso, para o banco comparar com a hora certa (BR09).
                     data_desejada: dados.data.toISOString()
                 })
                 .select('id')
@@ -241,7 +223,7 @@
 
             if (error) throw error;
 
-            // Acompanhamento da solicitação (replace: o "voltar" do navegador não reenvia o formulário)
+            // replace, para o "voltar" do navegador não reenviar o formulário.
             window.location.replace('espera-cliente.html?id=' + encodeURIComponent(data.id));
         } catch (falha) {
             console.error('Erro ao criar a contratação:', falha);
@@ -257,9 +239,7 @@
         }
     }
 
-    // ==========================================
-    // INÍCIO
-    // ==========================================
+    // ---------- Início ----------
 
     el.form.addEventListener('submit', enviar);
     el.btnRecarregar.addEventListener('click', carregar);

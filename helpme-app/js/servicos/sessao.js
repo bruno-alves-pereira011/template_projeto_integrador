@@ -1,49 +1,32 @@
-// SESSÃO E ROTEAMENTO (sessao.js)
-// OBJETIVO: ÚNICO lugar que decide "quem pode ver esta página" e "para onde o login leva".
-// POR QUÊ: antes cada script checava a sessão do seu jeito (e o login mandava todo
-// profissional para o feed, aprovado ou não). Centralizar evita regras divergentes.
-// ORDEM DOS SCRIPTS: CDN supabase-js -> js/servicos/supabase-config.js -> (js/servicos/categorias.js) -> js/servicos/sessao.js -> script da página.
-// Globais criadas aqui (NÃO redeclarar em outro script):
-//   funções: exigirSessao, destinoDoUsuario, sair, encerrarSessao, voltarSeguro, lerVoltarDaUrl,
-//            calcularDestino, profissionalLiberado, lerPapel, destinoDoPapel, buscarUsuario,
-//            buscarSituacaoProfissional, buscarEhAdmin, ehPaginaAdmin, chaveDaSessaoSalva, uidDaSessaoSalva;
-//   constantes: PAGINA_INICIAL_CLIENTE, PAGINA_LOGIN, PAGINA_COMPLETAR_PERFIL,
-//               PAGINA_BLOQUEIO, PAGINA_ADMIN, DESTINO_PROFISSIONAL_APROVADO.
+// Sessão e roteamento: o único lugar que decide quem pode ver cada página e para onde
+// o login leva. Assim nenhuma tela inventa a sua própria regra.
+// Carregue depois do supabase-config.js e antes do script da página.
 
-
-// Página inicial do cliente (e home pública do app).
 const PAGINA_INICIAL_CLIENTE = 'home-cliente.html';
 const PAGINA_LOGIN = 'entrar.html'; // US-037: o index.html virou a home de apresentação
 const PAGINA_COMPLETAR_PERFIL = 'completar-perfil.html';
 const PAGINA_BLOQUEIO = 'bloqueio.html';
 
-// Área administrativa (US-014). Admin é quem tem linha em 'administradores' (BR11),
-// não um tipo_usuario: por isso a checagem é separada (função eh_admin() no banco).
+// Admin não é um tipo_usuario: é quem está na tabela 'administradores' (US-014, BR11).
 const PAGINA_ADMIN = 'admin.html';
 
-// Profissional aprovado cai na lista de contratações recebidas (US-008).
-// (O antigo feed-profissional.html, que lia a tabela 'pedidos', foi removido no DEBT-006.)
+// Profissional aprovado começa pelas contratações recebidas (US-008).
 const DESTINO_PROFISSIONAL_APROVADO = 'contratacoes.html';
 
 
-// Valida o parâmetro ?voltar= para evitar "open redirect" (um link malicioso
-// mandando o usuário, já logado, para outro site).
-// Aceita só um nome de arquivo .html do próprio app, com query opcional:
-//   ok:     'profissional.html?id=abc', 'contratacoes.html'
-//   recusa: 'https://x.com', '//x.com', 'javascript:...', '../x.html', 'pasta/x.html'
-// Retorna o valor aceito ou null.
+// Confere o ?voltar= para ninguém usar um link nosso para mandar o usuário a outro site.
+// Só aceita uma página .html do próprio app, como 'profissional.html?id=abc'. Senão, null.
 function voltarSeguro(valor) {
     if (typeof valor !== 'string') return null;
 
     const texto = valor.trim();
     if (!texto || texto.length > 300) return null;
 
-    // Nada de esquema (http:, javascript:), rede (//), subir pasta (..) ou barra invertida.
+    // Bloqueia http:, javascript:, //, .. e barra invertida.
     if (texto.includes('//') || texto.includes(':') || texto.includes('..') || texto.includes('\\')) {
         return null;
     }
 
-    // Nome de arquivo simples terminado em .html (sem pasta) + query opcional, sem #.
     if (!/^[A-Za-z0-9_-]+\.html(\?[^#\s]*)?$/.test(texto)) return null;
 
     // Não faz sentido "voltar" para o próprio login.
@@ -53,35 +36,29 @@ function voltarSeguro(valor) {
 }
 
 
-// Lê o ?voltar= da URL atual (já validado).
 function lerVoltarDaUrl() {
     const parametros = new URLSearchParams(window.location.search);
     return voltarSeguro(parametros.get('voltar'));
 }
 
 
-// Páginas da área admin: admin.html, admin-analise.html, admin-categorias.html...
-// Recebe só o nome do arquivo (com ou sem ?query).
 function ehPaginaAdmin(pagina) {
     return typeof pagina === 'string' && /^admin[A-Za-z0-9_-]*\.html$/.test(pagina.split('?')[0]);
 }
 
 
-/// Profissional liberado para usar o app: aprovado e com pelo menos uma categoria (BR03).
-// situacao = { status, totalCategorias } (buscarSituacaoProfissional).
+// Profissional só usa o app aprovado e com pelo menos uma categoria (BR03).
 function profissionalLiberado(situacao) {
     return Boolean(situacao) && situacao.status === 'aprovado' && situacao.totalCategorias > 0;
 }
 
 
-// Regra pura de roteamento (sem banco), separada para ficar fácil de testar.
-// situacao = { ehAdmin: boolean, tipo: 'cliente'|'profissional', status: null|'pendente'|'aprovado'|'recusado'|'suspenso', totalCategorias: number }
-// status null = profissional ainda sem linha em 'profissionais'.
+// A regra de para onde cada um vai, sem tocar no banco, para dar para testar sozinha.
+// status null quer dizer que o profissional ainda não preencheu o perfil.
 function calcularDestino(situacao, voltar) {
     const voltarOk = voltarSeguro(voltar);
 
-    // Admin vem antes da regra de cliente/profissional (US-014, critério 2).
-    // Só aceita voltar para outra página admin; qualquer outro destino cai no painel.
+    // O admin é checado primeiro e só volta para páginas do admin (US-014).
     if (situacao && situacao.ehAdmin) {
         return voltarOk && ehPaginaAdmin(voltarOk) ? voltarOk : PAGINA_ADMIN;
     }
@@ -90,7 +67,7 @@ function calcularDestino(situacao, voltar) {
         return voltarOk || PAGINA_INICIAL_CLIENTE;
     }
 
-    // Perfil incompleto: sem linha ou sem categoria (o cadastro pode ter parado no meio).
+    // O cadastro pode ter parado no meio: falta o perfil ou a categoria.
     if (!situacao.status || !situacao.totalCategorias) {
         return PAGINA_COMPLETAR_PERFIL;
     }
@@ -99,16 +76,13 @@ function calcularDestino(situacao, voltar) {
         return voltarOk || DESTINO_PROFISSIONAL_APROVADO;
     }
 
-    // 'pendente', 'recusado', 'suspenso' (US-019) ou qualquer valor inesperado: não libera o app.
+    // Pendente, recusado, suspenso ou qualquer coisa estranha: não entra.
     return PAGINA_BLOQUEIO;
 }
 
 
-// Busca a linha do usuário em 'usuarios' (criada pelo trigger do cadastro).
-// comContato = true inclui o telefone: só as telas de perfil precisam dele, e o menu das
-// páginas públicas não deve trafegar dado de contato à toa.
-// O telefone não é lido pela tabela (migration 014: ninguém lê usuarios.telefone de outra
-// pessoa); o dono lê o próprio por meu_telefone().
+// Dados do usuário logado. O telefone só vem com comContato, porque só as telas de perfil
+// precisam dele, e vem de meu_telefone(): a tabela não deixa ler telefone (migration 014).
 async function buscarUsuario(userId, comContato) {
     const { data, error } = await supabaseClient
         .from('usuarios')
@@ -126,7 +100,7 @@ async function buscarUsuario(userId, comContato) {
 }
 
 
-// Situação do profissional: status de aprovação (null se não tem perfil) e quantas categorias tem.
+// Status de aprovação (null se ainda não tem perfil) e quantas categorias o profissional tem.
 async function buscarSituacaoProfissional(userId) {
     const { data: perfil, error: erroPerfil } = await supabaseClient
         .from('profissionais')
@@ -137,7 +111,7 @@ async function buscarSituacaoProfissional(userId) {
     if (erroPerfil) throw erroPerfil;
     if (!perfil) return { status: null, totalCategorias: 0 };
 
-    // head: true conta as linhas sem baixá-las.
+    // head: true só conta, sem baixar as linhas.
     const { count, error: erroCategorias } = await supabaseClient
         .from('profissional_categoria')
         .select('categoria_id', { count: 'exact', head: true })
@@ -149,9 +123,8 @@ async function buscarSituacaoProfissional(userId) {
 }
 
 
-// Quem está logado é administrador? Pergunta ao banco (eh_admin() só responde sobre quem chama).
-// Se a migration 003 ainda não foi aplicada, a função não existe (PGRST202): ninguém é admin,
-// e o login dos outros usuários continua funcionando. Outros erros sobem para quem chama.
+// Pergunta ao banco se quem está logado é admin. Se a função ainda não existe (banco sem a
+// migration 003), ninguém é admin e o login dos outros continua funcionando.
 async function buscarEhAdmin() {
     const { data, error } = await supabaseClient.rpc('eh_admin');
 
@@ -166,14 +139,9 @@ async function buscarEhAdmin() {
 }
 
 
-// PAPEL de quem está logado: a ÚNICA regra de "quem é quem" do app (DEBT-009).
-// Usada pelo login (destinoDoUsuario), pela proteção das páginas (exigirSessao) e pelo menu (js/telas/navegacao.js).
-// Devolve { papel, usuario, situacao }:
-//   'admin'        tem linha em 'administradores' (BR11). Vem antes do tipo: a conta admin é do tipo
-//                  'cliente' no banco, mas NÃO é cliente: não contrata nem usa as telas de cliente (BR10).
-//   'profissional' tipo_usuario 'profissional'; situacao = { status, totalCategorias }.
-//   'cliente'      qualquer outro tipo.
-// usuario = linha de 'usuarios' (só o admin pode não ter). Lança erro se alguma leitura falhar.
+// Descobre se quem está logado é admin, profissional ou cliente. É a única regra de "quem é
+// quem" do app, usada pelo login, pela proteção das páginas e pelo menu (DEBT-009).
+// O admin vem primeiro: no banco a conta dele é do tipo cliente, mas ele não contrata (BR10).
 async function lerPapel(userId, comContato) {
     const [usuario, ehAdmin] = await Promise.all([buscarUsuario(userId, comContato), buscarEhAdmin()]);
 
@@ -188,7 +156,6 @@ async function lerPapel(userId, comContato) {
 }
 
 
-// Página inicial de um papel já lido por lerPapel (a mesma para onde o login leva).
 function destinoDoPapel(papelLido, voltar) {
     return calcularDestino({
         ehAdmin: papelLido.papel === 'admin',
@@ -198,9 +165,7 @@ function destinoDoPapel(papelLido, voltar) {
 }
 
 
-// Para onde o login leva este usuário.
-// `voltar` é opcional: se omitido, usa o ?voltar= da URL atual.
-// Lança erro se não conseguir ler o banco (quem chama mostra a mensagem).
+// Para onde o login leva este usuário. Sem `voltar`, usa o ?voltar= da URL.
 async function destinoDoUsuario(userId, voltar) {
     if (!supabaseClient) throw new Error('Cliente do Supabase indisponível.');
 
@@ -209,16 +174,9 @@ async function destinoDoUsuario(userId, voltar) {
 }
 
 
-// Protege uma página. Uso no início do script da página:
-//   const sessao = await exigirSessao('profissional');
-//   if (!sessao) return; // já redirecionou
-// tipoEsperado: 'cliente' | 'profissional' | 'admin', ou omitido (qualquer papel logado).
-// - sem sessão: vai ao login com ?voltar=<esta página>;
-// - papel diferente do esperado: vai para a página inicial do próprio papel (o voltar é ignorado,
-//   a página atual já é do papel errado). O admin NÃO passa em 'cliente' (BR10/BR11);
-// - ok: devolve { user, usuario, papel, situacao, ehAdmin }.
-// opcoes.comContato = true inclui usuario.telefone (só Meu perfil e Completar perfil usam).
-// Lança erro se o Supabase estiver indisponível ou a leitura falhar.
+// Protege uma página: `const sessao = await exigirSessao('profissional'); if (!sessao) return;`
+// Sem login, manda para o login e depois volta. Com o papel errado, manda para a página
+// inicial do papel da pessoa. Se der tudo certo, devolve a sessão e os dados do usuário.
 async function exigirSessao(tipoEsperado, opcoes) {
     if (!supabaseClient) throw new Error('Cliente do Supabase indisponível.');
 
@@ -230,7 +188,7 @@ async function exigirSessao(tipoEsperado, opcoes) {
     if (!sessao) {
         const paginaAtual = window.location.pathname.split('/').pop() + window.location.search;
         const voltar = voltarSeguro(paginaAtual);
-        // replace: o botão "voltar" do navegador não cai de novo na página protegida.
+        // replace para o "voltar" do navegador não cair de novo aqui.
         window.location.replace(voltar ? PAGINA_LOGIN + '?voltar=' + encodeURIComponent(voltar) : PAGINA_LOGIN);
         return null;
     }
@@ -256,16 +214,15 @@ async function exigirSessao(tipoEsperado, opcoes) {
 }
 
 
-// Chave do localStorage onde o supabase-js guarda a sessão ('sb-<projeto>-auth-token').
+// Onde o supabase-js guarda a sessão no localStorage.
 function chaveDaSessaoSalva() {
     const daBiblioteca = supabaseClient && supabaseClient.auth && supabaseClient.auth.storageKey;
     return daBiblioteca || `sb-${new URL(SUPABASE_URL).hostname.split('.')[0]}-auth-token`;
 }
 
 
-// id do usuário da sessão salva neste navegador, lido na hora (sem rede), ou null.
-// Serve só para decisões VISUAIS imediatas: esconder "Entrar" enquanto o papel carrega e notar
-// um login ou logout feito em outra aba. Quem decide acesso é exigirSessao e o RLS do banco.
+// id de quem está logado neste navegador, lido na hora e sem rede. Serve só para a tela
+// reagir rápido (esconder "Entrar", notar login em outra aba); quem libera acesso é o banco.
 function uidDaSessaoSalva() {
     try {
         const bruto = window.localStorage.getItem(chaveDaSessaoSalva());
@@ -278,9 +235,8 @@ function uidDaSessaoSalva() {
 }
 
 
-// Encerra a sessão NESTE navegador (scope 'local': o usuário continua logado nos outros aparelhos).
-// Sem rede, o supabase-js devolve { error } e NÃO apaga a sessão salva: aí ela é apagada aqui,
-// para o "Sair" nunca deixar o usuário logado. Nunca lança.
+// Sai só deste navegador. Se estiver sem internet o supabase-js não apaga a sessão,
+// então apagamos aqui: o "Sair" nunca pode deixar a pessoa logada.
 async function encerrarSessao() {
     if (!supabaseClient) return;
 
@@ -306,7 +262,7 @@ async function encerrarSessao() {
 }
 
 
-// Encerra a sessão e volta para a home pública.
+// Sai e volta para a home.
 async function sair() {
     await encerrarSessao();
     window.location.replace(PAGINA_INICIAL_CLIENTE);
