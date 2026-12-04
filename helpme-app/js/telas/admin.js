@@ -1,8 +1,6 @@
-// ÁREA ADMINISTRATIVA — PAINEL (admin.js) — US-014 + US-017
-// OBJETIVO: proteger admin.html, mostrar a casca da área admin e os indicadores.
-// DEPENDE DE (nesta ordem): CDN supabase-js -> js/servicos/supabase-config.js -> js/servicos/sessao.js -> js/servicos/admin-comum.js.
-// SEGURANÇA: esconder a tela é só conveniência. O que protege os dados é o banco:
-// painel_admin() confere eh_admin() e devolve só totais (NFR09, 006_painel.sql).
+// Painel do admin com os indicadores (US-014, US-017).
+// Esconder a tela é só conveniência: quem protege os dados é o banco, que confere se é
+// admin e devolve só totais (NFR09).
 
 (function () {
     'use strict';
@@ -29,20 +27,17 @@
         return (nome || '').trim().split(/\s+/)[0];
     }
 
-    // ==========================================
-    // FORMATAÇÃO
-    // ==========================================
+    // ---------- Formatação ----------
 
     function qtd(valor) {
         return numero.format(Number(valor) || 0);
     }
 
-    // "1 profissional" / "3 profissionais"
     function plural(n, singular, pluralTexto) {
         return `${qtd(n)} ${Number(n) === 1 ? singular : pluralTexto}`;
     }
 
-    // Horas (número ou null) -> "< 1 h" / "5 h" / "2,5 dias". null = sem dados.
+    // Horas viram "< 1 h", "5 h" ou "2,5 dias".
     function duracao(horas) {
         if (horas === null || horas === undefined) return '—';
         const h = Number(horas);
@@ -56,9 +51,7 @@
         el(id).textContent = valor;
     }
 
-    // ==========================================
-    // INDICADORES (US-017)
-    // ==========================================
+    // ---------- Indicadores (US-017) ----------
 
     function estadoIndicadores(estado) {
         el('indicadores-carregando').hidden = estado !== 'carregando';
@@ -91,7 +84,7 @@
             : 'Nenhuma decisão nos últimos 30 dias');
         texto('kpi-aprovados', qtd(prof.aprovado));
         texto('kpi-recusados', qtd(prof.recusado));
-        texto('kpi-suspensos', qtd(prof.suspenso)); // US-019 (007); antes da 007 vem undefined -> 0
+        texto('kpi-suspensos', qtd(prof.suspenso)); // banco sem a migration 007 mostra 0
 
         // Usuários
         texto('kpi-clientes', qtd(usu.clientes));
@@ -160,16 +153,14 @@
         }
     }
 
-    // ==========================================
-    // CARGA
-    // ==========================================
+    // ---------- Carga ----------
 
     async function carregar() {
         mostrarEstado('carregando');
 
         try {
             const sessao = await exigirSessao('admin');
-            if (!sessao) return; // já redirecionou (visitante ou não admin)
+            if (!sessao) return; // já redirecionou
 
             const nome = primeiroNome(sessao.usuario.nome);
             el('admin-saudacao').textContent = nome ? `Olá, ${nome}` : 'Área administrativa';

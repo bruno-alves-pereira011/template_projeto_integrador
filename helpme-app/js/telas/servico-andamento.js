@@ -1,19 +1,9 @@
-// SERVIÇO EM ANDAMENTO (servico-andamento.js) — US-009 / FR13 (decisão D8)
-// DEPENDE DE (nesta ordem): CDN supabase-js -> js/servicos/supabase-config.js -> js/servicos/sessao.js -> js/servicos/telefone.js
-//                           -> js/servicos/contratacao-comum.js.
-// Fluxo:
-//   1. exigirSessao() + ?id=. Não é parte (ou não existe): "não encontrada".
-//   2. Só 'aceita' e 'concluida' ficam aqui; os outros status vão para a tela certa.
-//   3. Contato da outra parte pela função contato_contraparte (BR07) -> botões Ligar/WhatsApp.
-//   4. 'aceita': qualquer parte conclui (update condicionado a status = 'aceita'), mas só com valor
-//      aprovado (US-023, BR23). Sem valor aprovado, o cliente pode cancelar. Depois, sem ações.
-//      Quem decide é o trigger validar_contratacao (016); a tela só esconde o que não cabe.
-//   5. Realtime: se a outra parte concluir ou cancelar, a tela atualiza sozinha.
-//   6. Orçamento (US-022): o profissional envia o valor; o cliente aprova ou recusa. Quem pode fazer o quê
-//      é o banco (enviar_orcamento / responder_orcamento); aqui só mostramos o que cabe a cada papel.
-//      Realtime dos orçamentos: a outra parte vê o envio e a resposta sem recarregar.
-//   7. Avaliação (US-025): na 'concluida', só o cliente vê o bloco; avalia (nota 1-5 + comentário opcional)
-//      e depois edita. Quem pode é o banco (018, BR27/BR28); "#avaliacao" na URL rola até o bloco.
+// O serviço aceito ou concluído (US-009, D8), com o contato da outra parte (BR07).
+// O profissional manda o valor e o cliente aprova ou recusa (US-022). Só dá para concluir com
+// o valor aprovado; antes disso, o cliente pode cancelar (US-023, BR23).
+// Depois de concluído, o cliente avalia o profissional aqui mesmo (US-025).
+// Tudo se atualiza sozinho quando a outra parte faz alguma coisa. Quem decide o que cada um
+// pode fazer é o banco; a tela só esconde o que não cabe.
 
 (function () {
     'use strict';
@@ -24,14 +14,14 @@
     let uid = null;
     let consultaAtual = 0;
     let assinada = false;
-    let orcamentoAguardando = null;   // o orçamento que o cliente pode responder agora
-    let ocupado = false;              // trava contra duplo clique em enviar/aprovar/recusar/concluir/cancelar/avaliar
-    let contratacaoAtual = null;      // a última lida (o profissional dela é quem é avaliado)
-    let minhaAvaliacao = null;        // a avaliação do cliente para este profissional, ou null
-    let editandoAvaliacao = false;    // formulário aberto por "Editar avaliação"
-    let rolouParaAvaliacao = false;   // "#avaliacao" na URL: rola uma vez só
-    let statusMostrado = null;        // último status desenhado: o carimbo só anima na troca aceita -> concluida
-    const FALHA_AVALIACAO = { falhou: true }; // a leitura da avaliação falhou (só o bloco avisa)
+    let orcamentoAguardando = null;   // o valor que o cliente pode responder agora
+    let ocupado = false;              // evita clique duplo nos botões
+    let contratacaoAtual = null;
+    let minhaAvaliacao = null;
+    let editandoAvaliacao = false;
+    let rolouParaAvaliacao = false;   // o #avaliacao da URL rola uma vez só
+    let statusMostrado = null;        // o carimbo só anima quando vê o serviço ser concluído
+    const FALHA_AVALIACAO = { falhou: true };
 
     function mostrarEstado(estado) {
         el('servico-carregando').hidden = estado !== 'carregando';
@@ -45,8 +35,7 @@
         el('servico-aviso').hidden = !texto;
     }
 
-    // Botões de contato. O cliente não tem WhatsApp próprio no modelo: para ele, o telefone serve
-    // para os dois botões (mesma regra comentada em contato_contraparte, 001_schema.sql).
+    // O cliente não cadastra WhatsApp à parte: o telefone dele serve para os dois botões.
     function preencherContato(contato, papel) {
         const nome = (contato && contato.nome) || (papel === 'cliente' ? 'Profissional' : 'Cliente');
         const telefone = contato && contato.telefone;
@@ -99,7 +88,6 @@
         el('link-chat').textContent = c.status === 'aceita' ? 'Abrir conversa' : 'Ver conversa';
     }
 
-    // Situação e ações da contratação (US-023): concluir só com valor aprovado; o cliente cancela antes.
     function preencherAcoes(c, papel, lista) {
         const aceita = c.status === 'aceita';
         const aprovado = lista.some((o) => o.situacao === 'aprovado');
@@ -117,17 +105,17 @@
         preencherLinhaDoServico(c, aprovado);
     }
 
-    // ---------- Visual "ordem de serviço" (US-032): só aparência, as regras continuam acima ----------
+    // ---------- Visual de ordem de serviço (US-032), só aparência ----------
 
     const TEXTO_ETAPA = { feita: 'feita', atual: 'etapa atual', futura: 'ainda não', pulada: 'não houve' };
 
-    // Etapas: Solicitada -> Aceita -> Valor aprovado -> Concluída. Nesta tela o status é 'aceita' ou 'concluida'.
+    // Etapas: Solicitada, Aceita, Valor aprovado, Concluída.
     function preencherLinhaDoServico(c, aprovado) {
         const concluida = c.status === 'concluida';
         const estados = {
             solicitada: 'feita',
             aceita: 'feita',
-            valor: aprovado ? 'feita' : (concluida ? 'pulada' : 'atual'),   // concluída sem valor: dado antigo
+            valor: aprovado ? 'feita' : (concluida ? 'pulada' : 'atual'),   // concluída sem valor só em dado antigo
             concluida: concluida ? 'feita' : (aprovado ? 'atual' : 'futura')
         };
 
@@ -144,7 +132,7 @@
 
         const carimbo = el('carimbo-concluido');
         el('carimbo-data').textContent = concluida ? new Date(c.updated_at).toLocaleDateString('pt-BR') : '';
-        // Anima só quando a tela viu a conclusão acontecer (clique aqui ou Realtime da outra parte).
+        // Anima só se a pessoa viu a conclusão acontecer, não ao abrir um serviço já concluído.
         carimbo.classList.toggle('carimbando', concluida && statusMostrado === 'aceita');
         carimbo.hidden = !concluida;
         statusMostrado = c.status;
@@ -166,7 +154,6 @@
             + (o.observacao ? `. Incluso: ${o.observacao}` : '');
     }
 
-    // Mostra o bloco conforme a situação e o papel. `lista` vem do mais antigo para o mais novo.
     function preencherOrcamento(c, papel, lista) {
         const aceita = c.status === 'aceita';
         const aprovado = lista.find((o) => o.situacao === 'aprovado') || null;
@@ -174,7 +161,7 @@
         const ultimo = lista.length ? lista[lista.length - 1] : null;
         orcamentoAguardando = aceita && papel === 'cliente' ? aguardando : null;
 
-        // Contratação concluída antes do orçamento existir: não há o que mostrar.
+        // Serviço concluído antes de existir orçamento no app: nada a mostrar.
         el('orcamento').hidden = !aceita && !lista.length;
         if (el('orcamento').hidden) return;
 
@@ -206,7 +193,7 @@
         el('orcamento-resposta').hidden = !orcamentoAguardando;
         el('form-orcamento').hidden = !(aceita && papel === 'profissional' && !aprovado && !aguardando);
 
-        // Histórico só com mais de um valor ou alguma recusa (com um valor só, a frase acima já diz tudo).
+        // Com um valor só, a frase de cima já diz tudo; o histórico só aparece com mais.
         el('orcamento-lista').replaceChildren(...lista.map((o) => {
             const item = document.createElement('li');
             item.textContent = textoHistorico(o);
@@ -230,14 +217,14 @@
 
     // ---------- Avaliação (US-025) ----------
 
-    // Mostra o resumo (já avaliou) ou o formulário (ainda não avaliou, ou editando). Não mexe no que a
-    // pessoa está digitando: o Realtime da contratação chama carregar() de novo a qualquer momento.
+    // Mostra o resumo ou o formulário. Não mexe no que a pessoa está digitando, porque a tela
+    // pode recarregar a qualquer momento pelo tempo real.
     function preencherAvaliacao(c, papel, avaliacao, nomeProfissional) {
         const mostrar = papel === 'cliente' && c.status === 'concluida';
         el('avaliacao').hidden = !mostrar;
         if (!mostrar) return;
 
-        // Sem saber se já avaliou, nem formulário nem resumo: enviar daria duplicada ou editaria às cegas.
+        // Sem saber se já avaliou, não mostra nada, para não criar avaliação repetida.
         if (avaliacao === FALHA_AVALIACAO) {
             el('avaliacao-titulo').textContent = 'Avaliar profissional';
             el('avaliacao-situacao').textContent = 'Não foi possível carregar sua avaliação. Verifique sua conexão e recarregue a página.';
@@ -299,7 +286,6 @@
             `${el('avaliacao-comentario').value.length} de ${COMENTARIO_AVALIACAO_MAXIMO} caracteres.`;
     }
 
-    // "Editar avaliação": abre o formulário com a nota e o comentário atuais.
     function abrirEdicao() {
         if (!minhaAvaliacao || ocupado) return;
         editandoAvaliacao = true;
@@ -355,7 +341,7 @@
             mostrarAviso(editando ? 'Avaliação atualizada.' : 'Avaliação enviada. Obrigado!');
         } catch (falha) {
             console.error('Erro ao salvar a avaliação:', falha);
-            // Já existia (outra aba) ou sumiu: a releitura mostra o que está no banco.
+            // Mudou em outra aba: relê o que está no banco.
             if (falha && (falha.code === '23505' || falha.code === 'SEM_LINHA')) editandoAvaliacao = false;
             mostrarAviso(traduzirErroAvaliacao(falha));
         } finally {
@@ -435,15 +421,14 @@
         await carregar();
     }
 
-    // A avaliação vem DEPOIS de a contratação aparecer: se a leitura dela demorar ou falhar (o supabase-js
-    // tenta de novo sozinho por alguns segundos), só o bloco de avaliação espera ou avisa.
+    // A avaliação carrega depois do serviço: se demorar ou falhar, só o bloco dela espera ou avisa.
     async function carregarAvaliacao(c, papel, minhaConsulta) {
         if (!(papel === 'cliente' && c.status === 'concluida')) {
             preencherAvaliacao(c, papel, null, '');
             return;
         }
 
-        if (el('avaliacao').hidden) {   // primeira vez: o bloco aparece já dizendo que está carregando
+        if (el('avaliacao').hidden) {   // na primeira vez, já aparece "carregando"
             el('avaliacao').hidden = false;
             el('avaliacao-situacao').textContent = 'Carregando sua avaliação...';
             el('avaliacao-resumo').hidden = true;
@@ -459,7 +444,7 @@
         }
         if (minhaConsulta !== consultaAtual) return;
 
-        // Depois de a contratação aparecer: o "#avaliacao" da URL só rola com o bloco já visível.
+        // Só rola até a avaliação depois que o bloco aparece.
         preencherAvaliacao(c, papel, avaliacao, el('detalhe-outra-parte').textContent);
     }
 
@@ -477,7 +462,7 @@
 
             const papel = c.cliente_id === uid ? 'cliente' : 'profissional';
 
-            // Antes do aceite (ou recusada/cancelada) a tela certa é outra.
+            // Antes do aceite, ou recusada e cancelada, a tela é outra.
             if (c.status !== 'aceita' && c.status !== 'concluida') {
                 window.location.replace(papel === 'cliente' ? paginaDaContratacao(c) : PAGINA_CONTRATACOES);
                 return;
@@ -517,7 +502,7 @@
             const mudou = await mudarStatusContratacao(idContratacao, 'aceita', 'concluida');
             mostrarAviso(mudou ? 'Serviço marcado como concluído.' : 'Esta contratação já tinha mudado. A tela foi atualizada.');
         } catch (falha) {
-            // Ex.: o valor ainda não estava aprovado (BR23) — o banco explica em português.
+            // Ex.: o valor ainda não foi aprovado (BR23); o banco explica em português.
             console.error('Erro ao concluir:', falha);
             mostrarAviso(traduzirErroContratacao(falha, 'Não foi possível concluir agora. Tente novamente.'));
         } finally {
@@ -528,8 +513,7 @@
         await carregar();
     }
 
-    // Cliente cancela a contratação aceita enquanto não aprovou o valor (FR31). Depois de cancelada,
-    // carregar() leva o cliente para espera-cliente.html (desfecho) e o profissional para a lista.
+    // O cliente pode cancelar enquanto não aprovou o valor (FR31).
     async function cancelarContratacao() {
         if (ocupado) return;
         if (!window.confirm('Cancelar esta contratação? O profissional verá que ela foi cancelada por você.')) return;
@@ -557,9 +541,9 @@
 
         try {
             const sessao = await exigirSessao();
-            if (!sessao) return; // já redirecionou para o login
+            if (!sessao) return; // já redirecionou
             uid = sessao.user.id;
-            // "Voltar para o início" (DEBT-013): mesma regra do login; o profissional vai ao painel dele.
+            // "Voltar para o início" leva cada um para a sua página inicial (DEBT-013).
             document.getElementById('link-inicio').href = destinoDoPapel(sessao, null);
         } catch (falha) {
             console.error('Erro ao verificar a sessão:', falha);

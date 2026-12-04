@@ -1,20 +1,12 @@
 <!--
-  TELA: Fila de análise (admin-analise.html) — US-015
-  OBJETIVO: O administrador vê os profissionais 'pendente', filtra pela triagem e aprova em lote os verdes.
-  REGRAS: exigirSessao('admin'). Os dados vêm de rpc('fila_analise'); a decisão, de
-  rpc('decidir_profissionais') com p_exigir_verde = true (BR15: o banco confere tudo na hora).
-  ELEMENTOS (ids usados pelo js/telas/admin-analise.js):
-  - #fila-carregando / #fila-erro (+ #btn-tentar-novamente) / #fila-conteudo / #fila-vazia.
-  - #filtro-triagem, #fila-total, #aviso-lote, #btn-aprovar-lote, #resultado-lote (role="status").
-  - #lista-fila recebe os cards de <template id="modelo-card-fila">.
-  - Scripts: Supabase CDN -> js/servicos/supabase-config.js -> js/servicos/sessao.js -> js/servicos/admin-comum.js -> js/telas/admin-analise.js.
+  Fila de análise do admin (US-015): os cadastros pendentes e a aprovação em lote dos verdes.
 -->
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <!-- US-036: aplica o tema claro/escuro antes da pintura; precisa ser o primeiro script -->
+    <!-- Tema claro ou escuro: tem que ser o primeiro script, para a página não piscar -->
     <script src="js/servicos/tema.js"></script>
     <title>HelpMe - Fila de análise</title>
 

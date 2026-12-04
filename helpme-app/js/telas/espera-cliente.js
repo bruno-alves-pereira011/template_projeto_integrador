@@ -1,11 +1,5 @@
-// ESPERA DO CLIENTE (espera-cliente.js) — US-009 / FR11 (decisão D8)
-// DEPENDE DE (nesta ordem): CDN supabase-js -> js/servicos/supabase-config.js -> js/servicos/sessao.js -> js/servicos/contratacao-comum.js.
-// Fluxo:
-//   1. exigirSessao() + ?id= da contratação. Não é parte dela (ou não existe): "não encontrada".
-//   2. Profissional não fica aqui (vai para a lista ou para o serviço em andamento).
-//      Aceita/concluída: vai para servico-andamento.html.
-//   3. 'solicitada': mostra "aguardando" e o botão Cancelar. 'recusada'/'cancelada': mostra o desfecho.
-//   4. Realtime da contratação: qualquer mudança recarrega (e o aceite leva ao serviço em andamento).
+// O cliente esperando a resposta do profissional (US-009, D8). Dá para cancelar enquanto
+// espera, e quando o profissional aceita a tela já vai para o serviço em andamento.
 
 (function () {
     'use strict';
@@ -65,7 +59,7 @@
                 return;
             }
 
-            // Profissional responde pela lista; esta tela é do cliente.
+            // Esta tela é do cliente; o profissional responde pela lista.
             if (c.profissional_id === uid) {
                 window.location.replace(c.status === 'aceita' || c.status === 'concluida'
                     ? paginaDaContratacao(c)
@@ -73,13 +67,12 @@
                 return;
             }
 
-            // Aceita ou concluída: a tela certa é a do serviço em andamento.
             if (c.status === 'aceita' || c.status === 'concluida') {
                 window.location.replace(paginaDaContratacao(c));
                 return;
             }
 
-            // Nome do profissional (público). Se falhar, a tela continua sem ele.
+            // Se não vier o nome do profissional, a tela segue sem ele.
             let nome = 'Profissional';
             try {
                 const contato = await buscarContatoContraparte(c.id);
@@ -131,9 +124,9 @@
 
         try {
             const sessao = await exigirSessao();
-            if (!sessao) return; // já redirecionou para o login
+            if (!sessao) return; // já redirecionou
             uid = sessao.user.id;
-            // "Voltar para o início" (DEBT-013): mesma regra do login; o profissional vai ao painel dele.
+            // "Voltar para o início" leva cada um para a sua página inicial (DEBT-013).
             document.getElementById('link-inicio').href = destinoDoPapel(sessao, null);
         } catch (falha) {
             console.error('Erro ao verificar a sessão:', falha);

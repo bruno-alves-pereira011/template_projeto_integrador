@@ -1,28 +1,9 @@
-// PERFIL DO PROFISSIONAL (perfil-profissional.js) — US-003 / HU02-HU03
-// OBJETIVO: Em profissional.html?id=<uuid>&categoria=<slug>, mostrar o perfil de um profissional APROVADO
-// e os botões "Ligar" (tel:) e "WhatsApp" (wa.me). Página pública: funciona com ou sem login.
-// O QUE FAZ AQUI:
-// - Lê o profissional na view 'profissionais_publicos' (só aprovados, sem data de nascimento).
-//   NUNCA lê a tabela 'profissionais' direto.
-// - Monta os chips de categoria com cor/sigla da tabela 'categorias' (via carregarCategorias()).
-// - Esconde cada botão de contato quando o número é inválido (regras em js/servicos/telefone.js).
-// - Estados: carregando, erro (com "Tentar novamente") e "Profissional não encontrado".
-// - O "Voltar" leva para a lista da categoria de origem (?categoria=), para o painel (no próprio perfil)
-//   ou para a home. A regra fica só em aplicarVoltar().
-// - Botão "Contratar" (US-007) para visitante e cliente. Profissional e admin não veem (BR10; o banco
-//   também barra), e ninguém vê no PRÓPRIO perfil.
-// - DEBT-009: menu por papel e "Voltar" pelo histórico vêm de js/telas/navegacao.js. No PRÓPRIO perfil, o
-//   profissional logado vê um aviso com "Editar meu perfil" e o "Voltar" leva ao painel dele (antes todas
-//   as saídas desta tela iam para a home do cliente e ele ficava indo e voltando entre as duas).
-//   "Próprio perfil" é decidido pelo id da sessão, que existe mesmo se a leitura do papel falhar.
-// - US-026: lista as até 20 avaliações mais recentes pela função avaliacoes_do_profissional (só o primeiro
-//   nome do autor, NFR15). Carregam DEPOIS do perfil aparecer: se demorarem ou falharem, só a seção avisa.
-// - D11 (migration 021): nota média, total e as estrelas de cada avaliação são públicos; o comentário e
-//   quem avaliou, só para quem tem conta. Para o visitante a função devolve `comentario` e `autor` NULL
-//   (com sessão, o autor nunca é NULL): a lista mostra só estrelas e data, e um convite "Entre para ver
-//   os comentários e quem avaliou", com volta para este perfil depois do login.
-// DEPENDE DE: supabase-config.js, categorias.js, telefone.js, sessao.js e navegacao.js carregados antes deste arquivo.
-// Tudo fica dentro de uma IIFE para não criar variáveis globais (evita colidir com outros scripts).
+// Perfil público de um profissional aprovado (US-003), com "Ligar", "WhatsApp" e "Contratar".
+// Funciona com ou sem login, e lê só a view pública, nunca a tabela de profissionais.
+// Só cliente e visitante veem o "Contratar" (BR10). O profissional, no próprio perfil, vê
+// "Editar meu perfil", e o "Voltar" leva ao painel dele.
+// As avaliações (US-026) carregam depois do perfil. Nota e estrelas são públicas; o comentário
+// e quem avaliou, só para quem está logado (D11).
 
 (function () {
     'use strict';
@@ -31,20 +12,18 @@
     const idProfissional = (parametros.get('id') || '').trim();
     const slugOrigem = (parametros.get('categoria') || '').trim();
 
-    // Os ids dos profissionais são UUIDs (vêm do Auth). Outro formato nem chega ao banco.
+    // id que não é UUID nem chega a ir para o banco.
     const FORMATO_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-    // Slug aceito no link "Voltar" (letras, números, hífen e sublinhado)
     const FORMATO_SLUG = /^[a-z0-9_-]{1,64}$/i;
 
-    // Evita que uma resposta antiga sobrescreva a mais nova (clique duplo em "Tentar novamente")
+    // Para uma resposta atrasada não apagar a mais nova.
     let consultaAtual = 0;
-    let consultaAvaliacoes = 0;       // idem, para a lista de avaliações (tem o próprio "Tentar de novo")
-    let profissionalAtual = null;     // o perfil na tela (para o "Tentar de novo" das avaliações)
-    const LIMITE_AVALIACOES = 20;     // o mesmo limite da função no banco (019)
+    let consultaAvaliacoes = 0;       // o mesmo, para as avaliações
+    let profissionalAtual = null;
+    const LIMITE_AVALIACOES = 20;     // o mesmo limite do banco
 
-    // Quem está vendo a página (montarNavegacao, js/telas/navegacao.js): { papel, uid, paginaInicial, ... }.
-    // Lido uma vez só, junto com o perfil, para decidir o "Contratar", o aviso e o "Voltar".
+    // Quem está vendo; decide o "Contratar", o aviso e o "Voltar".
     let quemVePromessa = Promise.resolve(null);
 
     const el = (id) => document.getElementById(id);
@@ -57,17 +36,13 @@
             if (profissionalAtual) carregarAvaliacoes(profissionalAtual);
         });
 
-        // Nunca rejeita: papel ilegível vira 'desconhecido' (com o uid, se houver sessão).
         quemVePromessa = montarNavegacao();
 
         carregarPerfil();
     });
 
 
-    // Destino do "Voltar": a ÚNICA regra desta tela.
-    // 1. veio de uma lista de categoria (?categoria= válido): volta para a lista;
-    // 2. o profissional está no PRÓPRIO perfil: volta para a página inicial dele (o painel);
-    // 3. senão: home. Chamada na carga (quemVe ainda null) e de novo quando o papel chega.
+    // Para onde o "Voltar" leva: a lista de onde veio, o painel (se é o próprio perfil) ou a home.
     function aplicarVoltar(quemVe, perfilProprio) {
         let destino = PAGINA_INICIAL_CLIENTE;
         let texto = 'Voltar para as categorias';
@@ -92,15 +67,13 @@
 
         mostrarEstado('carregando');
 
-        // id ausente ou com formato inválido: "não encontrado" sem consultar o banco
         if (!FORMATO_UUID.test(idProfissional)) {
             mostrarEstado('nao-encontrado');
             return;
         }
 
         try {
-            // Perfil e categorias rodam ao mesmo tempo. Se só as categorias falharem,
-            // o perfil ainda aparece (os chips mostram o slug, sem cor).
+            // Perfil e categorias vão juntos. Se só as categorias falharem, o perfil aparece sem as cores.
             const [profissional, categorias] = await Promise.all([
                 buscarProfissional(idProfissional),
                 carregarCategorias().catch((falha) => {
@@ -111,7 +84,7 @@
 
             if (minhaConsulta !== consultaAtual) return;
 
-            // Inexistente ou não aprovado: a view simplesmente não devolve a linha
+            // A view não devolve quem não existe ou não foi aprovado.
             if (!profissional) {
                 mostrarEstado('nao-encontrado');
                 return;
@@ -120,19 +93,17 @@
             preencherPerfil(profissional, mapaCategoriasPorSlug(categorias));
             mostrarEstado('perfil');
             profissionalAtual = profissional;
-            carregarAvaliacoes(profissional);   // sem await: não segura o "Contratar" nem o "Voltar"
+            carregarAvaliacoes(profissional);   // sem await, para não segurar o resto da tela
             await prepararAcoesDoPerfil(profissional, minhaConsulta);
         } catch (falha) {
             if (minhaConsulta !== consultaAtual) return;
 
-            // Detalhe técnico só no console; o usuário vê uma mensagem amigável
             console.error('Erro ao carregar o perfil:', falha);
             mostrarEstado('erro');
         }
     }
 
 
-    // Busca um profissional APROVADO pelo id. Retorna o objeto ou null se não existir. Lança erro em falha.
     async function buscarProfissional(id) {
         if (!supabaseClient) {
             throw new Error('Cliente do Supabase indisponível.');
@@ -163,19 +134,18 @@
         }
     }
 
-    // D11: com sessão o banco sempre manda o autor (nome vazio vira "Cliente"); sem sessão, manda NULL.
-    // Então a lista "sem autor" é a do visitante: só estrelas e data.
+    // Para quem está logado o banco sempre manda o autor. Sem autor, é visitante (D11).
     function listaDeVisitante(avaliacoes) {
         return avaliacoes.every((av) => av.autor === null || av.autor === undefined);
     }
 
-    // Login com volta para este mesmo perfil (o ?voltar= é validado por voltarSeguro em sessao.js).
+    // Depois do login, volta para este perfil.
     function linkEntrarComVolta() {
         const voltar = voltarSeguro('profissional.html' + window.location.search);
         return voltar ? `${PAGINA_LOGIN}?voltar=${encodeURIComponent(voltar)}` : PAGINA_LOGIN;
     }
 
-    // Nunca lança: a falha fica só nesta seção (o resto do perfil já está na tela).
+    // Se falhar, só esta seção avisa; o resto do perfil já está na tela.
     async function carregarAvaliacoes(prof) {
         const minhaConsulta = ++consultaAvaliacoes;
         mostrarAvaliacoes('carregando');
@@ -198,7 +168,7 @@
             if (visitante) el('link-entrar-avaliacoes').href = linkEntrarComVolta();
             el('avaliacoes-entrar').hidden = !visitante;
 
-            // A média e o total do topo contam todas; a lista mostra as 20 mais recentes.
+            // A média conta todas; a lista mostra só as 20 mais recentes.
             const total = Number(prof.total_avaliacoes) || 0;
             const limite = el('avaliacoes-limite');
             limite.textContent = `Mostrando as ${LIMITE_AVALIACOES} avaliações mais recentes de ${total}.`;
@@ -210,7 +180,6 @@
         }
     }
 
-    // Uma avaliação: estrelas com texto alternativo, primeiro nome, data e comentário (tudo por textContent).
     function montarAvaliacao(av) {
         const item = el('modelo-avaliacao').content.cloneNode(true);
         const nota = Math.min(5, Math.max(1, Math.round(Number(av.nota)) || 1));
@@ -219,7 +188,7 @@
         estrelas.textContent = '★'.repeat(nota) + '☆'.repeat(5 - nota);
         estrelas.setAttribute('aria-label', `Nota ${nota} de 5`);
 
-        // D11: visitante recebe autor NULL e não vê quem avaliou (o comentário NULL já some logo abaixo).
+        // O visitante não vê quem avaliou nem o comentário (D11).
         const autor = item.querySelector('.item-avaliacao-autor');
         if (av.autor === null || av.autor === undefined) autor.remove();
         else autor.textContent = av.autor.trim() || 'Cliente';
@@ -242,28 +211,27 @@
     }
 
 
-    // Depois do perfil carregado: aviso de perfil próprio, "Voltar" e "Contratar" (US-007, DEBT-009).
-    // Visitante vê o "Contratar" e, ao clicar, solicitar-pedido.html manda ao login e volta.
-    // Papel 'desconhecido' (leitura falhou) também vê: solicitar-pedido.html confere de novo e o banco barra.
+    // O visitante também vê o "Contratar": ao clicar, faz login e volta. Se o papel não pôde ser lido,
+    // o botão aparece também, porque a próxima tela e o banco conferem de novo.
     async function prepararAcoesDoPerfil(prof, minhaConsulta) {
         const container = el('acoes-contratacao');
         container.replaceChildren();
         el('aviso-perfil-proprio').hidden = true;
 
         const quemVe = await quemVePromessa;
-        if (minhaConsulta !== consultaAtual) return; // chegou um "Tentar novamente" no meio
+        if (minhaConsulta !== consultaAtual) return; // já chegou uma resposta mais nova
 
         const perfilProprio = Boolean(quemVe && quemVe.uid && quemVe.uid === prof.id);
         el('aviso-perfil-proprio').hidden = !perfilProprio;
         aplicarVoltar(quemVe, perfilProprio);
 
-        // Só cliente contrata (BR10): profissional e admin não veem, nem ninguém no próprio perfil.
+        // Só cliente contrata (BR10), e ninguém contrata a si mesmo.
         const naoContrata = quemVe && (quemVe.papel === 'profissional' || quemVe.papel === 'admin');
         if (perfilProprio || naoContrata) return;
 
         const nome = (prof.nome || '').trim() || 'Profissional';
         const link = document.createElement('a');
-        link.className = 'btn btn-destaque btn-bloco'; // laranja: pedir o serviço é ação de urgência (US-033)
+        link.className = 'btn btn-destaque btn-bloco'; // cor de destaque: é a ação principal (US-033)
         link.href = `solicitar-pedido.html?profissional=${encodeURIComponent(prof.id)}`;
         link.textContent = 'Contratar';
         link.setAttribute('aria-label', `Contratar ${nome}`);
@@ -283,7 +251,7 @@
     }
 
 
-    // Preenche a tela só com textContent / atributos (nada de innerHTML com dados do banco)
+    // Só textContent e atributos: dado do banco nunca vira HTML.
     function preencherPerfil(prof, categoriasPorSlug) {
         const nome = (prof.nome || '').trim() || 'Profissional';
 
@@ -294,13 +262,13 @@
         el('perfil-nota').textContent = textoNota(prof);
         el('perfil-descricao').textContent = (prof.descricao || '').trim() || 'Este profissional ainda não escreveu uma descrição.';
 
-        // A cor do avatar segue a categoria de origem (ou a primeira do profissional)
+        // O avatar pega a cor da categoria de onde a pessoa veio.
         const slugs = Array.isArray(prof.categorias) ? prof.categorias : [];
         const categoriaPrincipal = categoriasPorSlug[slugOrigem] && slugs.includes(slugOrigem)
             ? categoriasPorSlug[slugOrigem]
             : categoriasPorSlug[slugs[0]];
         if (categoriaPrincipal && categoriaPrincipal.cor) {
-            pintarSigla(el('perfil-iniciais'), categoriaPrincipal.cor); // cor + tinta legível (DEBT-016)
+            pintarSigla(el('perfil-iniciais'), categoriaPrincipal.cor);
         }
 
         preencherCategorias(slugs, categoriasPorSlug);
@@ -332,7 +300,7 @@
     }
 
 
-    // Cada botão só aparece com número válido (normalizarTelefone devolve null se não for)
+    // Cada botão só aparece se o número for válido.
     function preencherContato(prof, nome) {
         const btnLigar = el('btn-ligar');
         const btnWhatsApp = el('btn-whatsapp');

@@ -1,10 +1,4 @@
-// LISTA DE PROFISSIONAIS PARA O ADMIN (admin-profissionais.js) — US-019
-// DEPENDE DE (nesta ordem): CDN supabase-js -> supabase-config.js -> sessao.js -> admin-comum.js.
-// Fluxo:
-//   1. exigirSessao('admin'). ?status= pré-seleciona o filtro (links do painel).
-//   2. rpc('profissionais_admin') com status, parte do nome, 50 por página. "Carregar mais" pede a próxima.
-//   3. Cada card leva ao detalhe com ?de=profissionais (o "Voltar" de lá volta para esta lista).
-// SEGURANÇA: a função confere eh_admin() e devolve só as colunas da lista.
+// Lista de profissionais do admin (US-019), com filtro por status e nome, 50 por página.
 
 (function () {
     'use strict';
@@ -53,7 +47,7 @@
         return card;
     }
 
-    // novaBusca = true: recomeça do zero; false: "Carregar mais".
+    // novaBusca recomeça do zero; sem ela é o "Carregar mais".
     async function buscar(novaBusca) {
         if (buscando) return;
         buscando = true;

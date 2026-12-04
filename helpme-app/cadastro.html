@@ -1,24 +1,13 @@
 <!--
-  TELA: Cadastro (cadastro.html) — US-004
-  OBJETIVO: Criar conta de Cliente ou Profissional.
-  COMO FUNCIONA: o signUp manda { nome, tipo_usuario, telefone, cpf } em options.data e o
-  trigger do banco cria a linha em 'usuarios' (e exige CPF válido e não repetido — SEC-001,
-  migration 020). Com sessão aberta, a foto escolhida é enviada logo depois (foto-perfil.js).
-  O perfil profissional é criado depois, em completar-perfil.html.
-  ELEMENTOS (ids usados pelo js/telas/auth.js):
-  - #form-cadastro com #nome, #email, #cpf, #senha (+ #toggle-password, checklist #regras-senha),
-    #confirmar-senha, #telefone, #foto (+ #foto-preview) e radios name="tipo_usuario".
-  - Erros por campo: #erro-nome, #erro-email, #erro-cpf, #erro-senha, #erro-confirmar-senha, #erro-telefone,
-    #erro-foto, #erro-tipo. Mensagem geral: #cadastro-mensagem.
-  - Scripts no final: Supabase CDN -> supabase-config.js -> sessao.js -> telefone.js -> cpf.js -> senha.js
-    -> foto-perfil.js -> js/telas/auth.js.
+  Cadastro de cliente ou profissional (US-004). Quem cria a linha em 'usuarios' é o trigger do
+  banco, que também exige um CPF válido e não repetido.
 -->
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <!-- US-036: aplica o tema claro/escuro antes da pintura; precisa ser o primeiro script -->
+    <!-- Tema claro ou escuro: tem que ser o primeiro script, para a página não piscar -->
     <script src="js/servicos/tema.js"></script>
     <title>HelpMe - Criar conta</title>
 
@@ -69,10 +58,8 @@
                     <input type="password" id="senha" name="senha" placeholder="Crie uma senha forte" minlength="8" maxlength="32" required autocomplete="new-password" aria-describedby="regras-senha erro-senha">
                     <button type="button" id="toggle-password" class="btn-mostrar-senha" aria-controls="senha" aria-pressed="false">Mostrar</button>
                 </div>
-                <!-- Atualizada enquanto digita (js/servicos/senha.js). maxlength 32 e não 16 (DEBT-017): uma senha
-                     maior colada aqui não é cortada calada; a regra mostra "no máximo 16".
-                     aria-live="polite": o leitor de tela
-                     anuncia sem interromper. -->
+                <!-- As regras marcam enquanto a pessoa digita. O campo aceita até 32 para uma senha colada
+                     maior não ser cortada sem aviso; a regra mostra "no máximo 16" (D12). -->
                 <ul id="regras-senha" class="regras-senha" aria-live="polite">
                     <li data-regra="tamanho">De 8 a 16 caracteres</li>
                     <li data-regra="minuscula">Uma letra minúscula</li>
@@ -123,7 +110,7 @@
             <button type="submit" id="btn-cadastrar" class="btn btn-primario btn-bloco">Criar conta</button>
         </form>
 
-        <!-- Mostrado quando a confirmação de e-mail está ativa no Supabase (signUp volta sem sessão). -->
+        <!-- Aparece quando a conta ainda precisa confirmar o e-mail. -->
         <section id="cadastro-confirmar" class="mensagem mensagem-sucesso" role="status" tabindex="-1" hidden>
             <p><strong>Confirme seu e-mail para entrar.</strong></p>
             <p id="cadastro-confirmar-texto"></p>

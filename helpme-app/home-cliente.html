@@ -1,44 +1,28 @@
 <!--
-  TELA: Home pública (home-cliente.html) — página inicial do app, NÃO exige login.
-  OBJETIVO: Diretório de categorias de serviço lidas da tabela 'categorias'.
-  ELEMENTOS (ids usados pelo js/telas/cliente.js):
-  - #saudacao no cabeçalho (js/telas/cliente.js).
-  - Menu da barra de topo (US-036) montado por js/telas/navegacao.js (DEBT-009) a partir de uma lista única: visitante vê
-    "Entrar"; cliente vê "Minhas contratações" e "Meu perfil"; profissional vê "Meu painel", "Editar meu perfil"
-    e o perfil público; admin vê "Meu painel". [data-menu-conta] vira "Entrar" ou #btn-sair.
-  - #busca-categoria filtra os cards; #lista-categorias recebe os cards do <template id="modelo-card-categoria">.
-  - Cada card leva para 'profissionais.html?categoria=<slug>'.
-  - Estados: #categorias-carregando, #categorias-erro (+ #btn-tentar-novamente) e #categorias-vazio.
-  - Scripts no final: Supabase CDN -> js/servicos/supabase-config.js -> js/servicos/categorias.js -> js/servicos/sessao.js -> js/telas/navegacao.js -> js/telas/cliente.js.
+  Serviços: as categorias, com busca. Pública, não exige login.
 -->
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <!-- US-036: aplica o tema claro/escuro antes da pintura; precisa ser o primeiro script -->
+    <!-- Tema claro ou escuro: tem que ser o primeiro script, para a página não piscar -->
     <script src="js/servicos/tema.js"></script>
     <title>HelpMe - Início</title>
 
-    <!-- Fontes (mesmas dos protótipos) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="icon" href="assets/img/icone.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="assets/img/icone-180.png">
 
-    <!-- Conectando as folhas de estilo (CSS) -->
     <link rel="stylesheet" href="assets/css/global.css">
     <link rel="stylesheet" href="assets/css/dashboard.css">
     <link rel="stylesheet" href="assets/css/topo.css">
 </head>
 <body class="painel pagina-topo">
 
-    <!-- Barra de topo (US-036). O que está aqui é o que fica sem JS: marca, Início e Entrar.
-         js/telas/navegacao.js monta os links do papel em [data-menu-papel] (ITENS_MENU) e troca
-         [data-menu-conta] por "Entrar" + "Cadastrar-se" (visitante) ou pelo botão "Sair" (#btn-sair).
-         No celular, o painel #menu-principal abre pelo botão ☰; cliente e profissional logados
-         têm a barra de abas embaixo (US-032). -->
+    <!-- Barra de topo (US-036). O menu é montado pelo navegacao.js; sem JS, fica o que está aqui. -->
     <header class="topo">
         <div class="topo-conteudo">
             <a class="marca" href="index.html" aria-label="HelpMe, página inicial"><span class="marca-nome">helpme</span><span class="marca-ponto" aria-hidden="true">.</span></a>
@@ -57,7 +41,6 @@
         </div>
     </header>
 
-    <!-- Conteúdo principal -->
     <main class="conteudo">
         <header class="conteudo-cabecalho">
             <div>
@@ -105,9 +88,7 @@
         </div>
     </main>
 
-    <!-- Modelo de linha do quadro de serviços (clonado pelo JS para cada categoria — US-032).
-         As classes .card-categoria, .avatar-categoria, .card-categoria-nome e -descricao são as que o
-         js/telas/cliente.js preenche; não renomear. -->
+    <!-- Modelo de linha de serviço, copiado pelo JS para cada categoria (US-032). -->
     <template id="modelo-card-categoria">
         <a class="card-categoria linha-servico-categoria">
             <span class="avatar-categoria" aria-hidden="true"></span>
@@ -119,20 +100,16 @@
         </a>
     </template>
 
-    <!-- 1. Importa a biblioteca do Supabase oficial da internet -->
+    <!-- Scripts: a ordem importa. Primeiro o Supabase e a configuração, depois os serviços e, por último, a tela. -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
 
-    <!-- 2. Conecta as suas chaves do banco de dados -->
     <script src="js/servicos/supabase-config.js"></script>
 
-    <!-- 3. Busca as categorias na tabela 'categorias' -->
     <script src="js/servicos/categorias.js"></script>
 
-    <!-- Sessão e menu por papel (DEBT-009) -->
     <script src="js/servicos/sessao.js"></script>
     <script src="js/telas/navegacao.js"></script>
 
-    <!-- 4. Roda a lógica da home -->
     <script src="js/telas/cliente.js"></script>
 
 </body>

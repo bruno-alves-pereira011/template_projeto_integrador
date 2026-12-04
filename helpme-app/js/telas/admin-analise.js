@@ -1,10 +1,5 @@
-// FILA DE ANÁLISE (admin-analise.js) — US-015
-// DEPENDE DE (nesta ordem): CDN supabase-js -> supabase-config.js -> sessao.js -> admin-comum.js.
-// Fluxo:
-//   1. exigirSessao('admin'): visitante vai ao login; quem não é admin vai para a própria página.
-//   2. rpc('fila_analise'): pendentes com triagem, motivos e tempo na fila (FR17).
-//   3. Aprovação em lote (FR19): só os de triagem verde podem ser marcados. O banco confere de novo
-//      na hora (BR15) e devolve aprovados e ignorados; a tela mostra os dois e recarrega a fila.
+// Fila de análise do admin (US-015): os cadastros pendentes, com a triagem e o tempo na fila.
+// Só os verdes podem ser aprovados em lote (FR19), e o banco confere de novo na hora (BR15).
 
 (function () {
     'use strict';
@@ -17,9 +12,7 @@
     let decidindo = false;
 
 
-    // ==========================================
-    // ESTADOS
-    // ==========================================
+    // ---------- Estados ----------
     function mostrarEstado(estado) {
         el('fila-carregando').hidden = estado !== 'carregando';
         el('fila-erro').hidden = estado !== 'erro';
@@ -34,9 +27,7 @@
     }
 
 
-    // ==========================================
-    // CARREGAR E DESENHAR
-    // ==========================================
+    // ---------- Carregar e desenhar ----------
     async function carregar() {
         mostrarEstado('carregando');
 
@@ -48,7 +39,7 @@
             if (error) throw error;
 
             fila = data || [];
-            // Seleção só sobrevive para quem continua na fila e verde.
+            // Só continua marcado quem ainda está na fila e verde.
             const verdes = new Set(fila.filter((p) => p.triagem === 'verde').map((p) => p.id));
             [...selecionados].forEach((id) => { if (!verdes.has(id)) selecionados.delete(id); });
 
@@ -85,7 +76,7 @@
             const card = modelo.content.cloneNode(true);
             const triagem = adm.triagem(p.triagem);
 
-            // Tudo por textContent: nada do banco vira HTML.
+            // Sempre textContent: nada que vem do banco vira HTML.
             card.querySelector('.card-fila-nome').textContent = p.nome || 'Sem nome';
 
             const selo = card.querySelector('.selo-triagem');
@@ -106,7 +97,7 @@
             });
             motivos.hidden = !(p.triagem_motivos || []).length;
 
-            // US-021: suspeito em destaque; nunca entra no lote (o banco também confere — BR15).
+            // Suspeito fica em destaque e nunca entra no lote (US-021).
             const suspeito = p.triagem === 'suspeito';
             card.querySelector('.card-fila').classList.toggle('card-fila-suspeito', suspeito);
 
@@ -136,9 +127,7 @@
     }
 
 
-    // ==========================================
-    // APROVAÇÃO EM LOTE
-    // ==========================================
+    // ---------- Aprovação em lote ----------
     function mostrarResultado(linhas, erroTexto) {
         const area = el('resultado-lote');
         area.replaceChildren();
@@ -200,7 +189,7 @@
         } finally {
             decidindo = false;
             await carregar();
-            // carregar() pode ter trocado o estado; o resultado continua visível acima da lista.
+            // O resultado fica visível acima da lista mesmo depois de recarregar.
         }
     }
 

@@ -1,25 +1,12 @@
 <!--
-  TELA: Completar / editar perfil do profissional (completar-perfil.html) — US-005
-  OBJETIVO: Criar (1ª vez) ou editar a linha em 'profissionais' + as categorias em 'profissional_categoria'.
-  REGRAS: exige sessão de profissional; pelo menos 1 categoria; 18 anos ou mais (o banco também valida);
-  o status de aprovação NUNCA é enviado pelo front (o banco força 'pendente' na criação).
-  ELEMENTOS (ids usados pelo js/telas/completar-perfil.js):
-  - #perfil-carregando / #perfil-erro-carga (+ #btn-recarregar): estados de carga.
-  - #perfil-status: aviso conforme o status (aprovado mostra #link-perfil-publico).
-  - #form-perfil com #whatsapp, #telefone, #cidade, #bairro, #descricao, #data_nascimento e
-    #lista-categorias (checkboxes criados a partir do <template id="modelo-categoria">).
-  - Erros por campo: #erro-<campo> e #erro-categorias. Mensagem geral: #perfil-mensagem.
-  - US-029: #grupo-cpf-leitura (#perfil-cpf mascarado) ou #grupo-cpf (#cpf, #erro-cpf) para conta antiga sem CPF.
-  - #btn-sair encerra a sessão.
-  - Scripts: Supabase CDN -> js/servicos/supabase-config.js -> js/servicos/sessao.js -> js/servicos/cpf.js
-    -> js/servicos/cpf-perfil.js -> js/telas/completar-perfil.js.
+  Completar ou editar o perfil do profissional (US-005): contato, cidade, categorias e idade.
 -->
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <!-- US-036: aplica o tema claro/escuro antes da pintura; precisa ser o primeiro script -->
+    <!-- Tema claro ou escuro: tem que ser o primeiro script, para a página não piscar -->
     <script src="js/servicos/tema.js"></script>
     <title>HelpMe - Meu perfil profissional</title>
 
@@ -64,8 +51,7 @@
         <form id="form-perfil" class="login-form" novalidate hidden>
             <p id="perfil-mensagem" class="mensagem" role="alert" tabindex="-1" hidden></p>
 
-            <!-- US-029: CPF mascarado e só leitura. Conta antiga sem CPF vê o campo para informar uma vez.
-                 Os dois ficam escondidos se o banco não tiver a migration 020 (js/servicos/cpf-perfil.js). -->
+            <!-- CPF mascarado; conta antiga sem CPF vê o campo para informar uma vez (US-029). -->
             <div class="input-group" id="grupo-cpf-leitura" hidden>
                 <span class="rotulo-leitura">CPF</span>
                 <p id="perfil-cpf" class="valor-leitura"></p>

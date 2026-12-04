@@ -1,30 +1,13 @@
 <!--
-  TELA: Contratações (contratacoes.html) — US-008 (profissional) e US-009 (cliente)
-  OBJETIVO: Profissional aprovado vê as contratações recebidas e aceita ou recusa as 'solicitada';
-  é a página inicial dele (DESTINO_PROFISSIONAL_APROVADO em js/servicos/sessao.js).
-  Cliente vê as próprias contratações ("Minhas contratações") e abre o acompanhamento de cada uma
-  (espera-cliente.html ou servico-andamento.html, decisão D8).
-  REGRAS: exige sessão. O banco só devolve as contratações de que a pessoa é parte (RLS)
-  e só aceita as transições válidas (trigger validar_contratacao, BR06).
-  ELEMENTOS (ids usados pelo js/telas/contratacoes.js):
-  - #contratacoes-carregando / #contratacoes-erro (+ #btn-tentar-novamente) / #contratacoes-vazio.
-  - #contratacoes-aviso: avisos de ação (ex.: "Esta solicitação foi cancelada").
-  - #titulo-pagina / #subtitulo-pagina: textos trocados pelo JS conforme o papel.
-  - Grupos #grupo-solicitadas, #grupo-aceitas, #grupo-encerradas, cada um com .titulo-grupo, contador e .grade-pedidos.
-  - Menu da barra de topo (US-036) montado por js/telas/navegacao.js (DEBT-009) a partir de uma lista única: visitante vê
-    "Entrar" (logo vai ao login); cliente vê "Minhas contratações" e "Meu perfil"; profissional vê "Meu painel", "Editar meu perfil"
-    e o perfil público; admin vê "Meu painel". [data-menu-conta] vira "Entrar" ou #btn-sair.
-  - <template id="modelo-card-contratacao">: card de cada contratação (preenchido só com textContent).
-    .card-orcamento (US-024): situação do orçamento nas aceitas ("Valor para aprovar: R$ X" etc.).
-  - "Sair" (data-sair-para) volta para a home pública.
-  - Scripts: Supabase CDN -> js/servicos/supabase-config.js -> js/servicos/sessao.js -> js/servicos/contratacao-comum.js -> js/telas/navegacao.js -> js/telas/contratacoes.js.
+  Contratações (US-008, US-009). O profissional aceita ou recusa os pedidos; o cliente acompanha
+  os dele. É a página inicial do profissional aprovado.
 -->
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <!-- US-036: aplica o tema claro/escuro antes da pintura; precisa ser o primeiro script -->
+    <!-- Tema claro ou escuro: tem que ser o primeiro script, para a página não piscar -->
     <script src="js/servicos/tema.js"></script>
     <title>HelpMe - Contratações</title>
 
@@ -41,11 +24,7 @@
 </head>
 <body class="painel pagina-topo">
 
-    <!-- Barra de topo (US-036). O que está aqui é o que fica sem JS: marca, Início e Entrar.
-         js/telas/navegacao.js monta os links do papel em [data-menu-papel] (ITENS_MENU) e troca
-         [data-menu-conta] por "Entrar" + "Cadastrar-se" (visitante) ou pelo botão "Sair" (#btn-sair).
-         No celular, o painel #menu-principal abre pelo botão ☰; cliente e profissional logados
-         têm a barra de abas embaixo (US-032). -->
+    <!-- Barra de topo (US-036). O menu é montado pelo navegacao.js; sem JS, fica o que está aqui. -->
     <header class="topo">
         <div class="topo-conteudo">
             <a class="marca" href="index.html" aria-label="HelpMe, página inicial"><span class="marca-nome">helpme</span><span class="marca-ponto" aria-hidden="true">.</span></a>
@@ -64,7 +43,6 @@
         </div>
     </header>
 
-    <!-- Conteúdo principal -->
     <main class="conteudo">
         <header class="conteudo-cabecalho">
             <div>

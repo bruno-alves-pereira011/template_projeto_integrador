@@ -1,20 +1,13 @@
-// LOGIN E CADASTRO (auth.js) — US-004
-// Usado por entrar.html (login) e cadastro.html (cadastro). Cada parte só roda se o formulário existir.
-// Também é carregado por redefinir-senha.html (US-011), que usa só os utilitários de window.HelpMeAuth.
-// DEPENDE DE (nesta ordem): CDN supabase-js -> js/servicos/supabase-config.js -> js/servicos/sessao.js.
-// O roteamento pós-login fica em destinoDoUsuario() (js/servicos/sessao.js), não aqui:
-// assim login, cadastro e páginas protegidas usam a mesma regra.
-// IMPORTANTE: o cadastro NÃO grava em nenhuma tabela. O trigger do banco cria 'usuarios'
-// a partir de options.data, e o perfil profissional é criado em completar-perfil.html.
+// Login e cadastro (US-004). Cada parte só roda se o formulário dela estiver na página.
+// Para onde a pessoa vai depois de entrar quem decide é o sessao.js, não aqui.
+// O cadastro não grava em tabela nenhuma: quem cria o usuário é o trigger do banco.
 
 (function () {
     'use strict';
 
-    // ==========================================
-    // UTILITÁRIOS DE TELA
-    // ==========================================
+    // ---------- Utilitários de tela ----------
 
-    // Mostra/esconde a mensagem geral do formulário (sempre via textContent: nada de HTML vindo de erro).
+    // Sempre textContent: texto de erro nunca vira HTML.
     function mostrarMensagem(elemento, texto, tipo) {
         if (!elemento) return;
         elemento.textContent = texto || '';
@@ -22,7 +15,7 @@
         elemento.hidden = !texto;
     }
 
-    // Erro junto ao campo: texto no <p id="erro-..."> (já ligado por aria-describedby) + aria-invalid.
+    // Erro embaixo do campo, ligado a ele para o leitor de tela.
     function mostrarErroCampo(campo, idErro, texto) {
         const erro = document.getElementById(idErro);
         if (erro) {
@@ -35,7 +28,7 @@
         }
     }
 
-    // Botão em "carregando": desabilita para evitar clique duplo e troca o texto.
+    // Desabilita o botão enquanto carrega, para não enviar duas vezes.
     function definirCarregando(botao, carregando, textoCarregando) {
         if (!botao) return;
         if (!botao.dataset.textoOriginal) botao.dataset.textoOriginal = botao.textContent.trim();
@@ -43,8 +36,7 @@
         botao.textContent = carregando ? textoCarregando : botao.dataset.textoOriginal;
     }
 
-    // Traduz os erros do Supabase Auth para mensagens claras.
-    // Retorna { campo: 'email'|'senha'|null, texto }.
+    // Traduz os erros do Supabase Auth e diz em qual campo mostrar.
     function traduzirErroAuth(erro) {
         const codigo = (erro && erro.code) || '';
         const texto = ((erro && erro.message) || '').toLowerCase();
@@ -59,15 +51,15 @@
         if (codigo === 'user_already_exists' || codigo === 'email_exists' || texto.includes('already registered')) {
             return { campo: 'email', texto: 'Este e-mail já está cadastrado. Entre com ele ou use outro e-mail.' };
         }
-        // Redefinição de senha (US-011): a nova senha não pode repetir a atual.
+        // Na troca de senha, a nova não pode ser igual à atual (US-011).
         if (codigo === 'same_password' || texto.includes('should be different from the old password')) {
             return { campo: 'senha', texto: 'A nova senha precisa ser diferente da anterior.' };
         }
         if (codigo === 'weak_password' || texto.includes('password should') || texto.includes('weak password')) {
             return { campo: 'senha', texto: 'Senha fraca: use de 8 a 16 caracteres, com letra maiúscula, minúscula, número e símbolo.' };
         }
-        // O trigger do cadastro (migration 020) recusou o CPF: inválido ou já usado em outra conta.
-        // O Supabase Auth troca a mensagem do banco por este texto genérico, então os dois casos chegam iguais.
+        // O banco recusou o CPF (inválido ou já usado). O Supabase esconde qual dos dois,
+        // então os dois casos chegam com o mesmo texto.
         if (texto.includes('database error saving new user')) {
             return { campo: 'cpf', texto: 'Não foi possível criar a conta com este CPF. Confira os números; se você já tem conta, entre com ela ou recupere a senha.' };
         }
@@ -83,14 +75,13 @@
         return { campo: null, texto: 'Não foi possível concluir agora. Tente novamente em instantes.' };
     }
 
-    // E-mail com formato mínimo (a validação de verdade é do Supabase).
+    // Só o formato básico; quem valida de verdade é o Supabase.
     function emailValido(email) {
         return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
     }
 
-    // telefoneValido() vem de js/servicos/telefone.js (mesma regra do cadastro e do meu-perfil — US-012).
 
-    // Repassa o ?voltar= (já validado) para o link entre login e cadastro, para não perder o retorno.
+    // Leva o ?voltar= junto entre login e cadastro, para a pessoa não perder onde estava.
     function propagarVoltar(idLink) {
         const link = document.getElementById(idLink);
         const voltar = voltarSeguro(new URLSearchParams(window.location.search).get('voltar'));
@@ -99,9 +90,7 @@
         }
     }
 
-    // ==========================================
-    // MOSTRAR/ESCONDER SENHA (as duas telas)
-    // ==========================================
+    // ---------- Mostrar/esconder senha (as duas telas) ----------
     const botaoMostrarSenha = document.getElementById('toggle-password');
     const campoSenha = document.getElementById('senha');
 
@@ -114,9 +103,7 @@
         });
     }
 
-    // ==========================================
-    // LOGIN (entrar.html)
-    // ==========================================
+    // ---------- Login (entrar.html) ----------
     const formLogin = document.getElementById('login-form');
 
     if (formLogin) {
@@ -124,18 +111,17 @@
         const botaoLogin = document.getElementById('btn-login');
         propagarVoltar('link-cadastro');
 
-        // Leva o usuário logado para a tela certa (cliente, completar perfil, bloqueio ou aprovado).
         async function rotearUsuario(userId) {
             const destino = await destinoDoUsuario(userId);
             window.location.replace(destino);
         }
 
-        // Voltou de redefinir-senha.html depois de trocar a senha (US-011).
+        // Acabou de trocar a senha (US-011).
         if (new URLSearchParams(window.location.search).get('senha') === 'redefinida') {
             mostrarMensagem(mensagemLogin, 'Senha alterada! Agora entre com a nova senha.', 'sucesso');
         }
 
-        // Veio do link de confirmação de e-mail: o supabase-js já abriu a sessão pela URL.
+        // Veio do link de confirmação do e-mail; o supabase-js já abriu a sessão.
         if (new URLSearchParams(window.location.search).get('confirmado') === '1' && supabaseClient) {
             supabaseClient.auth.getSession().then(({ data }) => {
                 if (data && data.session) {
@@ -153,7 +139,7 @@
             mostrarMensagem(mensagemLogin, '');
 
             const email = document.getElementById('email').value.trim();
-            // Senha NÃO leva trim: espaço pode fazer parte dela.
+            // Sem trim na senha: contas antigas podem ter espaço nela.
             const senha = campoSenha.value;
 
             if (!email || !senha) {
@@ -180,7 +166,7 @@
 
                 await rotearUsuario(data.user.id);
             } catch (erro) {
-                // Login deu certo, mas a leitura do perfil falhou (rede/RLS).
+                // Entrou, mas não deu para ler o perfil.
                 console.error('Erro ao decidir o destino após o login:', erro);
                 mostrarMensagem(mensagemLogin, 'Você entrou, mas não conseguimos carregar seu perfil. Tente de novo em instantes.');
                 definirCarregando(botaoLogin, false);
@@ -188,9 +174,7 @@
         });
     }
 
-    // ==========================================
-    // CADASTRO (cadastro.html)
-    // ==========================================
+    // ---------- Cadastro (cadastro.html) ----------
     const formCadastro = document.getElementById('form-cadastro');
 
     if (formCadastro) {
@@ -210,20 +194,19 @@
         });
         propagarVoltar('link-login');
 
-        // US-037: a chamada "Você é profissional?" da home abre com ?tipo=profissional já marcado.
-        // Só aceita os dois valores do formulário; qualquer outro é ignorado.
+        // O "Você é profissional?" da home já abre com profissional marcado (US-037).
         const tipoDaUrl = new URLSearchParams(window.location.search).get('tipo');
         if (tipoDaUrl === 'profissional' || tipoDaUrl === 'cliente') {
             const opcao = formCadastro.querySelector(`input[name="tipo_usuario"][value="${tipoDaUrl}"]`);
             if (opcao) opcao.checked = true;
         }
 
-        // Senha não pode conter o nome nem o e-mail: as regras dependem desses dois campos.
+        // A senha não pode ter o nome nem o e-mail, então a regra olha esses campos também.
         function avaliar() {
             return avaliarSenha(campoSenha.value, { nome: campoNome.value, email: campoEmail.value });
         }
 
-        // Checklist ao vivo das regras (pintarRegrasSenha, em senha.js).
+        // Lista das regras marcando enquanto a pessoa digita.
         function atualizarRegrasSenha() {
             pintarRegrasSenha(listaRegras, avaliar(), campoSenha.value !== '');
         }
@@ -232,12 +215,11 @@
         campoNome.addEventListener('change', atualizarRegrasSenha);
         campoEmail.addEventListener('change', atualizarRegrasSenha);
 
-        // Máscara do CPF enquanto digita (só dígitos, até 11).
         campoCpf.addEventListener('input', () => {
             campoCpf.value = formatarCpf(campoCpf.value);
         });
 
-        // Valida tudo no front e marca cada campo com problema. Retorna o 1º campo inválido (para o foco) ou null.
+        // Marca cada campo com problema e devolve o primeiro, para levar o foco até ele.
         function validarCadastro(dados) {
             let primeiroInvalido = null;
             const marcar = (campo, idErro, texto) => {
@@ -293,9 +275,8 @@
 
             definirCarregando(botaoCadastro, true, 'Criando conta...');
 
-            // Link do e-mail de confirmação volta para o login (só em http/https; em file:// o Supabase usa a Site URL).
-            // O CPF vai nos metadados só para o trigger copiar para 'usuarios'; o trigger apaga a cópia
-            // dos metadados em seguida (não fica no Auth nem no token).
+            // O CPF vai junto só para o trigger copiar para 'usuarios'. Logo depois o próprio trigger
+            // apaga essa cópia, então o CPF não fica no Auth nem no token.
             const opcoes = { data: { nome: dados.nome, tipo_usuario: dados.tipo, telefone: dados.telefone || null, cpf: dados.cpf } };
             if (/^https?:$/.test(window.location.protocol)) {
                 opcoes.emailRedirectTo = new URL('entrar.html?confirmado=1', window.location.href).href;
@@ -327,8 +308,8 @@
                     return;
                 }
 
-                // Com confirmação de e-mail ativa, o Supabase não revela se o e-mail já existe:
-                // devolve um usuário "falso" sem identities. Tratamos como e-mail já cadastrado.
+                // Com confirmação de e-mail ligada, o Supabase não conta que o e-mail já existe:
+                // devolve um usuário vazio. É assim que percebemos.
                 if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
                     mostrarErroCampo(campoEmail, 'erro-email', 'Este e-mail já está cadastrado. Entre com ele ou use outro e-mail.');
                     campoEmail.focus();
@@ -336,8 +317,8 @@
                     return;
                 }
 
-                // Sem sessão = confirmação de e-mail ativa. Sem sessão não dá para enviar a foto
-                // (o bucket só aceita quem está logado): orienta a adicionar depois.
+                // Sem sessão, a conta espera a confirmação do e-mail. A foto fica para depois,
+                // porque só quem está logado pode enviar.
                 if (!data.session) {
                     const painel = document.getElementById('cadastro-confirmar');
                     document.getElementById('cadastro-confirmar-texto').textContent =
@@ -349,13 +330,11 @@
                     return;
                 }
 
-                // Com sessão: cliente vai para a home (ou para onde estava); profissional completa o perfil.
                 const destino = dados.tipo === 'profissional'
                     ? PAGINA_COMPLETAR_PERFIL
                     : voltarSeguro(new URLSearchParams(window.location.search).get('voltar')) || PAGINA_INICIAL_CLIENTE;
 
-                // Foto escolhida: envia agora. A conta já existe, então uma falha aqui não desfaz nada:
-                // avisa, e a pessoa pode adicionar a foto depois no perfil.
+                // Se a foto falhar, a conta continua criada: avisamos e ela pode mandar depois.
                 if (seletorFoto.arquivo()) {
                     definirCarregando(botaoCadastro, true, 'Enviando foto...');
                     try {
@@ -378,11 +357,8 @@
         });
     }
 
-    // ==========================================
-    // UTILITÁRIOS COMPARTILHADOS
-    // ==========================================
-    // redefinir-senha.js (US-011) reaproveita as mesmas mensagens e o mesmo "carregando".
-    // Um único nome global evita colisão entre scripts clássicos.
+    // ---------- Utilitários compartilhados ----------
+    // A tela de troca de senha usa as mesmas mensagens.
     window.HelpMeAuth = {
         mostrarMensagem: mostrarMensagem,
         mostrarErroCampo: mostrarErroCampo,

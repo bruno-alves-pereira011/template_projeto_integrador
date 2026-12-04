@@ -1,14 +1,9 @@
 /*
-  ESTILO GLOBAL (global.css)
-  OBJETIVO: Padronização visual de todo o sistema.
-  CONTEÚDO:
-  - Reset CSS (box-sizing, margin 0, padding 0).
-  - Variáveis de cores da marca (ex: --cor-primaria, --cor-fundo).
-  - Estilização genérica de botões, fontes e campos de texto.
+  A base de todas as telas: as cores e fontes da identidade Sálvia & Terracota (D13), o tema
+  escuro, botões e campos. As outras folhas usam só estas variáveis, nada de cor solta.
 */
 
-/* As fontes são carregadas pelo <link> no <head> de cada página (DEBT-014: o @import
-   que havia aqui baixava as mesmas fontes uma segunda vez). */
+/* As fontes vêm pelo <link> de cada página; um @import aqui baixaria tudo duas vezes (DEBT-014). */
 
 /* ==========================================
    VARIÁVEIS — fonte única de cores, fontes, raios e sombras (DEBT-014, US-036)
@@ -26,7 +21,7 @@
     --cor-primaria-clara: #e6ede7;  /* chips, selos, fundo de passo */
     --cor-primaria-borda: #b9cfc0;  /* contorno suave e seleção de texto */
     --cor-sobre-primaria: #ffffff;  /* texto sobre o verde */
-    /* "Destaque" era o limão da US-035; agora é o próprio verde (sem neon). */
+    /* O destaque é o próprio verde. */
     --cor-destaque: var(--cor-primaria);
     --cor-destaque-hover: var(--cor-primaria-escura);
     --cor-destaque-texto: var(--cor-sobre-primaria);
@@ -274,7 +269,7 @@ textarea {
     color: var(--cor-primaria-escura);
 }
 
-/* Limão: ação de urgência. Texto azul e contorno oliva (o limão some no branco). */
+/* Botão das ações mais importantes, como "Contratar" e "Ligar". */
 .btn-destaque {
     background: var(--cor-destaque);
     border-color: var(--cor-destaque-borda);

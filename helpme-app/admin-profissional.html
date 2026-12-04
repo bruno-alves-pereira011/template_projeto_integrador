@@ -1,29 +1,13 @@
 <!--
-  TELA: Detalhe do profissional para o admin (admin-profissional.html?id=<uuid>) — US-015
-  OBJETIVO: Ver perfil, triagem e histórico (FR18) e aprovar ou recusar com motivo (BR16).
-  REGRAS: exigirSessao('admin'). Dados de rpc('detalhe_profissional_admin'); decisão de
-  rpc('decidir_profissionais'). Se outro admin decidiu antes, o banco devolve 'ignorado':
-  a tela avisa e recarrega (critério 5).
-  ELEMENTOS (ids usados pelo js/telas/admin-profissional.js):
-  - #detalhe-carregando / #detalhe-erro (+ #btn-tentar-novamente) / #detalhe-nao-encontrado / #detalhe-conteudo.
-  - Perfil: #perfil-nome, #perfil-status, #perfil-local, #perfil-idade, #perfil-contato, #perfil-cadastro,
-    #perfil-categorias, #perfil-descricao.
-  - Triagem: #triagem-selo, #triagem-quando, #triagem-checagens, #triagem-vazia.
-  - Histórico: #historico-lista, #historico-vazio.
-  - Decisão (só 'pendente'): #painel-decisao, #btn-aprovar, #form-recusa (#motivo, #motivo-contador,
-    #erro-motivo, #btn-recusar), #decisao-mensagem; #decisao-encerrada quando recusado.
-  - Suspensão (US-019): #painel-suspensao (aprovado: #form-suspensao, #motivo-suspensao, #contador-suspensao,
-    #erro-suspensao, #btn-suspender) e #painel-reativacao (suspenso: #form-reativacao, #motivo-reativacao,
-    #btn-reativar), via rpc('alterar_suspensao'). ?de=profissionais faz #link-voltar ir para a lista.
-  - #link-contratacoes (US-020): abre admin-contratacoes.html?profissional=<id> (somente leitura).
-  - Scripts: Supabase CDN -> js/servicos/supabase-config.js -> js/servicos/sessao.js -> js/servicos/telefone.js -> js/servicos/admin-comum.js -> js/telas/admin-profissional.js.
+  Detalhe de um profissional para o admin (US-015, US-019): perfil, triagem, histórico
+  e as decisões de aprovar, recusar, suspender ou reativar.
 -->
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <!-- US-036: aplica o tema claro/escuro antes da pintura; precisa ser o primeiro script -->
+    <!-- Tema claro ou escuro: tem que ser o primeiro script, para a página não piscar -->
     <script src="js/servicos/tema.js"></script>
     <title>HelpMe - Análise do profissional</title>
 
@@ -139,7 +123,7 @@
                     </form>
                 </section>
 
-                <!-- US-019: aprovado pode ser suspenso (motivo 10–500). -->
+                <!-- Aprovado pode ser suspenso, com motivo (US-019). -->
                 <section id="painel-suspensao" class="card-admin" aria-labelledby="titulo-suspensao" hidden>
                     <h2 id="titulo-suspensao">Suspender</h2>
                     <p class="texto-suave">O profissional sai do diretório e não recebe contratações novas. As já aceitas continuam e o cliente pode concluir.</p>
@@ -153,7 +137,7 @@
                     </form>
                 </section>
 
-                <!-- US-019: suspenso pode ser reativado (motivo opcional, até 500). -->
+                <!-- Suspenso pode ser reativado (US-019). -->
                 <section id="painel-reativacao" class="card-admin" aria-labelledby="titulo-reativacao" hidden>
                     <h2 id="titulo-reativacao">Reativar</h2>
                     <p class="texto-suave">O profissional volta a aparecer no diretório e a receber contratações.</p>

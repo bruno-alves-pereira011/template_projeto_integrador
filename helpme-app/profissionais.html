@@ -1,29 +1,15 @@
 <!--
-  TELA: Lista de profissionais por categoria (profissionais.html?categoria=<slug>) — PÚBLICA, não exige login.
-  OBJETIVO: Mostrar os profissionais APROVADOS de uma categoria (US-002 / HU01), com filtro por cidade e bairro.
-  ELEMENTOS (ids usados pelo js/telas/profissionais.js):
-  - Menu da barra de topo (US-036) montado por js/telas/navegacao.js (DEBT-009), como na home. "Voltar" usa o histórico se a
-    entrada anterior da aba é a home.
-  - #titulo-categoria recebe o nome da categoria; #subtitulo-categoria a descrição.
-  - #filtro-cidade e #filtro-bairro filtram os cards (sem diferenciar maiúsculas/minúsculas e acentos).
-  - #lista-profissionais recebe os cards do <template id="modelo-card-profissional">.
-  - Cada card leva para 'profissional.html?id=<id>&categoria=<slug>'.
-  - Estados: #profissionais-carregando, #profissionais-erro (+ #btn-tentar-novamente),
-    #profissionais-vazio (categoria sem aprovados), #profissionais-sem-resultado (filtro sem resultado)
-    e #categoria-nao-encontrada (slug inexistente).
-  - Dados lidos SÓ da view 'profissionais_publicos' (nunca da tabela 'profissionais').
-  - Scripts no final: Supabase CDN -> js/servicos/supabase-config.js -> js/servicos/categorias.js -> js/servicos/sessao.js -> js/telas/navegacao.js -> js/telas/profissionais.js.
+  Profissionais aprovados de uma categoria (US-002), com filtro por cidade e bairro. Pública.
 -->
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <!-- US-036: aplica o tema claro/escuro antes da pintura; precisa ser o primeiro script -->
+    <!-- Tema claro ou escuro: tem que ser o primeiro script, para a página não piscar -->
     <script src="js/servicos/tema.js"></script>
     <title>HelpMe - Profissionais</title>
 
-    <!-- Fontes (mesmas dos protótipos) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -36,11 +22,7 @@
 </head>
 <body class="painel pagina-topo">
 
-    <!-- Barra de topo (US-036). O que está aqui é o que fica sem JS: marca, Início e Entrar.
-         js/telas/navegacao.js monta os links do papel em [data-menu-papel] (ITENS_MENU) e troca
-         [data-menu-conta] por "Entrar" + "Cadastrar-se" (visitante) ou pelo botão "Sair" (#btn-sair).
-         No celular, o painel #menu-principal abre pelo botão ☰; cliente e profissional logados
-         têm a barra de abas embaixo (US-032). -->
+    <!-- Barra de topo (US-036). O menu é montado pelo navegacao.js; sem JS, fica o que está aqui. -->
     <header class="topo">
         <div class="topo-conteudo">
             <a class="marca" href="index.html" aria-label="HelpMe, página inicial"><span class="marca-nome">helpme</span><span class="marca-ponto" aria-hidden="true">.</span></a>
@@ -59,7 +41,6 @@
         </div>
     </header>
 
-    <!-- Conteúdo principal -->
     <main class="conteudo">
         <a href="home-cliente.html" class="link-voltar" data-voltar-historico>
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
@@ -157,20 +138,16 @@
         </a>
     </template>
 
-    <!-- 1. Biblioteca do Supabase -->
+    <!-- Scripts: a ordem importa. Primeiro o Supabase e a configuração, depois os serviços e, por último, a tela. -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
 
-    <!-- 2. Chaves públicas e cliente (supabaseClient) -->
     <script src="js/servicos/supabase-config.js"></script>
 
-    <!-- 3. Busca as categorias na tabela 'categorias' (nome/cor da categoria do título) -->
     <script src="js/servicos/categorias.js"></script>
 
-    <!-- Sessão e menu por papel (DEBT-009) -->
     <script src="js/servicos/sessao.js"></script>
     <script src="js/telas/navegacao.js"></script>
 
-    <!-- 4. Lógica desta página -->
     <script src="js/telas/profissionais.js"></script>
 
 </body>

@@ -1,29 +1,18 @@
-// POLÍTICA DE SENHA (senha.js) — SEC-001
-// OBJETIVO: uma única regra de senha forte para o cadastro e a redefinição de senha.
-// O Supabase Auth repete o mínimo e os tipos de caractere no servidor (painel: Authentication ->
-// Sign In / Providers -> Email -> Password requirements). As regras de "não conter seu nome/e-mail"
-// e "não ser senha comum" só existem aqui.
-// DEBT-017 / D12: 8 a 16 caracteres e LISTA FECHADA de caracteres (letras sem acento, números e os
-// símbolos de SENHA_SIMBOLOS). Fica de fora tudo que não está na lista: espaço, acento, emoji,
-// invisíveis, letras de outros alfabetos e os caracteres usados em código (< > ' " ` \ ; { } ( ) | / , :).
-// Essas duas regras (máximo e lista) são só da tela: o Supabase Auth não tem como exigi-las.
-// A senha nunca é mostrada nem montada em SQL/HTML (vai em JSON ao Auth, que guarda o hash bcrypt):
-// a lista fechada é proteção a mais, não a única.
-// COMO USAR: script clássico, antes do script da página.
-// API PÚBLICA (globais): SENHA_MINIMO, SENHA_MAXIMO, SENHA_SIMBOLOS, avaliarSenha(senha, contexto),
-//   pintarRegrasSenha(lista, avaliacao, digitou).
-// Não depende do Supabase; só pintarRegrasSenha mexe no DOM.
+// A regra de senha forte, a mesma no cadastro e na troca de senha.
+// De 8 a 16 caracteres, só letras sem acento, números e os símbolos da lista (D12). Espaço,
+// acento, emoji e caracteres de código ficam de fora.
+// O Supabase também confere o mínimo e os tipos de caractere. O máximo, a lista e o "não use
+// seu nome" só existem aqui, porque o Supabase não tem como exigir.
 
 const SENHA_MINIMO = 8;
 const SENHA_MAXIMO = 16;
-// Símbolos aceitos. Todos estão na lista de símbolos do Supabase Auth (contam para a regra do servidor).
+// Todos contam como símbolo para o Supabase também.
 const SENHA_SIMBOLOS = '!@#$%&*_-+=?.';
-// Lista fechada: só ASCII visível escolhido a dedo (sem flag "u": cada unidade é conferida).
 const SENHA_PERMITIDO = /^[A-Za-z0-9!@#$%&*_\-+=?.]*$/;
 const SENHA_SIMBOLO = /[!@#$%&*_\-+=?.]/;
 const SIMBOLOS_TEXTO = SENHA_SIMBOLOS.split('').join(' ');
 
-// Senhas que passariam nas regras de tipo de caractere, mas aparecem em toda lista de vazamento.
+// Passam nas regras, mas estão em toda lista de senhas vazadas.
 const SENHAS_COMUNS = [
     'senha@123', 'senha#123', 'senha123!', 'mudar@123', 'mudar123!', 'admin@123', 'admin123!',
     'abc@1234', 'abcd@1234', 'qwer@1234', 'qwerty@123', 'qwerty123!', 'password1!', 'password@1',
@@ -34,8 +23,8 @@ function semAcento(texto) {
     return texto.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 }
 
-// Pedaços do nome e do e-mail que não podem aparecer dentro da senha (só os com 4+ letras:
-// "da", "de", "ana" dariam falso alarme demais).
+// Partes do nome e do e-mail que não podem estar na senha. Só as de 4 letras ou mais,
+// senão "da" e "de" barrariam senha à toa.
 function pedacosPessoais(contexto) {
     const nome = (contexto && contexto.nome) || '';
     const email = (contexto && contexto.email) || '';
@@ -46,19 +35,16 @@ function pedacosPessoais(contexto) {
 }
 
 
-// Avalia a senha e devolve:
-//   { valida, regras: [{ id, texto, ok }], erro }
-// `regras` alimenta a lista que a tela mostra enquanto a pessoa digita.
-// `erro` é a primeira regra que falhou, em texto para o campo (ou '' se valida).
-// contexto = { nome, email } (opcional) para recusar senha com o próprio nome/e-mail.
+// Devolve se a senha vale, a lista de regras para a tela e o primeiro erro.
+// contexto = { nome, email } é opcional, para barrar senha com o próprio nome.
 function avaliarSenha(senha, contexto) {
     const texto = typeof senha === 'string' ? senha : '';
     const normal = semAcento(texto);
 
-    // Regras que só aparecem quando falham (não fazem sentido como item de checklist vazio).
+    // Estas só aparecem na lista quando falham.
     const regraQueFalhou = (id, texto) => ({ id: id, texto: texto, ok: false, erro: texto.charAt(0).toLowerCase() + texto.slice(1) });
 
-    // Caractere fora da lista fechada (DEBT-017): é o primeiro erro mostrado, antes de qualquer outro.
+    // Caractere proibido é o primeiro erro a aparecer.
     const proibidos = [];
     if (/\s/.test(texto)) proibidos.push(regraQueFalhou('espaco', 'Não use espaço'));
     if (!SENHA_PERMITIDO.test(texto.replace(/\s/g, ''))) {
@@ -84,7 +70,6 @@ function avaliarSenha(senha, contexto) {
     }
     if (/(.)\1{3,}/.test(texto)) extras.push(regraQueFalhou('repeticao', 'Não repita o mesmo caractere 4 vezes seguidas'));
 
-    // Na lista da tela: as 5 básicas e depois as extras. No erro: caractere proibido antes de tudo.
     const todas = regras.concat(proibidos, extras);
     const falha = proibidos.concat(regras, extras).find((regra) => !regra.ok);
 
@@ -96,9 +81,7 @@ function avaliarSenha(senha, contexto) {
 }
 
 
-// Pinta a lista de regras da tela (<ul> com <li data-regra="...">): .ok quando cumprida, .falhou quando
-// já há texto e a regra falha. Regras extras (senha comum, nome na senha...) entram só enquanto falham.
-// Usada pelo cadastro e pela redefinição de senha. Sempre por textContent.
+// Marca na tela cada regra cumprida ou que falhou, enquanto a pessoa digita.
 function pintarRegrasSenha(lista, avaliacao, digitou) {
     lista.querySelectorAll('li[data-extra]').forEach((item) => item.remove());
     avaliacao.regras.forEach((regra) => {
@@ -116,7 +99,7 @@ function pintarRegrasSenha(lista, avaliacao, digitou) {
 }
 
 
-// Permite testar no Node (no navegador `module` não existe e isto é ignorado)
+// Para os testes no Node.
 if (typeof module !== 'undefined' && module.exports) {
     module.exports = { SENHA_MINIMO, SENHA_MAXIMO, SENHA_SIMBOLOS, avaliarSenha };
 }

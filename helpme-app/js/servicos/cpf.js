@@ -1,22 +1,16 @@
-// CPF (cpf.js) — SEC-001
-// OBJETIVO: validar e formatar CPF com a MESMA regra do banco (public.cpf_valido, migration 020).
-// O banco é quem decide (trigger handle_new_user); esta validação só responde rápido na tela.
-// COMO USAR: script clássico, antes do script da página.
-// API PÚBLICA (globais): normalizarCpf(str), cpfValido(str), formatarCpf(str).
-// Não depende do Supabase nem do DOM.
+// Valida e formata CPF com a mesma regra do banco (cpf_valido). A palavra final é do banco;
+// aqui é só para a tela avisar na hora.
 
 
-// Só os dígitos: '529.982.247-25' -> '52998224725'. Qualquer outra coisa -> ''.
+// '529.982.247-25' -> '52998224725'
 function normalizarCpf(valor) {
     if (typeof valor !== 'string' && typeof valor !== 'number') return '';
     return String(valor).replace(/\D/g, '');
 }
 
 
-// 11 dígitos, não todos iguais, e os dois dígitos verificadores corretos.
-//   cpfValido('529.982.247-25') -> true
-//   cpfValido('529.982.247-24') -> false (dígito errado)
-//   cpfValido('111.111.111-11') -> false (passa na conta, mas não existe)
+// 11 dígitos com os verificadores certos. Todos iguais (111.111.111-11) passa na conta,
+// mas não é CPF de verdade.
 function cpfValido(valor) {
     const cpf = normalizarCpf(valor);
     if (!/^\d{11}$/.test(cpf) || /^(\d)\1{10}$/.test(cpf)) return false;
@@ -33,7 +27,7 @@ function cpfValido(valor) {
 }
 
 
-// Máscara enquanto digita: '5299822' -> '529.982.2'; corta no 11º dígito.
+// Máscara enquanto digita: '5299822' -> '529.982.2'.
 function formatarCpf(valor) {
     const d = normalizarCpf(valor).slice(0, 11);
     if (d.length <= 3) return d;
@@ -43,7 +37,7 @@ function formatarCpf(valor) {
 }
 
 
-// Permite testar no Node (no navegador `module` não existe e isto é ignorado)
+// Para os testes no Node; no navegador não faz nada.
 if (typeof module !== 'undefined' && module.exports) {
     module.exports = { normalizarCpf, cpfValido, formatarCpf };
 }

@@ -1,24 +1,17 @@
-// HOME DE APRESENTAÇÃO (home.js) — US-037
-// OBJETIVO: dar vida ao index.html:
-// - menu por papel na barra de topo (visitante e logado veem a home; nada redireciona);
-// - hero com até 3 profissionais reais da view profissionais_publicos (maior nota, depois mais avaliações,
-//   depois mais recentes); sem profissional, ou sem conexão, fica a ordem de serviço de exemplo;
-// - "Do que você precisa hoje?" com as categorias ativas, com carregando, erro e "Tentar de novo";
-// - busca do hero entre as categorias ativas (nome e descrição, sem acento): uma só -> lista de
-//   profissionais dela; várias ou nenhuma -> Serviços (home-cliente.html?busca=) já filtrada.
-// Textos do banco sempre por textContent. O card não pede nem mostra contato (telefone, WhatsApp).
-// DEPENDE DE: supabase-config.js, categorias.js (carregarCategorias, pintarSigla), foto-perfil.js (urlDaFoto),
-// sessao.js e navegacao.js (montarNavegacao) carregados antes deste arquivo.
+// Home de apresentação (US-037). Mostra até 3 profissionais reais no topo (os mais bem avaliados),
+// as categorias e uma busca. Sem profissional ou sem internet, fica o exemplo de ordem de serviço.
+// Se a busca bate com uma categoria só, vai direto para ela; senão abre Serviços já filtrada.
+// Os cards nunca mostram telefone nem WhatsApp.
 
 (function () {
     'use strict';
 
     const MAX_PROFISSIONAIS = 3;
 
-    // Categorias ativas (para a busca e para o nome/cor do serviço nos cards). null = ainda não carregou ou falhou.
+    // null enquanto não carregou (ou se falhou).
     let categoriasAtivas = null;
 
-    // "Elétrica" -> "eletrica": a busca não diferencia acento nem maiúscula (igual a cliente.js).
+    // A busca ignora acento e maiúscula: "Elétrica" -> "eletrica".
     function normalizar(texto) {
         return (texto || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
     }
@@ -36,8 +29,8 @@
         return Number(media).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
     }
 
-    // Maior nota primeiro (sem nota vai para o fim); empate: mais avaliações; depois o mais recente.
-    // O banco já ordena; ordenar aqui também garante a regra mesmo se a ordem da resposta mudar.
+    // Maior nota primeiro, depois mais avaliações, depois o mais recente. O banco já manda nessa
+    // ordem, mas ordenamos de novo por garantia.
     function compararProfissionais(a, b) {
         const notaA = a.media_notas == null ? -1 : Number(a.media_notas);
         const notaB = b.media_notas == null ? -1 : Number(b.media_notas);
@@ -76,7 +69,7 @@
                     link.href = 'profissionais.html?categoria=' + encodeURIComponent(categoria.slug);
                     const sigla = item.querySelector('.home-categoria-sigla');
                     sigla.textContent = categoria.sigla || iniciais(categoria.nome);
-                    pintarSigla(sigla, categoria.cor); // cor do banco + tinta legível (DEBT-016)
+                    pintarSigla(sigla, categoria.cor);
                     item.querySelector('.home-categoria-nome').textContent = categoria.nome;
                     lista.appendChild(item);
                 });
@@ -97,7 +90,7 @@
     async function lerProfissionais() {
         if (!supabaseClient) throw new Error('Cliente do Supabase indisponível.');
 
-        // Só o que o card mostra: nada de telefone nem WhatsApp.
+        // Só o que o card mostra, sem contato.
         const { data, error } = await supabaseClient
             .from('profissionais_publicos')
             .select('id, nome, cidade, bairro, categorias, media_notas, total_avaliacoes, foto_path, created_at')
@@ -156,7 +149,7 @@
         const exemplo = document.getElementById('hero-exemplo');
         try {
             const [profissionais, categorias] = await Promise.all([lerProfissionais(), promessaCategorias]);
-            if (profissionais.length === 0) return; // sem ninguém aprovado: fica o exemplo
+            if (profissionais.length === 0) return; // ninguém aprovado ainda: fica o exemplo
 
             const porSlug = mapaCategoriasPorSlug(categorias || []);
             const cards = profissionais.map((p) => montarCardProfissional(p, porSlug));
@@ -164,7 +157,6 @@
             vitrine.append(...cards);
         } catch (falha) {
             console.error('Erro ao carregar os profissionais da home:', falha);
-            // Fica a ordem de serviço de exemplo.
         } finally {
             vitrine.dataset.estado = 'pronto';
         }
@@ -176,7 +168,7 @@
         if (!busca) return 'home-cliente.html';
 
         const servicos = 'home-cliente.html?busca=' + encodeURIComponent(termo.trim());
-        if (!categoriasAtivas) return servicos; // sem a lista, Serviços filtra sozinha
+        if (!categoriasAtivas) return servicos; // sem a lista, a página de Serviços filtra
 
         const encontradas = categoriasAtivas.filter((c) => normalizar(c.nome + ' ' + (c.descricao || '')).includes(busca));
         return encontradas.length === 1
@@ -194,10 +186,8 @@
     }
 
     // ---------- Entrada das seções ----------
-    // Cada .revelar aparece com um fade curto quando entra na tela, uma vez só (home.css).
-    // O script do <head> do index.html já pôs .com-revelar no <html> (para não piscar); aqui o
-    // observador é ligado e o data-revelar avisa a rede de segurança de 3 s que deu certo.
-    // Quem pediu menos movimento, ou navegador sem IntersectionObserver, vê tudo de uma vez.
+    // Cada seção aparece com um fade curto quando chega na tela, uma vez só. Quem pediu menos
+    // movimento no sistema vê tudo de uma vez. Se este script falhar, em 3 s tudo aparece igual.
     function ligarRevelar() {
         const raiz = document.documentElement;
         const secoes = document.querySelectorAll('.revelar');
@@ -223,7 +213,7 @@
     document.addEventListener('DOMContentLoaded', () => {
         ligarRevelar();
 
-        // A home é pública: a sessão só muda o menu (js/telas/navegacao.js), nunca redireciona.
+        // A home é pública: o login só muda o menu.
         montarNavegacao();
 
         ligarBusca();

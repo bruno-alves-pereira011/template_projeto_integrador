@@ -1,27 +1,12 @@
 <!--
-  TELA: Redefinir senha (redefinir-senha.html) — US-011
-  OBJETIVO: Pedir o link de redefinição por e-mail e, ao abrir o link, criar a nova senha.
-  MODOS (decididos pelo js/telas/redefinir-senha.js):
-  - "pedir":    aberta pelo login. Formulário de e-mail (#form-pedir-link).
-  - "nova":     aberta pelo link do e-mail (#type=recovery). Formulário #form-nova-senha.
-  - "invalido": link expirado/usado (#error_code=...). Mensagem + formulário para pedir outro.
-  ELEMENTOS:
-  - #redefinir-titulo / #redefinir-subtitulo: textos do modo. #redefinir-verificando: enquanto lê o link.
-  - #redefinir-mensagem: avisos gerais (role="alert").
-  - #form-pedir-link: #email, #erro-email, #btn-pedir-link.
-  - #form-nova-senha: #nova-senha (+ checklist #regras-senha), #confirmar-senha (botões .btn-mostrar-senha com
-    data-alvo), #erro-nova-senha, #erro-confirmar-senha, #btn-salvar-senha.
-  - Scripts: Supabase CDN -> js/servicos/supabase-config.js -> js/servicos/senha.js -> js/telas/auth.js (utilitários)
-    -> js/telas/redefinir-senha.js.
-    Sem js/servicos/sessao.js: a página só usa a sessão de recuperação do link, e o login
-    depois da troca é feito em entrar.html.
+  Esqueci minha senha (US-011): pede o link por e-mail e, ao abrir o link, grava a nova senha.
 -->
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <!-- US-036: aplica o tema claro/escuro antes da pintura; precisa ser o primeiro script -->
+    <!-- Tema claro ou escuro: tem que ser o primeiro script, para a página não piscar -->
     <script src="js/servicos/tema.js"></script>
     <title>HelpMe - Redefinir senha</title>
 
@@ -40,7 +25,7 @@
         <header class="login-header">
             <a class="marca logo" href="index.html" aria-label="HelpMe, página inicial"><span class="marca-nome">helpme</span><span class="marca-ponto" aria-hidden="true">.</span></a>
             <button type="button" class="botao-tema" data-tema-botao aria-label="Mudar o tema" hidden></button>
-            <!-- tabindex="-1": o JS move o foco para o título quando o modo muda (leitor de tela anuncia). -->
+            <!-- Recebe o foco quando a tela muda, para o leitor de tela anunciar. -->
             <h1 id="redefinir-titulo" tabindex="-1">Esqueci minha senha</h1>
             <p id="redefinir-subtitulo">Informe o e-mail da sua conta e enviaremos um link para criar uma nova senha.</p>
         </header>
@@ -69,7 +54,7 @@
                     <input type="password" id="nova-senha" name="nova-senha" placeholder="Crie uma senha forte" minlength="8" maxlength="32" required autocomplete="new-password" aria-describedby="regras-senha erro-nova-senha">
                     <button type="button" class="btn-mostrar-senha" data-alvo="nova-senha" aria-controls="nova-senha" aria-pressed="false">Mostrar</button>
                 </div>
-                <!-- Mesma regra do cadastro (js/servicos/senha.js — SEC-001), atualizada enquanto digita. -->
+                <!-- A mesma regra do cadastro, marcando enquanto digita. -->
                 <ul id="regras-senha" class="regras-senha" aria-live="polite">
                     <li data-regra="tamanho">De 8 a 16 caracteres</li>
                     <li data-regra="minuscula">Uma letra minúscula</li>
@@ -97,20 +82,15 @@
         </footer>
     </main>
 
-    <!-- 0. Guarda o endereço do link ANTES do supabase-js limpar o #hash (ele faz isso ao abrir a sessão
-            de recuperação, e o download dos próximos scripts pode demorar mais que essa limpeza). -->
+    <!-- Guarda o endereço do link antes que o supabase-js o limpe. -->
     <script>
         window.HELPME_URL_INICIAL = { hash: window.location.hash, search: window.location.search };
     </script>
-    <!-- 1. Biblioteca oficial do Supabase -->
+    <!-- Scripts: a ordem importa. Primeiro o Supabase e a configuração, depois os serviços e, por último, a tela. -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
-    <!-- 2. Conexão (cria a global supabaseClient) -->
     <script src="js/servicos/supabase-config.js"></script>
-    <!-- 3. Regra de senha forte (avaliarSenha — SEC-001) -->
     <script src="js/servicos/senha.js"></script>
-    <!-- 4. Utilitários de mensagens/erros do Auth (window.HelpMeAuth) -->
     <script src="js/telas/auth.js"></script>
-    <!-- 5. Lógica desta tela -->
     <script src="js/telas/redefinir-senha.js"></script>
 
 </body>

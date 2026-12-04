@@ -1,9 +1,6 @@
 /*
-  HOME DE APRESENTAÇÃO (home.css) — US-037
-  OBJETIVO: o visual do index.html: hero com busca e profissionais reais, categorias, "Como funciona",
-  "Por que o HelpMe", chamada para profissionais, "Sobre nós" e rodapé.
-  A barra de topo é do topo.css. Só usa tokens do global.css (nenhuma cor solta), nos dois temas.
-  Design: docs/superpowers/specs/2026-12-03-redesign-salvia-design.md (5.6 a 5.8).
+  A home de apresentação (US-037), seção por seção. A barra de topo fica no topo.css.
+  O desenho está em docs/superpowers/specs/2026-12-03-redesign-salvia-design.md.
 */
 
 /* ---------- Base da página ---------- */
@@ -710,8 +707,8 @@
     }
 }
 
-/* ---------- Entrada das seções (home.js põe .com-revelar no <html> e .visivel em cada seção) ----------
-   Só com JS e só para quem não pediu menos movimento: sem isso, tudo aparece de uma vez. */
+/* ---------- Entrada das seções ----------
+   Só com JS e para quem não pediu menos movimento; senão tudo aparece de uma vez. */
 @media (prefers-reduced-motion: no-preference) {
     /* A transição fica só na entrada: esconder é instantâneo, para nada piscar ao carregar. */
     .com-revelar .revelar {

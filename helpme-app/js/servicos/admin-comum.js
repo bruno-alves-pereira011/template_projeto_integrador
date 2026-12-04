@@ -1,11 +1,9 @@
-// UTILITÁRIOS DA ÁREA ADMIN (admin-comum.js) — US-015
-// Usado por admin-analise.js e admin-profissional.js. Sem Supabase nem DOM próprio.
-// Global criada aqui (NÃO redeclarar): window.HelpMeAdmin.
+// Funções de apoio das telas do admin (US-015), sem banco e sem mexer na página.
 
 (function () {
     'use strict';
 
-    // Resultado da triagem (BR12). null = ainda sem triagem (US-016 não rodou para este cadastro).
+    // Resultado da triagem automática (BR12). null = o cadastro ainda não passou por ela.
     const TRIAGEM = {
         verde: { texto: 'Verde', classe: 'triagem-verde' },
         pendencia: { texto: 'Pendência', classe: 'triagem-pendencia' },
@@ -33,7 +31,7 @@
         return TRIAGEM[resultado] || TRIAGEM.sem;
     }
 
-    // "há 5 min", "há 3 h", "há 2 dias" (tempo na fila, FR17).
+    // Tempo na fila: "há 5 min", "há 2 dias" (FR17).
     function tempoDesde(iso, agora) {
         const inicio = new Date(iso).getTime();
         if (!iso || Number.isNaN(inicio)) return '';
@@ -51,7 +49,7 @@
         return data.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
     }
 
-    // Erros das funções do banco -> texto claro. Detalhe técnico fica no console.
+    // Traduz o erro do banco para uma frase clara; o detalhe técnico vai para o console.
     function traduzirErro(erro) {
         const codigo = (erro && erro.code) || '';
         const texto = ((erro && erro.message) || '').toLowerCase();
@@ -59,7 +57,7 @@
             return 'Sua conta não tem permissão de administrador para esta ação.';
         }
         if (codigo === '22023') {
-            // Mensagens de validação escritas em português na 004 (motivo, seleção vazia...).
+            // Essas o próprio banco já escreve em português (migration 004).
             return erro.message;
         }
         if (codigo === 'PGRST202') {
@@ -74,8 +72,7 @@
         return 'Não foi possível concluir agora. Tente novamente em instantes.';
     }
 
-    // "(11) 97777-0003" a partir de qualquer grafia (usa normalizarTelefone do telefone.js).
-    // Número fora do padrão volta como veio, para o admin ver o que foi digitado.
+    // Formata como "(11) 97777-0003". Se não der, mostra como foi digitado.
     function formatarTelefone(numero) {
         const d = typeof normalizarTelefone === 'function' ? normalizarTelefone(numero) : null;
         if (!d) return numero ? String(numero) : '';

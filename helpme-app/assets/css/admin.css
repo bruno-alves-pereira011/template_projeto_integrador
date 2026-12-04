@@ -1,9 +1,4 @@
-/*
-  ESTILO DA ÁREA ADMINISTRATIVA (admin.css) — EPIC-006
-  Usado pelas páginas admin*.html junto com global.css e dashboard.css.
-  Arquivo próprio para não mexer no dashboard.css das outras telas (o refactor/ui-polish,
-  DEBT-005, foi descartado por enquanto pelo PO em 2026-11-13).
-*/
+/* Telas do admin (EPIC-006), junto com global.css e dashboard.css. */
 
 /* Selo "Admin" ao lado do logo */
 .selo-admin {

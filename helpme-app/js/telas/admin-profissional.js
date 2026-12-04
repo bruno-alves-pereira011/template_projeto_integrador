@@ -1,13 +1,6 @@
-// DETALHE DO PROFISSIONAL PARA O ADMIN (admin-profissional.js) — US-015
-// DEPENDE DE (nesta ordem): CDN supabase-js -> supabase-config.js -> sessao.js -> admin-comum.js.
-// Fluxo:
-//   1. Lê ?id= (uuid). exigirSessao('admin').
-//   2. rpc('detalhe_profissional_admin'): perfil, última triagem e histórico (FR18).
-//   3. Aprovar / Recusar (motivo 10–500, BR16) via rpc('decidir_profissionais').
-//      'ignorado' = outro admin decidiu antes (critério 5): avisa e recarrega.
-//   4. US-019: aprovado -> Suspender (motivo 10–500); suspenso -> Reativar (motivo opcional),
-//      via rpc('alterar_suspensao'). Mesmo padrão: 'ignorado' avisa e recarrega.
-//   ?de=profissionais: veio da lista (admin-profissionais.html) — o "Voltar" e o menu apontam para ela.
+// Detalhe de um profissional para o admin: perfil, triagem e histórico (US-015, FR18).
+// Daqui o admin aprova, recusa, suspende ou reativa, sempre com motivo (BR16, US-019).
+// Se outro admin decidiu antes, a tela avisa e recarrega.
 
 (function () {
     'use strict';
@@ -23,9 +16,7 @@
     let decidindo = false;
 
 
-    // ==========================================
-    // ESTADOS E MENSAGENS
-    // ==========================================
+    // ---------- Estados e mensagens ----------
     function mostrarEstado(estado) {
         el('detalhe-carregando').hidden = estado !== 'carregando';
         el('detalhe-erro').hidden = estado !== 'erro';
@@ -46,7 +37,7 @@
         ['btn-aprovar', 'btn-recusar', 'btn-suspender', 'btn-reativar'].forEach((b) => { el(b).disabled = ativo; });
     }
 
-    // Veio da lista de profissionais: "Voltar" e o item ativo do menu apontam para ela.
+    // Se veio da lista de profissionais, o "Voltar" leva de volta a ela.
     function ajustarOrigem() {
         if (!veioDaLista) return;
         const voltar = el('link-voltar');
@@ -61,9 +52,7 @@
     }
 
 
-    // ==========================================
-    // CARREGAR E DESENHAR
-    // ==========================================
+    // ---------- Carregar e desenhar ----------
     async function carregar(manterMensagem) {
         if (!manterMensagem) mostrarMensagem('');
         mostrarEstado('carregando');
@@ -141,10 +130,9 @@
         checagens.forEach((c) => {
             const item = document.createElement('li');
             item.className = c.ok ? 'checagem-ok' : 'checagem-falhou';
-            // US-021: sinal de suspeita aparece como "Suspeita"; obrigatória como "Atenção".
             const prefixo = c.ok ? 'OK — ' : (c.tipo === 'suspeita' ? 'Suspeita — ' : 'Atenção — ');
             item.textContent = prefixo + (c.mensagem || c.codigo || '');
-            // Telefone repetido: link para comparar com o outro cadastro.
+            // Telefone repetido ganha um link para o outro cadastro.
             if (!c.ok && typeof c.outro_id === 'string' && c.outro_id) {
                 const link = document.createElement('a');
                 link.className = 'btn-link-admin';
@@ -182,9 +170,7 @@
     }
 
 
-    // ==========================================
-    // DECIDIR
-    // ==========================================
+    // ---------- Decidir ----------
     async function decidir(acao, motivo) {
         if (decidindo) return;
         definirDecidindo(true);
@@ -204,7 +190,7 @@
             } else if (linha && linha.situacao === 'recusado') {
                 mostrarMensagem('Profissional recusado. O motivo ficou registrado no histórico.', 'sucesso');
             } else {
-                // Outro admin decidiu antes (ou o cadastro mudou): avisa e recarrega (critério 5).
+                // Outro admin decidiu antes ou o cadastro mudou.
                 mostrarMensagem(`Nada foi alterado: ${(linha && linha.detalhe) || 'o cadastro mudou'}. A tela foi atualizada.`, 'aviso');
             }
             el('motivo').value = '';
@@ -218,9 +204,7 @@
         }
     }
 
-    // ==========================================
-    // SUSPENDER / REATIVAR (US-019)
-    // ==========================================
+    // ---------- Suspender / reativar (US-019) ----------
     async function alterarSuspensao(acao, motivo) {
         if (decidindo) return;
         definirDecidindo(true);

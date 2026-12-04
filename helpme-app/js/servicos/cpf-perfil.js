@@ -1,24 +1,14 @@
-// CPF NO PERFIL (cpf-perfil.js) — US-029
-// OBJETIVO: o mesmo bloco de CPF em "Meu perfil" (cliente) e "Completar perfil" (profissional):
-//   - conta com CPF: mostra só a versão mascarada ("***.456.789-**"), sem campo (BR35);
-//   - conta antiga sem CPF: mostra o campo para informar UMA vez (FR48); depois vira só leitura.
-// O banco é quem decide (migration 020): cpf_valido, índice único e trigger proteger_usuario.
-// DEPENDE DE: supabase-config.js (supabaseClient) e cpf.js (normalizarCpf, cpfValido, formatarCpf).
-// API PÚBLICA (globais): resumoDoErro(erro), montarCpfDoPerfil(opcoes).
-//
-// PRIVACIDADE: nunca registre no console o objeto de erro do banco inteiro. O campo `details` do
-// PostgREST traz a linha recusada ("Key (cpf)=(...)", "Failing row contains (..., cpf, telefone)"),
-// ou seja, CPF e telefone. Registre resumoDoErro(erro).
+// O bloco de CPF das telas de perfil (US-029). Quem já tem CPF vê só a versão mascarada
+// (BR35); conta antiga sem CPF pode informar uma vez (FR48).
+// Cuidado: não jogue o erro inteiro do banco no console. Ele traz a linha recusada, com CPF e
+// telefone. Use resumoDoErro(erro).
 
-// Só o que identifica o erro, sem os dados da linha.
 function resumoDoErro(erro) {
     if (!erro || typeof erro !== 'object') return erro;
     return { code: erro.code, message: erro.message, status: erro.status };
 }
 
 
-// opcoes = { grupoLeitura, valorLeitura, grupoCampo, campo, idErro }
-// Devolve { carregar(), lerParaSalvar(), tratarErroDoBanco(erro), mostrarErro(texto) }.
 function montarCpfDoPerfil(opcoes) {
     const { grupoLeitura, valorLeitura, grupoCampo, campo, idErro } = opcoes;
     const paragrafoErro = document.getElementById(idErro);
@@ -31,7 +21,6 @@ function montarCpfDoPerfil(opcoes) {
         else campo.removeAttribute('aria-invalid');
     }
 
-    // Máscara enquanto digita.
     campo.addEventListener('input', () => {
         campo.value = formatarCpf(campo.value);
     });
@@ -42,8 +31,7 @@ function montarCpfDoPerfil(opcoes) {
         grupoCampo.hidden = true;
     }
 
-    // Lê o CPF mascarado do dono. Se o banco ainda não tem a migration 020 (ou falhou), o bloco some
-    // e o resto da tela continua funcionando. Nunca lança.
+    // Se não der para ler o CPF, o bloco some e o resto da tela segue normal.
     async function carregar() {
         try {
             const { data, error } = await supabaseClient.rpc('meu_cpf_mascarado');
@@ -61,10 +49,7 @@ function montarCpfDoPerfil(opcoes) {
         }
     }
 
-    // O que gravar junto com o perfil:
-    //   ''     nada (a conta já tem CPF, ou a conta antiga deixou o campo vazio: aqui ele é opcional);
-    //   string o CPF só com dígitos;
-    //   null   CPF digitado e inválido (o erro já está no campo; quem chama não deve salvar).
+    // '' = não grava nada; os dígitos = grava; null = CPF inválido, não salve.
     function lerParaSalvar() {
         if (!pede) return '';
         const cpf = normalizarCpf(campo.value);
@@ -80,8 +65,7 @@ function montarCpfDoPerfil(opcoes) {
         return cpf;
     }
 
-    // Erro do banco ao gravar o CPF -> texto no campo. Devolve true se era erro de CPF (já tratado).
-    // Os códigos vêm da migration 020: índice único (23505), check (23514), trigger (22023).
+    // Mostra no campo o erro de CPF vindo do banco (repetido, inválido...). Devolve true se tratou.
     function tratarErroDoBanco(erro) {
         const codigo = erro && erro.code;
         const texto = ((erro && erro.message) || '').toLowerCase();

@@ -1,21 +1,17 @@
-// CHAT DA CONTRATAÇÃO (chat.js) — US-010 / FR14, BR08, NFR07 (decisão D9)
-// DEPENDE DE (nesta ordem): CDN supabase-js -> js/servicos/supabase-config.js -> js/servicos/sessao.js -> js/servicos/contratacao-comum.js.
-// Fluxo:
-//   1. exigirSessao() + ?id=. Não é parte (ou não existe): "não encontrada".
-//   2. Assina o Realtime de mensagens ANTES de ler o histórico: ao conectar, relê o histórico, e o que
-//      chegar pelos dois caminhos é ignorado pelo id. Assim nenhuma mensagem cai no intervalo.
-//   3. Envio só em 'solicitada'/'aceita' (BR08). Se o status mudar, o campo acompanha.
-//   4. Ao voltar para a aba, relê tudo: no celular o WebSocket cai em segundo plano.
-// SEGURANÇA: o banco decide quem lê e quem escreve (RLS de `mensagens`) e o tamanho (check). As
-// validações daqui são só para responder rápido. O conteúdo vai sempre por textContent, nunca como HTML.
+// Chat da contratação (US-010, D9).
+// Primeiro liga o tempo real e só depois lê o histórico, para nenhuma mensagem se perder no
+// meio; as repetidas são descartadas pelo id. Ao voltar para a aba relê tudo, porque no celular
+// a conexão cai em segundo plano.
+// Só dá para escrever enquanto a contratação está solicitada ou aceita (BR08). Quem garante
+// isso é o banco; aqui é só para a tela responder rápido.
 
 (function () {
     'use strict';
 
-    const LIMITE_CARACTERES = 1000; // mesmo limite do check de mensagens.conteudo (NFR07)
+    const LIMITE_CARACTERES = 1000; // o mesmo limite do banco (NFR07)
     const COLUNAS_MENSAGEM = 'id, contratacao_id, autor_id, conteudo, created_at';
     const STATUS_COM_ENVIO = ['solicitada', 'aceita'];
-    const FOLGA_ROLAGEM = 60; // px: "perto do fim" para seguir as mensagens novas
+    const FOLGA_ROLAGEM = 60; // px do fim em que a tela ainda acompanha as mensagens novas
 
     const TEXTO_ENCERRADO = {
         recusada: 'Esta contratação foi recusada. O histórico continua disponível, mas não é possível enviar mensagens.',
@@ -34,8 +30,8 @@
     let contratacao = null;
     let nomeOutraParte = '';
     let enviando = false;
-    let consultaAtual = 0;   // carga da tela (carregar)
-    let atualizacaoAtual = 0; // atualização em segundo plano: contador próprio para não cancelar a carga
+    let consultaAtual = 0;
+    let atualizacaoAtual = 0; // separado, para a atualização não cancelar a carga da tela
     let assinada = false;
 
     function mostrarEstado(estado) {
@@ -54,7 +50,7 @@
         return Boolean(contratacao) && STATUS_COM_ENVIO.includes(contratacao.status);
     }
 
-    // Conta como o banco (char_length): um emoji vale 1, não 2 como em String.length.
+    // Conta igual ao banco: um emoji vale 1, não 2.
     function tamanhoDoTexto() {
         return Array.from(campo.value.trim()).length;
     }
@@ -108,8 +104,8 @@
         lista.scrollTop = lista.scrollHeight;
     }
 
-    // Insere na posição cronológica, sem refazer a lista (o leitor de tela anuncia só a mensagem nova).
-    // Quem está lendo mensagens antigas não é puxado para baixo, a não ser pela própria mensagem.
+    // Encaixa a mensagem no lugar certo sem refazer a lista, assim o leitor de tela anuncia só a nova.
+    // Quem está lendo mensagens antigas não é puxado para baixo.
     function adicionarMensagem(m) {
         const chave = String(m.id);
         if (idsExibidos.has(chave)) return;
@@ -149,7 +145,7 @@
         el('chat-encerrado').textContent = encerrado;
         el('chat-encerrado').hidden = !encerrado;
 
-        // O profissional só tem tela de detalhe depois do aceite; antes, volta para a lista.
+        // Antes do aceite o profissional não tem tela de detalhe, então volta para a lista.
         const temDetalhe = papel === 'cliente' || c.status === 'aceita' || c.status === 'concluida';
         el('link-voltar').href = temDetalhe ? paginaDaContratacao(c) : PAGINA_CONTRATACOES;
 
@@ -160,7 +156,7 @@
         return c.cliente_id === uid ? 'cliente' : 'profissional';
     }
 
-    // Atualização em segundo plano: se falhar, a conversa na tela continua e só o console registra.
+    // Se a atualização falhar, a conversa na tela continua como está.
     async function atualizar() {
         const minhaAtualizacao = ++atualizacaoAtual;
 
@@ -206,7 +202,7 @@
             const papel = papelNa(c);
             nomeOutraParte = papel === 'cliente' ? 'Profissional' : 'Cliente';
 
-            // Nome da outra parte. Se falhar, a conversa continua com o rótulo genérico.
+            // Sem o nome da outra parte, fica o rótulo genérico.
             try {
                 const contato = await buscarContatoContraparte(c.id);
                 if (contato && contato.nome) nomeOutraParte = contato.nome;
@@ -242,7 +238,7 @@
             return 'Sem conexão com o servidor. Sua mensagem não foi enviada; tente de novo.';
         }
         if (falha && falha.code === '42501') {
-            return 'Esta conversa foi encerrada e sua mensagem não foi enviada.'; // RLS: status mudou (BR08)
+            return 'Esta conversa foi encerrada e sua mensagem não foi enviada.'; // a contratação terminou (BR08)
         }
         return 'Não foi possível enviar a mensagem. Tente novamente.';
     }
@@ -279,7 +275,7 @@
         if (podeEnviar()) campo.focus();
     }
 
-    // No teclado físico, Enter envia e Shift+Enter quebra a linha. No toque, Enter quebra a linha.
+    // No computador, Enter envia e Shift+Enter pula linha. No celular, Enter pula linha.
     function aoTeclar(evento) {
         if (evento.key !== 'Enter' || evento.shiftKey || evento.isComposing) return;
         if (window.matchMedia('(pointer: coarse)').matches) return;
@@ -293,9 +289,9 @@
 
         try {
             const sessao = await exigirSessao();
-            if (!sessao) return; // já redirecionou para o login
+            if (!sessao) return; // já redirecionou
             uid = sessao.user.id;
-            // "Voltar para o início" (DEBT-013): mesma regra do login; o profissional vai ao painel dele.
+            // "Voltar para o início" leva cada um para a sua página inicial (DEBT-013).
             document.getElementById('link-inicio').href = destinoDoPapel(sessao, null);
         } catch (falha) {
             console.error('Erro ao verificar a sessão:', falha);

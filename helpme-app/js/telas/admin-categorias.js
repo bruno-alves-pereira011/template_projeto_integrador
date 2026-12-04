@@ -1,12 +1,6 @@
-// GESTÃO DE CATEGORIAS (admin-categorias.js) — US-018
-// DEPENDE DE (nesta ordem): CDN supabase-js -> supabase-config.js -> sessao.js -> admin-comum.js.
-// Fluxo:
-//   1. exigirSessao('admin').
-//   2. Lê todas as categorias (ativas e inativas) direto da tabela 'categorias'.
-//   3. Cria (insert) e edita (update) pelo formulário; desativa/reativa (update de 'ativa').
-//      Não existe apagar (BR20). O banco confere tudo de novo (013): só admin escreve,
-//      slug único, formatos de slug, sigla e cor.
-// SEGURANÇA: textos do banco só com textContent. Update que volta sem linha = o RLS barrou.
+// Gestão de categorias pelo admin (US-018): criar, editar, desativar e reativar.
+// Não existe apagar (BR20), porque os profissionais continuam ligados à categoria.
+// O banco confere tudo de novo; se uma edição volta sem linha, foi o RLS que barrou.
 
 (function () {
     'use strict';
@@ -22,10 +16,10 @@
 
     let categorias = [];
     let editandoId = null;   // null = criando
-    let slugManual = false;  // o admin mexeu no slug? então o nome não o sobrescreve
+    let slugManual = false;  // se o admin mexeu no slug, o nome para de mudá-lo
     let ocupado = false;
 
-    // ---------- utilidades ----------
+    // ---------- Utilidades ----------
 
     // "Ar-Condicionado & Refrigeração" -> "ar-condicionado-refrigeracao"
     function slugificar(texto) {
@@ -65,7 +59,7 @@
         el('form-mensagem').hidden = true;
     }
 
-    // Erros do banco em texto para o admin. Devolve { campo, texto } (campo null = mensagem geral).
+    // Traduz o erro do banco e diz em qual campo mostrar (null = aviso geral).
     function traduzirErroBanco(erro) {
         const codigo = (erro && erro.code) || '';
         const texto = ((erro && erro.message) || '').toLowerCase();
@@ -88,7 +82,7 @@
         return { campo: null, texto: 'Não foi possível salvar agora. Tente novamente.' };
     }
 
-    // ---------- lista ----------
+    // ---------- Lista ----------
 
     function desenhar() {
         const lista = el('lista-categorias');
@@ -151,7 +145,7 @@
         }
     }
 
-    // ---------- formulário ----------
+    // ---------- Formulário ----------
 
     function modoCriar() {
         editandoId = null;
@@ -201,7 +195,7 @@
         };
     }
 
-    // Mesmas regras do banco (013). Devolve o primeiro campo inválido ou null.
+    // As mesmas regras do banco, para avisar antes de enviar.
     function validar(d) {
         let primeiro = null;
         const falhar = (campo, texto) => { erroCampo(campo, texto); if (!primeiro) primeiro = el(campo); };
@@ -295,7 +289,7 @@
         }
     }
 
-    // ---------- início ----------
+    // ---------- Início ----------
 
     async function iniciar() {
         mostrarEstado('carregando');
