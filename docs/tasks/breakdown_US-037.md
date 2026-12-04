@@ -80,6 +80,8 @@ Os testes de cada task entram junto com ela, em `supabase/testes/us037_home.mjs`
 | `debt015_telas.mjs` | 12/12 |
 | `contratacao_telas.mjs` | Fica com o PO (`HELPME_SENHA`); ajustado para `entrar.html` e com a sintaxe conferida |
 
+- 2026-12-04: `.vscode/settings.json` passa a abrir o Live Preview em `/helpme-app/index.html` (a home). O Live Preview serve em `http://127.0.0.1:3000`; no Supabase Auth a Site URL estava no padrão `http://localhost:3000` e as Redirect URLs vazias (print do Lucas): o Lucas vai ajustar para `http://127.0.0.1:3000/helpme-app/index.html` e liberar `entrar.html` e `redefinir-senha.html`.
+
 ## Code Review (/code-review ScrumAIDev, 2026-12-04)
 
 Revisor: agente de IA (Claude), o mesmo que implementou. Não substitui o reviewer humano do DoD.
