@@ -332,30 +332,35 @@ textarea:focus {
 }
 
 /* ==========================================
-   LOGO (ícone verde + nome)
+   MARCA "helpme." (D13): palavra em Bricolage 800, cor da tinta, ponto terracota.
+   O ícone (favicon e atalho) é o "h" com o ponto, em assets/img/icone.svg.
    ========================================== */
-.logo {
+.marca {
     display: inline-flex;
     align-items: center;
-    gap: 0.6rem;
+    min-height: 44px;   /* alvo de toque (NFR04) */
     font-family: var(--fonte-titulo);
-    font-size: 1.2rem;
-    font-weight: 700;
-    color: var(--cor-primaria-escura);
-}
-
-.logo:hover {
+    font-size: 1.5rem;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 1;
+    color: var(--cor-texto);
     text-decoration: none;
 }
 
-.logo-icone {
-    display: grid;
-    place-items: center;
-    width: 34px;
-    height: 34px;
-    border-radius: var(--raio);
-    background: var(--cor-primaria);
-    color: var(--cor-sobre-primaria);
+.marca:hover {
+    text-decoration: none;
+    color: var(--cor-texto);
+}
+
+.marca-ponto {
+    color: var(--cor-apoio);
+}
+
+.marca-linha {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
 }
 
 [hidden] {

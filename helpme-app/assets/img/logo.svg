@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 152 42" width="152" height="42">
+  <title>helpme.</title>
+  <g fill="none" stroke="#22211e" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M6 4v30M6 21.5c0-5 3.5-8.2 8-8.2s8 3.2 8 8.2V34"/>
+    <path d="M30 23.5h19a9.5 9.5 0 1 0-2.6 6.6"/>
+    <path d="M58 4v30"/>
+    <path d="M67 14v24M67 23.5a9 9 0 1 1 0 .1"/>
+    <path d="M90 34V14M90 21c0-4.5 3-7.5 6.6-7.5s6.6 3 6.6 7.5v13M103.2 21c0-4.5 3-7.5 6.6-7.5s6.6 3 6.6 7.5v13"/>
+    <path d="M125 23.5h19a9.5 9.5 0 1 0-2.6 6.6"/>
+  </g>
+  <path fill="#b0502a" d="M148.5 31a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0Z"/>
+</svg>
