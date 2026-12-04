@@ -223,7 +223,7 @@ Use `Spec`, `Contract` e `BDD` para rastrear os artefatos tecnicos quando a User
 - [x] EPIC-003 — conta e acesso
 - [x] EPIC-004 — contratacao no app + chat (Fluxo 3)
 - [x] EPIC-006 — administracao e aprovacao (US-013 a US-021)
-- [ ] EPIC-007 — conta do cliente: US-012 Done; US-011 em Review (Redirect URL e teste com e-mail real)
+- [ ] EPIC-007 — conta do cliente: US-012 Done; US-011 em Review (Redirect URL configurada e teste com e-mail real feito em 04/12; falta o aceite do PO)
 - [ ] DEBT-001 e DEBT-002
 
 ### Ordem de execucao recomendada (revisao de 2026-10-16, aprovada pelo PO)

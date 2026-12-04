@@ -81,6 +81,7 @@ Os testes de cada task entram junto com ela, em `supabase/testes/us037_home.mjs`
 | `contratacao_telas.mjs` | Fica com o PO (`HELPME_SENHA`); ajustado para `entrar.html` e com a sintaxe conferida |
 
 - 2026-12-04: `.vscode/settings.json` passa a abrir o Live Preview em `/helpme-app/index.html` (a home). O Live Preview serve em `http://127.0.0.1:3000`; no Supabase Auth a Site URL estava no padrão `http://localhost:3000` e as Redirect URLs vazias (print do Lucas): o Lucas vai ajustar para `http://127.0.0.1:3000/helpme-app/index.html` e liberar `entrar.html` e `redefinir-senha.html`.
+- 2026-12-04, Critério 9 (parcial): Site URL `http://127.0.0.1:3000/helpme-app/index.html` e Redirect URLs com `http://127.0.0.1:3000/helpme-app/entrar.html` e `.../redefinir-senha.html` (endereço do Live Preview), configurados pelo Lucas em 04/12. Antes, a Site URL era o padrão `http://localhost:3000` e não havia Redirect URLs. Confirmação de e-mail ligada (A06, `docs/assumptions.md`). Recuperação de senha testada com e-mail real (ok). Falta o teste do cadastro com a confirmação ligada (link deve abrir `entrar.html?confirmado=1`).
 
 ## Code Review (/code-review ScrumAIDev, 2026-12-04)
 

@@ -78,6 +78,7 @@ Aplicável (`Behavior change` = YES).
 #### [TASK-004] Configurar URL de retorno no Supabase (equipe)
 - **Estimativa:** 0,25 h
 - **Critério de conclusão:** URL de `redefinir-senha.html` (local e publicada) em Authentication → URL Configuration → Redirect URLs.
+- **Status:** Done em 2026-12-04 (local). Site URL `http://127.0.0.1:3000/helpme-app/index.html` e Redirect URLs com `http://127.0.0.1:3000/helpme-app/entrar.html` e `.../redefinir-senha.html` (endereço do Live Preview), configurados pelo Lucas em 04/12. Antes, a Site URL era o padrão `http://localhost:3000` e não havia Redirect URLs. Teste com e-mail real: "Esqueci minha senha" → e-mail chegou → o link abriu `redefinir-senha.html` → senha trocada. Quando o app for publicado, incluir também o endereço publicado.
 
 ### Testing Tasks
 

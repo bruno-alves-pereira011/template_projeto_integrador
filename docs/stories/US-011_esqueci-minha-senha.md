@@ -155,6 +155,8 @@ Ver `docs/requirements/helpme-mvp-marco2.md` (rev. 3) (Key Decisions) e `docs/di
 - 2026-11-13: implementada em `feat/US-011-esqueci-senha` (breakdown e roteiro RS-01 a RS-11 em `docs/tasks/breakdown_US-011.md`). Testes de tela no Edge (Playwright): 32/32 verificacoes. Rede real no pedido para e-mail inexistente; link de recuperacao, 429, erro de envio, `same_password` e sessao perdida com respostas do Auth simuladas. **Pendente:** TASK-004 (URL de `redefinir-senha.html` nas Redirect URLs do Supabase) e RS-04/05/07/08 com e-mail real.
 - 2026-11-26: a banca de revisao achou o codigo fora da pilha que vai subir (a branch antiga usa `js/auth.js`, anterior ao DEBT-009). Portada para `feat/US-011-redefinir-senha`, sobre o DEBT-010: `js/telas/auth.js`, `js/telas/redefinir-senha.js` e `js/servicos/supabase-config.js`. A branch `feat/US-011-esqueci-senha` fica substituida (nao mesclar). Mesmas pendencias da TASK-004.
 
+- 2026-12-04: TASK-004 feita (URL de retorno no Supabase Auth, pelo Lucas, junto com a US-037) e fluxo testado com e-mail real: o link abriu `redefinir-senha.html` e a senha foi trocada. Era a pendência que segurava a story em Review desde a Sprint 03. Para o Done falta a revisão e o aceite do PO.
+
 ---
 
 ## Definition of Done Checklist

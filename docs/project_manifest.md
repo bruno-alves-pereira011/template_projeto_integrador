@@ -93,7 +93,7 @@ Após o primeiro /sprint-planning de um projeto derivado, atualizar este manifes
   - Dívidas abertas: DEBT-001 e DEBT-002 (DoD do Marco 2) e os itens 5 a 19 da banca do DEBT-010.
 - **EPIC-009 — Reformulação visual (D13, Sálvia & Terracota):**
   - US-036 (base visual) está na `main` desde 03/12 (PR #123 com as TASK-001 a 003 e PR #124 com a barra de topo e o `DESIGN.md`). Status Review: os dois merges foram feitos pelo Lucas, então o DoD ainda pede revisão de outra pessoa, o `contratacao_telas.mjs` com `HELPME_SENHA` e o aceite do PO registrado no PR.
-  - US-037 (home de apresentação no `index.html` e **login em `entrar.html`**) está pronta em `feat/US-037-home-apresentacao` (5 commits sobre a `main`). Contada na Sprint 06. Falta abrir o PR e o passo do PO no Supabase Auth (Redirect URLs com `entrar.html`).
+  - US-037 (home de apresentação no `index.html` e **login em `entrar.html`**) está pronta em `feat/US-037-home-apresentacao` (5 commits sobre a `main`). Contada na Sprint 06. PR aberto. Supabase Auth configurado pelo Lucas em 04/12 (Site URL e Redirect URLs com o endereço do Live Preview; confirmação de e-mail ligada, A06); falta testar o link de confirmação do cadastro e a revisão humana do PR.
   - Próximas: US-038 a US-041 (Sprint 06).
 - **Banco (Supabase `btjjbtjxcbvswgezpwgc`):** migrations 001 a 021 aplicadas pelo PO (a `021_avaliacoes_so_logado` é do DEBT-015, conforme o backlog). DDL e escrita no banco são sempre do PO. Próxima migration: `022_favoritos.sql` (US-027). O EPIC-009 não tem migration.
 - **Testes:** scripts Node em `supabase/testes/*.mjs` (lista e comandos em `docs/context.md`, seção 2.3) e roteiros SQL em `supabase/testes/*.sql`. Os que entram no banco real pedem a senha em `HELPME_SENHA`.
@@ -106,7 +106,7 @@ Após o primeiro /sprint-planning de um projeto derivado, atualizar este manifes
 Ao continuar em outro computador: `git fetch --all --prune`, conferir `git status` e seguir pela lista abaixo. O que está só na máquina local (capturas temporárias, textos de PR) não vale como registro: o que importa fica neste manifesto, nas stories e nos breakdowns.
 
 - **Próximo passo sugerido:**
-  1. Abrir o PR da US-037 (base `main`); o texto está pronto no fim de `docs/tasks/breakdown_US-037.md` (seção "Pull Request"). Pedir ao PO o passo das Redirect URLs com `entrar.html`.
+  1. US-037: testar o cadastro com a confirmação ligada (o link do e-mail deve abrir `entrar.html?confirmado=1`) e conseguir a revisão humana do PR. US-011: só falta o aceite do PO (URL de retorno e teste com e-mail real feitos em 04/12).
   2. Revisão cruzada das entregas em Review da Sprint 05 (inclusive US-036) antes de 07/12.
   3. `/sprint-retrospective` da Sprint 05 (fim em 08/12).
   4. `/sprint-planning` da Sprint 06: US-037 (já pronta), US-038 a US-041, US-027, US-030 e US-031.
