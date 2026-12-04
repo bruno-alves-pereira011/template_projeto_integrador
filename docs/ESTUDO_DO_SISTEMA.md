@@ -927,6 +927,45 @@ Navegador diferente: `NAVEGADOR=<caminho do executável>`. Capturas de tela: `CA
 3. Retrospectiva da Sprint 05 e planejamento da Sprint 06 (US-038 a US-041, US-027, US-030, US-031).
 4. DEBT-001 (README com rastreabilidade HU × tela × tabela) e DEBT-002 (revisão final independente), que fecham o DoD do Marco 2.
 
+### 18.1 Melhorias futuras (fora do escopo atual)
+
+Itens que os documentos de discovery e de requisitos deixaram como "depois" ou "fora do escopo". Nenhum está
+priorizado ainda.
+
+| Área | Melhoria | De onde vem |
+|---|---|---|
+| Confiança | Sinais pós-aprovação: muitas recusas ou cancelamentos, nota baixa e denúncias levam o profissional de volta à revisão | Discovery Marco 2 (Nível C) |
+| Confiança | Verificação de identidade com documento e selfie em bucket privado | Discovery Marco 2 (Nível B) |
+| Confiança | Moderação e denúncia de avaliações; o profissional responder a uma avaliação | Requisitos Marco 3 |
+| Contratação | Pagamento simulado; contraproposta do cliente; o profissional avaliar o cliente | Requisitos Marco 2 e 3 |
+| Contratação | Valor dos orçamentos no painel e nos indicadores do admin | Requisitos Marco 3 |
+| Segurança | Proteção contra senha vazada; moderação de foto pelo admin; "CPF repetido" como sinal da triagem | Requisitos cadastro seguro |
+| Favoritos | Notificações, listas com nome, coração nos cards e filtros | Requisitos favoritos |
+| Operação | Aprovação automática total dos cadastros verdes (hoje um humano aprova em lote) | Discovery Marco 2 |
+| Produto | Definir a região de lançamento e entrar com usuários reais | `PRODUCT.md` |
+| Engenharia | Deploy de teste publicado, CI rodando os testes em cada PR e aplicação das migrations por ferramenta | Requisitos Marco 2 e `context.md` |
+
+### 18.2 Versionamento
+
+**Como é hoje:**
+
+| O quê | Como é versionado |
+|---|---|
+| Código e documentação | Git + GitHub. Branches curtas (`feat/`, `fix/`, `refactor/`, `docs/`), nunca commit direto na `main`, PR com revisão de outra pessoa, commits citando a story (`[US-037]`). |
+| Banco de dados | Migrations numeradas e incrementais (`001` a `021`; a próxima é a `022_favoritos.sql`). Cada uma se confere ao ser aplicada e tem roteiro de teste. A `001` nunca é reaplicada (D7). |
+| Biblioteca externa | supabase-js fixada na versão `2.120.0` com hash SRI, igual nas 21 páginas (DEBT-007). Para trocar: baixar, gerar o hash e trocar em todas as páginas de uma vez. |
+| Decisões e regras | Decisões numeradas (D1 a D13), requisitos com revisão (rev. 2, rev. 3) e registro de mudanças de governança. |
+| Planejamento | Sprints numeradas, stories `US-XXX`, dívidas `DEBT-XXX` e issues do GitHub. |
+
+**Ainda não existe:** tags, releases nem changelog do produto.
+
+**Proposta (a decidir com a equipe):**
+
+- Versão semântica com tag no Git em cada entrega: `v1.0.0` no fechamento do Marco 2 e `v2.0.0` no Marco 3; `MINOR` para funcionalidade nova e `PATCH` para correção.
+- Um `CHANGELOG.md` com o que entrou em cada versão, ligado às stories e às migrations.
+- Cada versão registra a última migration aplicada (ex.: "v2.0.0 exige o banco até a 022").
+- CI no GitHub rodando os testes `.mjs` em cada PR.
+
 ---
 
 ## 19. Roteiro de apresentação
