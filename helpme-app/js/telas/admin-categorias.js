@@ -106,7 +106,7 @@
 
             const sigla = card.querySelector('.sigla-categoria');
             sigla.textContent = c.sigla;
-            if (COR.test(c.cor || '')) sigla.style.backgroundColor = c.cor;
+            pintarSigla(sigla, c.cor); // mesma tinta das telas públicas (DEBT-016)
 
             card.querySelector('.card-categoria-nome').textContent = c.nome;
             card.querySelector('.card-categoria-slug').textContent = `/${c.slug} · cor ${c.cor}`;

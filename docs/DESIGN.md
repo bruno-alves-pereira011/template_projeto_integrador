@@ -167,6 +167,8 @@ Esmeralda e laranja sobre papel branco e tinta quase preta, com cinzas neutros (
 
 **The Text-Tells-State Rule.** Selos, etapas e carimbos têm o estado escrito; a cor só reforça.
 
+**The Category Ink Rule.** A cor de cada categoria vem do banco e o admin escolhe qualquer uma; a sigla sobre ela nunca tem cor fixa. `pintarSigla()` (`js/servicos/categorias.js`) escolhe branco ou Tinta, o que der mais contraste (DEBT-016).
+
 ## Typography
 
 **Display Font:** Plus Jakarta Sans (com system-ui)
@@ -221,7 +223,7 @@ Cantos suavemente arredondados: 8px em botões e campos, 12px em itens internos 
 - **Hover / Focus / Active:** primário escurece, urgente clareia, contorno ganha borda verde; foco com contorno visível; pressionado desce 1px e a sombra encolhe; desabilitado fica com 60% de opacidade e sem sombra.
 
 ### Chips
-- **Style:** fundo Verde Esmeralda Claro, contorno #a7f3d0, texto Verde Esmeralda Escuro, sigla redonda na cor da categoria (vinda do banco) e, no perfil, um visto verde no fim.
+- **Style:** fundo Verde Esmeralda Claro, contorno #a7f3d0, texto Verde Esmeralda Escuro, sigla redonda na cor da categoria (vinda do banco, com a tinta escolhida por `pintarSigla()`) e, no perfil, um visto verde no fim.
 - **State:** são informativos, sem estado de seleção.
 
 ### Cards / Containers
@@ -261,6 +263,7 @@ Faixa em degradê Verde Esmeralda Escuro → Verde Esmeralda, avatar das iniciai
 
 ### Don't:
 - **Don't** pôr texto branco sobre o laranja (3,56:1).
+- **Don't** fixar a cor do texto de uma sigla de categoria: use `pintarSigla()`.
 - **Don't** usar sombra dura sem desfoque nem `backdrop-filter` como enfeite.
 - **Don't** usar a Via Amarela fora do bloco de orçamento.
 - **Don't** criar uma segunda família de fonte.
