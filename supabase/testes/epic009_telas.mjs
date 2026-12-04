@@ -101,6 +101,39 @@ try {
     check('T04', 'nenhuma referência a Plus Jakarta no HTML', sem.jakarta.length === 0, sem.jakarta.join(' '));
     const svg = existsSync(join(APP, 'assets', 'img', 'icone.svg')) ? readFileSync(join(APP, 'assets', 'img', 'icone.svg'), 'utf8') : '';
     check('T05', 'icone.svg existe e é desenhado em caminho (sem <text)', svg.includes('<path') && !svg.includes('<text'), svg ? 'tem <text' : 'arquivo ausente');
+
+    // ===== Tema claro/escuro (Task 3) =====
+    // Grava o tema no instante em que o <body> aparece: se já estiver lá, foi aplicado no <head> (sem piscar).
+    await cdp('Page.addScriptToEvaluateOnNewDocument', { source: `new MutationObserver((_, o) => {
+        if (document.body) { window.__temaNoBody = document.documentElement.dataset.tema || null; o.disconnect(); }
+    }).observe(document, { childList: true, subtree: true });` });
+    const sistema = (escuro) => cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: escuro ? 'dark' : 'light' }] });
+    const limpar = async () => { await abrir('index.html', 'true'); await js('localStorage.clear()'); };
+
+    await sistema(true); await limpar();
+    const t6 = [];
+    for (const p of ['index.html', 'home-cliente.html']) { await abrir(p, 'true'); t6.push(await js('window.__temaNoBody')); }
+    check('T06', 'sem escolha salva, segue o sistema (escuro) já no <head>', t6.every((t) => t === 'escuro'), JSON.stringify(t6));
+
+    await js(`localStorage.setItem('helpme-tema', 'azul')`);
+    await sistema(false);
+    await abrir('index.html', 'true');
+    const t7 = await js('document.documentElement.dataset.tema');
+    check('T07', 'valor salvo inválido: segue o sistema, sem exceção', t7 === 'claro' && excecoes.length === 0, `${t7} | ${excecoes.join(' | ')}`);
+
+    await limpar(); await abrir('index.html', `!!document.querySelector('[data-tema-botao][aria-label]')`);
+    const antes = await js(`({ tema: document.documentElement.dataset.tema, rotulo: document.querySelector('[data-tema-botao]')?.getAttribute('aria-label') })`);
+    await js(`document.querySelector('[data-tema-botao]')?.click()`);
+    const depois = await js(`({ tema: document.documentElement.dataset.tema, rotulo: document.querySelector('[data-tema-botao]')?.getAttribute('aria-label'),
+        pressionado: document.querySelector('[data-tema-botao]')?.getAttribute('aria-pressed'), salvo: localStorage.getItem('helpme-tema') })`);
+    await abrir('cadastro.html', 'true');
+    const outra = await js('document.documentElement.dataset.tema');
+    check('T08', 'botão troca o tema, o rótulo e salva; vale na próxima tela',
+        antes.tema === 'claro' && antes.rotulo === 'Mudar para o tema escuro' && depois.tema === 'escuro' && depois.rotulo === 'Mudar para o tema claro'
+        && depois.pressionado === 'true' && depois.salvo === 'escuro' && outra === 'escuro', JSON.stringify({ antes, depois, outra }));
+    const fundo = await js('getComputedStyle(document.body).backgroundColor');
+    check('T08b', 'fundo do body no escuro é #171815', fundo === 'rgb(23, 24, 21)', fundo);
+    await limpar(); await sistema(false);
 } finally {
     console.log(`
 ${passou} passaram, ${falhou} falharam`);

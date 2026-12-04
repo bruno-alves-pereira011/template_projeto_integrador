@@ -363,6 +363,59 @@ textarea:focus {
     gap: 0.5rem;
 }
 
+/* ==========================================
+   BOTÃO DE TEMA (☾ / ☀) — tema.js liga todo [data-tema-botao]
+   ========================================== */
+.botao-tema {
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid var(--cor-borda);
+    border-radius: 999px;
+    background: var(--cor-superficie);
+    color: var(--cor-texto);
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.botao-tema:hover {
+    background: var(--cor-superficie-2);
+    border-color: var(--cor-borda-campo);
+}
+
+.botao-tema:focus-visible {
+    outline: 3px solid var(--cor-primaria);
+    outline-offset: 2px;
+}
+
+/* Telas de cartão: no canto do cabeçalho, sem empurrar a marca do centro */
+.login-header {
+    position: relative;
+}
+
+.login-header > .botao-tema {
+    position: absolute;
+    top: 0;
+    right: 0;
+}
+
+/* Barra do cartão largo: fica à direita, junto do botão que já estava lá */
+.barra-topo > .botao-tema {
+    margin-left: auto;
+}
+
+/* Admin: no rodapé da barra lateral, logo acima do "Sair" */
+.sidebar > .botao-tema {
+    margin: auto 0 0.5rem 0.5rem;
+}
+
+.sidebar > .botao-tema + .menu-sair {
+    margin-top: 0;
+}
+
 [hidden] {
     display: none !important;
 }

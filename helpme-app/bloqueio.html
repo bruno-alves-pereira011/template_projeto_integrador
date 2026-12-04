@@ -17,6 +17,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- US-036: aplica o tema claro/escuro antes da pintura; precisa ser o primeiro script -->
+    <script src="js/servicos/tema.js"></script>
     <title>HelpMe - Situação do cadastro</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -33,6 +35,7 @@
     <main class="login-container">
         <header class="login-header">
             <a class="marca logo" href="home-cliente.html" aria-label="HelpMe, página inicial"><span class="marca-nome">helpme</span><span class="marca-ponto" aria-hidden="true">.</span></a>
+            <button type="button" class="botao-tema" data-tema-botao aria-label="Mudar o tema" hidden></button>
         </header>
 
         <p id="bloqueio-carregando" class="status-painel" role="status">Verificando seu cadastro...</p>
