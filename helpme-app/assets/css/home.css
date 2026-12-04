@@ -193,9 +193,10 @@
     transition: transform 0.25s ease, border-color 0.2s, box-shadow 0.2s;
 }
 
-.hero-card:nth-child(1) { transform: rotate(-1.5deg); }
-.hero-card:nth-child(2) { transform: rotate(1.2deg) translateX(1rem); }
-.hero-card:nth-child(3) { transform: rotate(-0.8deg) translateX(-0.25rem); }
+/* nth-of-type (e não nth-child): o primeiro filho da vitrine é a ordem de serviço de exemplo, escondida. */
+.hero-card:nth-of-type(1) { transform: rotate(-1.5deg); }
+.hero-card:nth-of-type(2) { transform: rotate(1.2deg) translateX(1rem); }
+.hero-card:nth-of-type(3) { transform: rotate(-0.8deg) translateX(-0.25rem); }
 
 @media (hover: hover) {
     .hero-card:hover {
@@ -689,14 +690,46 @@
         padding: 0.75rem 1rem;
     }
 
-    .hero-card:nth-child(2) {
+    .hero-card:nth-of-type(2) {
         transform: rotate(1.2deg);
+    }
+
+    /* Celular: o selo espremia nome e nota. A garantia "Perfis verificados" já está logo acima. */
+    .hero-card {
+        grid-template-columns: 48px minmax(0, 1fr);
+    }
+
+    .hero-card-avatar {
+        width: 48px;
+        height: 48px;
+        font-size: 1rem;
+    }
+
+    .hero-card-selo {
+        display: none;
+    }
+}
+
+/* ---------- Entrada das seções (home.js põe .com-revelar no <html> e .visivel em cada seção) ----------
+   Só com JS e só para quem não pediu menos movimento: sem isso, tudo aparece de uma vez. */
+@media (prefers-reduced-motion: no-preference) {
+    /* A transição fica só na entrada: esconder é instantâneo, para nada piscar ao carregar. */
+    .com-revelar .revelar {
+        opacity: 0;
+        transform: translateY(18px);
+    }
+
+    .com-revelar .revelar.visivel {
+        opacity: 1;
+        transform: none;
+        transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
     }
 }
 
 /* Sem movimento: os cards ficam retos e nada se desloca no hover. */
 @media (prefers-reduced-motion: reduce) {
     .hero-card,
+    .hero-card:nth-of-type(n),
     .hero-card:hover,
     .home-categoria:hover {
         transform: none;

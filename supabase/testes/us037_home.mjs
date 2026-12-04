@@ -303,6 +303,82 @@ try {
     check('D8', 'cadastro.html?tipo=profissional marca o tipo; valor desconhecido não marca nada', d8 === 'profissional' && d8b === null, JSON.stringify({ d8, d8b }));
     cenario = {};
 
+    // ===== TASK-004: movimento, acessibilidade e tamanhos =====
+    const movimento = (reduzir) => cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: reduzir ? 'reduce' : 'no-preference' }] });
+    const opacidades = `[...document.querySelectorAll('.revelar')].map((s) => ({ o: getComputedStyle(s).opacity, v: s.classList.contains('visivel') }))`;
+
+    // M1: com movimento, as seções abaixo da dobra entram com fade quando aparecem, uma vez só
+    await movimento(false);
+    await cdp('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
+    cenario = { view: [prof('p3', 'Caio Lima', 'eletricista', 4.9, 20, '2026-10-03T00:00:00Z')] };
+    await abrir('index.html', heroPronto);
+    await sleep(300);
+    const m1antes = await js(opacidades);
+    await js(`document.getElementById('sobre').scrollIntoView({ behavior: 'instant' })`);
+    await sleep(1200);
+    const m1sobre = await js(`({ v: document.getElementById('sobre').classList.contains('visivel'), o: getComputedStyle(document.getElementById('sobre')).opacity })`);
+    await js(`window.scrollTo({ top: 0, behavior: 'instant' })`);
+    await sleep(500);
+    const m1volta = await js(`document.getElementById('sobre').classList.contains('visivel')`);
+    check('M1', 'com movimento: seções escondidas até aparecer, entram com fade e não somem de novo',
+        m1antes.some((s) => s.o === '0' && !s.v) && m1sobre.v && m1sobre.o === '1' && m1volta, JSON.stringify({ m1antes, m1sobre, m1volta }));
+
+    // M1b: se o home.js não carregar, a rede de segurança do <head> mostra tudo em até 3 s
+    await cdp('Network.enable');
+    await cdp('Network.setBlockedURLs', { urls: ['*js/telas/home.js'] });
+    await abrir('index.html', 'true');
+    const m1bAntes = await js(opacidades);
+    await sleep(3400);
+    const m1bDepois = await js(opacidades);
+    await cdp('Network.setBlockedURLs', { urls: [] });
+    check('M1b', 'sem o home.js: seções começam escondidas e aparecem em até 3 s',
+        m1bAntes.every((s) => s.o === '0') && m1bDepois.every((s) => s.o === '1'), JSON.stringify({ m1bAntes, m1bDepois }));
+
+    // M2: prefers-reduced-motion: tudo visível na hora, cards retos, sem rolagem suave
+    await movimento(true);
+    await abrir('index.html', heroPronto);
+    await sleep(200);
+    const m2 = await js(`({ ops: ${opacidades}, giro: getComputedStyle(document.querySelector('.hero-card')).transform, suave: getComputedStyle(document.documentElement).scrollBehavior })`);
+    check('M2', 'sem movimento: todas as seções visíveis, cards sem giro e rolagem sem animação',
+        m2.ops.every((s) => s.o === '1') && m2.giro === 'none' && m2.suave === 'auto', JSON.stringify(m2));
+    await movimento(false);
+
+    // M3: sem JS, nenhuma seção fica escondida
+    await cdp('Emulation.setScriptExecutionDisabled', { value: true });
+    await abrir('index.html', 'true');
+    const m3 = await js(opacidades);
+    await cdp('Emulation.setScriptExecutionDisabled', { value: false });
+    check('M3', 'sem JS: nenhuma seção fica escondida', m3.every((s) => s.o === '1'), JSON.stringify(m3));
+
+    // M4: home e entrar.html sem rolagem horizontal e com alvos ≥ 44px, nos dois temas, em 360 e 1280px
+    const medir = `(() => {
+        const alvos = 'button, a.btn, a.menu-item, .botao-tema, a.home-categoria, a.home-link-seta, a.hero-card, .home-rodape-links a, input[type=search]';
+        const pequenos = [...document.querySelectorAll(alvos)].filter((e) => {
+            const r = e.getBoundingClientRect(); const cs = getComputedStyle(e);
+            return r.width > 1 && r.height > 1 && cs.visibility !== 'hidden' && r.height < 43.5; // meio pixel de tolerância (valores quebrados de layout)
+        }).map((e) => (e.id || e.className || e.tagName) + ':' + Math.round(e.getBoundingClientRect().height));
+        return { larga: document.documentElement.scrollWidth > innerWidth, pequenos };
+    })()`;
+    const m4 = [];
+    for (const tema of ['claro', 'escuro']) {
+        for (const largura of [360, 1280]) {
+            await cdp('Emulation.setDeviceMetricsOverride', { width: largura, height: 800, deviceScaleFactor: 1, mobile: largura < 800 });
+            for (const p of ['index.html', 'entrar.html']) {
+                cenario = { view: [prof('p3', 'Caio Lima Albuquerque de Souza', 'eletricista', 4.9, 20, '2026-10-03T00:00:00Z')] };
+                await abrir('cadastro.html', 'true');
+                await js(`localStorage.setItem('helpme-tema', '${tema}')`);
+                await abrir(p, p === 'index.html' ? `${heroPronto} && document.querySelectorAll('#lista-categorias-home li').length === 3` : 'true');
+                await sleep(500); // animação de entrada do cartão do login
+                const r = await js(medir);
+                if (r.larga || r.pequenos.length || excecoes.length) m4.push(`${tema}/${largura}/${p}: ${r.larga ? 'rolagem horizontal ' : ''}${r.pequenos.join(' ')} ${excecoes.join(' | ')}`);
+            }
+        }
+    }
+    await js('localStorage.clear()');
+    await cdp('Emulation.clearDeviceMetricsOverride');
+    check('M4', 'home e entrar.html: sem rolagem horizontal, alvos ≥ 44px e sem erro de JS (2 temas × 360/1280px)', m4.length === 0, m4.join(' || '));
+    cenario = {};
+
     // ===== Capturas para o PR: CAPTURAS=1 node supabase/testes/us037_home.mjs =====
     // Página inteira da home e do entrar.html, em 1280 e 360px, claro e escuro, em docs/tasks/capturas_US-037/.
     if (process.env.CAPTURAS) {

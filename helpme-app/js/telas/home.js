@@ -193,7 +193,36 @@
         });
     }
 
+    // ---------- Entrada das seções ----------
+    // Cada .revelar aparece com um fade curto quando entra na tela, uma vez só (home.css).
+    // O script do <head> do index.html já pôs .com-revelar no <html> (para não piscar); aqui o
+    // observador é ligado e o data-revelar avisa a rede de segurança de 3 s que deu certo.
+    // Quem pediu menos movimento, ou navegador sem IntersectionObserver, vê tudo de uma vez.
+    function ligarRevelar() {
+        const raiz = document.documentElement;
+        const secoes = document.querySelectorAll('.revelar');
+        if (secoes.length === 0 || !('IntersectionObserver' in window)
+            || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            raiz.classList.remove('com-revelar');
+            return;
+        }
+        raiz.dataset.revelar = 'ligado';
+
+        const observador = new IntersectionObserver((entradas) => {
+            entradas.forEach((entrada) => {
+                if (!entrada.isIntersecting) return;
+                entrada.target.classList.add('visivel');
+                observador.unobserve(entrada.target);
+            });
+        }, { rootMargin: '0px 0px -8% 0px' });
+
+        document.documentElement.classList.add('com-revelar');
+        secoes.forEach((secao) => observador.observe(secao));
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
+        ligarRevelar();
+
         // A home é pública: a sessão só muda o menu (js/telas/navegacao.js), nunca redireciona.
         montarNavegacao();
 

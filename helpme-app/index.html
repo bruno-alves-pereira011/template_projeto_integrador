@@ -27,6 +27,15 @@
             var retornoAuth = /(^#|&)(access_token|refresh_token|error|error_code|error_description)=/.test(window.location.hash);
             if (p.has('confirmado') || p.has('senha') || p.has('voltar') || p.has('code') || retornoAuth) {
                 window.location.replace('entrar.html' + window.location.search + window.location.hash);
+                return;
+            }
+
+            // Entrada das seções (home.css/home.js): esconde antes da primeira pintura, para não piscar.
+            // Rede de segurança: se o home.js não ligar o fade em 3 s, tudo aparece.
+            if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                var raiz = document.documentElement;
+                raiz.classList.add('com-revelar');
+                setTimeout(function () { if (!raiz.dataset.revelar) raiz.classList.remove('com-revelar'); }, 3000);
             }
         })();
     </script>
