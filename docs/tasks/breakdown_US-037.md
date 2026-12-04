@@ -1,0 +1,63 @@
+# Task Breakdown: [US-037] Home de apresentação no `index.html` e login em `entrar.html`
+
+**Data:** 2026-12-03
+**Participantes:** Lucas dos Santos Felipe (pedido e implementação); Bruno Alves (PO: aceite do EPIC-009, informado pelo Lucas, e passo no Supabase Auth)
+**Estimativa total:** 5 pontos
+**Nivel ScrumAIDev:** 1
+**Spec governada:** N/A (design em `docs/superpowers/specs/2026-12-03-redesign-salvia-design.md`, seções 5.5 a 5.7)
+**Contract governado:** N/A (só lê `profissionais_publicos` e `categorias`, que já existem e não mudam)
+**Padrao de erro:** N/A
+**BDD associado:** N/A (`supabase/testes/us037_home.mjs`)
+**Behavior change:** YES (o site abre na home; o login muda para `entrar.html`)
+**GitHub Epic Issue:** - (pendente: `gh` não instalado neste PC; publicar com `/publish-github-planning`)
+**GitHub Parent US Issue:** - (pendente, idem)
+**GitHub Sprint Container:** Milestone Sprint: 06 (a criar no planejamento da Sprint 06)
+
+---
+
+## Pre-Flight de Governanca
+
+- **Origem:** story `docs/stories/US-037_home-apresentacao.md`, aprovada pelo Lucas no Review & Adjust em 03/12.
+- **Decisão:** D13. O Lucas informou em 03/12 que o EPIC-009 foi alinhado e aprovado com o PO.
+- **Figma:** não há `examples/figma/`. Paridade `estrutural` com o protótipo descrito no design.
+- **Fora desta história, de propósito:**
+  - redesenho do formulário de login, do cadastro e das outras telas de entrada (US-038). O `entrar.html` leva o login de hoje como está;
+  - busca por nome de profissional ou por problema (fora do EPIC-009, conforme o design 5.6);
+  - migration (nenhuma).
+
+## Checagem de Principios (condicional)
+
+Aplicável porque o behavior change é YES.
+
+- [x] **Abordagem mais simples:** o login de hoje é movido inteiro para `entrar.html`, e o `index.html` ganha uma home nova. O repasse dos links antigos é um script curto no `<head>` do `index.html`, sem regra de servidor (o app é estático). Os dados vêm da view pública que já existe, pelo mesmo cliente Supabase das outras telas.
+- [x] **Alinhada à DoD e ao `AGENTS.md`:** branch `feat/US-037-home-apresentacao`, sem migration e com testes de tela no padrão do projeto.
+- [x] **Nenhuma dependência externa nova:** só a supabase-js e as fontes que já estão no app.
+- [x] **Touch List:** a da story (não há Spec governada).
+
+**Complexidade Aceita:** nenhum desvio.
+
+---
+
+## Tasks Tecnicas
+
+| Task | O que | Critério de conclusão | Estimativa | Depende de | Status |
+|---|---|---|---|---|---|
+| TASK-001 | Login em `entrar.html` e repasse dos links antigos | `entrar.html` com o login de hoje; `PAGINA_LOGIN`, `emailRedirectTo`, fim da redefinição e todos os links "Entrar"/"Sair" apontando para ele; `index.html` repassando `?confirmado`, `?senha`, `?voltar` e `#access_token`/`#error` (Critérios 1 e 2); testes de tela que abrem o login ajustados e passando | 1 pt | - | To Do |
+| TASK-002 | Estrutura e visual da home | `index.html` com a barra de topo e as seções da 5.6 (hero, categorias, Como funciona, Por que, profissional, Sobre nós, rodapé) em `home.css`, só com tokens do `global.css`; ordem de serviço de exemplo etiquetada; usável sem JS (Critérios 5 a 7, parte estática) | 1,5 pt | TASK-001 | To Do |
+| TASK-003 | Dados reais e busca | `home.js`: até 3 profissionais (ordem nota → total → recente, com foto ou iniciais, sem contato) e os casos sem avaliação, sem profissional e com o Supabase fora do ar; categorias ativas com erro e "Tentar de novo"; busca por categoria; `home-cliente.html?busca=` e `cadastro.html?tipo=profissional` (Critérios 3 a 5) | 1,5 pt | TASK-002 | To Do |
+| TASK-004 | Movimento, acessibilidade, testes e PR | Hover e fade com `IntersectionObserver`, desligados com `prefers-reduced-motion`; `us037_home.mjs` completo; regressões passando (Critério 8); capturas em `docs/tasks/capturas_US-037/`; PR com o passo do PO no topo (Critério 9) | 1 pt | TASK-003 | To Do |
+
+Os testes de cada task entram junto com ela, em `supabase/testes/us037_home.mjs` (escrever o teste, ver falhar, implementar).
+
+## Riscos
+
+| Risco | Impacto | Mitigação |
+|---|---|---|
+| Link de confirmação de e-mail já enviado aponta para `index.html?confirmado=1` | Médio | O repasse do Critério 2 leva para `entrar.html` mantendo query e `#` |
+| Supabase Auth recusa `entrar.html` como endereço de retorno até o passo do PO | Médio | O Supabase cai na Site URL, e o repasse cobre. O passo fica no topo do PR |
+| Testes antigos abrem `index.html` esperando o formulário de login | Baixo | Ajustados na TASK-001, antes de mexer na home |
+| A 021 ainda não aplicada mudaria a média na view | Baixo | A home só lê `media_notas` e `total_avaliacoes`, que existem na 020 e na 021 com o mesmo nome |
+
+## Notas
+
+- 2026-12-03: breakdown criado depois da aprovação da story. Os resultados entram aqui ao fim de cada task.
