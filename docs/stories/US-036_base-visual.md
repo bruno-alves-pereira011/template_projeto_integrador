@@ -7,7 +7,7 @@
 **Story Points:** 5
 **Sprint:** Sprint 05 se o PO antecipar; senão Sprint 06
 **Assignee:** Lucas dos Santos Felipe
-**Status:** In Progress
+**Status:** Review
 **Behavior Change Esperado:** YES (paleta, fontes e logo novos em todas as telas; modo escuro; barra de topo no lugar da lateral nas páginas de diretório)
 
 ---
@@ -35,15 +35,15 @@ Esta é a primeira história do EPIC-009. Ela troca a **base**: depois dela, tod
 
 ## Criterios de Aceitacao
 
-- [ ] **Critério 1 — Paleta nos dois temas:** `global.css` com a paleta Sálvia & Terracota no `:root` (claro) e em `:root[data-tema="escuro"]`. Nenhuma cor solta fora do `global.css`. O limão sai.
-- [ ] **Critério 2 — Contraste (NFR05):** texto ≥ 4,5:1 e componentes, bordas de campo e foco ≥ 3:1, conferidos por script nos dois temas.
-- [ ] **Critério 3 — Fontes e marca:** títulos em Bricolage Grotesque e texto em Figtree; marca "helpme." (ponto terracota) e ícone novo (favicon e atalho no celular) nas 20 telas.
-- [ ] **Critério 4 — Tema:** na primeira visita segue o do sistema; o botão ☾/☀ troca e a escolha vale em todas as telas, inclusive depois de fechar o navegador. Aplica antes da pintura (sem piscar). Valor salvo inválido ou `localStorage` bloqueado não quebra a página.
-- [ ] **Critério 5 — Barra de topo:** nas páginas de diretório (Serviços, lista de profissionais, perfil público e Minhas contratações), barra de topo com a marca, Início · Serviços, botão de tema e Entrar + Cadastrar-se (visitante) ou o menu do papel + Sair (logado). Sem JS, fica a marca, Início e Entrar.
-- [ ] **Critério 6 — Celular:** no visitante, os links vão para o menu ☰ (Esc fecha e devolve o foco; o Tab fica preso no menu aberto). Cliente e profissional logados mantêm a barra de abas embaixo, sem cobrir o conteúdo.
-- [ ] **Critério 7 — Mobile e acessibilidade (NFR04/NFR05):** sem rolagem horizontal em 360px nos dois temas; alvos ≥ 44px; foco visível; `prefers-reduced-motion` respeitado.
+- [x] **Critério 1 — Paleta nos dois temas:** `global.css` com a paleta Sálvia & Terracota no `:root` (claro) e em `:root[data-tema="escuro"]`. Nenhuma cor solta fora do `global.css`. O limão sai.
+- [x] **Critério 2 — Contraste (NFR05):** texto ≥ 4,5:1 e componentes, bordas de campo e foco ≥ 3:1, conferidos por script nos dois temas.
+- [x] **Critério 3 — Fontes e marca:** títulos em Bricolage Grotesque e texto em Figtree; marca "helpme." (ponto terracota) e ícone novo (favicon e atalho no celular) nas 20 telas.
+- [x] **Critério 4 — Tema:** na primeira visita segue o do sistema; o botão ☾/☀ troca e a escolha vale em todas as telas, inclusive depois de fechar o navegador. Aplica antes da pintura (sem piscar). Valor salvo inválido ou `localStorage` bloqueado não quebra a página.
+- [x] **Critério 5 — Barra de topo:** nas páginas de diretório (Serviços, lista de profissionais, perfil público e Minhas contratações), barra de topo com a marca, Início, botão de tema e Entrar + Cadastrar-se (visitante) ou o menu do papel + Sair (logado). Sem JS, fica a marca, Início e Entrar. ("Serviços" entra na US-037: ver o breakdown.)
+- [x] **Critério 6 — Celular:** no visitante, os links vão para o menu ☰ (Esc fecha e devolve o foco; o Tab fica preso no menu aberto). Cliente e profissional logados mantêm a barra de abas embaixo, sem cobrir o conteúdo.
+- [x] **Critério 7 — Mobile e acessibilidade (NFR04/NFR05):** sem rolagem horizontal em 360px nos dois temas; alvos ≥ 44px; foco visível; `prefers-reduced-motion` respeitado.
 - [ ] **Critério 8 — Regressão:** `sec001_regras`, `sec001_telas` e `debt015_telas` passando; `contratacao_telas` com `HELPME_SENHA` (PO).
-- [ ] **Critério 9:** `docs/DESIGN.md` e `.impeccable/design.json` reescritos com a identidade nova.
+- [x] **Critério 9:** `docs/DESIGN.md` e `.impeccable/design.json` reescritos com a identidade nova.
 
 ---
 
@@ -77,6 +77,7 @@ Ver `docs/tasks/breakdown_US-036.md`.
 ## Notas e Comentarios
 
 - 2026-12-03: story criada a partir do brainstorming aprovado pelo Lucas (paleta B Sálvia & Terracota, fontes Bricolage + Figtree, logo "helpme.", home com cards de profissionais e "Como funciona"). Execução direta, com TDD, seguindo o plano.
+- 2026-12-03: PR #123 mergeado com as TASK-001 a 003. TASK-004 (barra de topo) e TASK-005 (`DESIGN.md` e capturas) feitas na branch `feat/US-036-barra-topo`; detalhes e testes no breakdown.
 
 ---
 

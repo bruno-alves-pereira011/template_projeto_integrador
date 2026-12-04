@@ -865,7 +865,7 @@ body.painel button:focus-visible {
     color: var(--cor-erro-texto);
 }
 
-/* Duas colunas só quando cabe: barra lateral (240px) + conteúdo + contato (340px). */
+/* Duas colunas só quando cabe: conteúdo + contato (340px); a barra de topo (US-036) não ocupa largura. */
 @media (min-width: 1100px) {
     .perfil-grade {
         grid-template-columns: minmax(0, 1fr) 340px;
@@ -1065,27 +1065,8 @@ body.painel button:focus-visible {
     }
 }
 
-/* Celular: Ligar/WhatsApp numa barra fixa embaixo; topo com desfoque (o conteúdo passa por baixo). */
+/* Celular: Ligar/WhatsApp numa barra fixa embaixo (a barra de topo fixa é do topo.css). */
 @media (max-width: 760px) {
-    .perfil-pagina .sidebar {
-        position: sticky;
-        top: 0;
-        z-index: 18;
-        background: transparent;
-    }
-
-    /* Vidro num pseudo-elemento: backdrop-filter na própria .sidebar prenderia a barra de abas
-       (position: fixed, filha dela) no topo. */
-    .perfil-pagina .sidebar::before {
-        content: "";
-        position: absolute;
-        inset: 0;
-        z-index: -1;
-        background: var(--cor-barra-translucida);
-        -webkit-backdrop-filter: blur(10px);
-        backdrop-filter: blur(10px);
-    }
-
     .perfil-pagina .perfil-contato .acoes-contato {
         position: fixed;
         left: 0;
@@ -1110,7 +1091,7 @@ body.painel button:focus-visible {
     }
 
     /* Logado (cliente/profissional), a barra de abas fica embaixo: o contato sobe para cima dela. */
-    body.perfil-pagina:has(.sidebar-menu[data-menu-papel] > .menu-item + .menu-item) .perfil-contato .acoes-contato {
+    body.perfil-pagina.com-abas .perfil-contato .acoes-contato {
         bottom: calc(68px + env(safe-area-inset-bottom));
     }
 
@@ -1313,66 +1294,4 @@ body.painel .quadro-servicos .card-categoria:focus-visible {
 .quadro-servicos .card-categoria:hover .linha-servico-seta {
     color: var(--cor-primaria);
     transform: translateX(3px);
-}
-
-/* ---------- Celular: barra de abas embaixo (cliente e profissional) ----------
-   Só no menu montado por js/telas/navegacao.js ([data-menu-papel]); o admin não muda.
-   "Entrar"/"Sair" fica no topo, longe do polegar (o "Sair" era tocado sem querer — DEBT-013). */
-@media (max-width: 760px) {
-    .sidebar-menu[data-menu-papel] {
-        position: fixed;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        z-index: 20;
-        order: initial;
-        width: auto;
-        flex-wrap: nowrap;
-        gap: 2px;
-        padding: 4px 4px calc(4px + env(safe-area-inset-bottom));
-        border-top: 1px solid var(--cor-borda);
-        background: var(--cor-branco);
-        box-shadow: var(--sombra-barra-baixo);
-    }
-
-    /* Visitante: o menu só tem "Início" (o logo já leva para lá). Sem barra. */
-    .sidebar-menu[data-menu-papel]:not(:has(> .menu-item + .menu-item)) {
-        display: none;
-    }
-
-    body.painel:has(.sidebar-menu[data-menu-papel] > .menu-item + .menu-item) {
-        padding-bottom: calc(68px + env(safe-area-inset-bottom));
-    }
-
-    .sidebar-menu[data-menu-papel] .menu-item {
-        flex: 1 1 0;
-        min-width: 0;
-        min-height: 56px;
-        flex-direction: column;
-        justify-content: center;
-        gap: 2px;
-        padding: 6px 2px;
-        border-radius: 10px;
-        font-size: 0.75rem;
-        line-height: 1.2;
-        white-space: nowrap;
-    }
-
-    /* Rótulo curto na tela; o completo continua no texto do link para o leitor de tela. */
-    .sidebar-menu[data-menu-papel] .menu-item[data-curto] .menu-rotulo {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        overflow: hidden;
-        clip: rect(0 0 0 0);
-        white-space: nowrap;
-    }
-
-    .sidebar-menu[data-menu-papel] .menu-item[data-curto]::after {
-        content: attr(data-curto);
-        content: attr(data-curto) / "";
-        max-width: 100%;
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
 }

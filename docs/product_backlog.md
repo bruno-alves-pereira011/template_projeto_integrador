@@ -159,11 +159,11 @@ Use `Spec`, `Contract` e `BDD` para rastrear os artefatos tecnicos quando a User
 
 #### EPIC-009 — Reformulação visual (Sálvia & Terracota)
 
-**Origem:** pedido do Lucas em 2026-12-03 (plataforma moderna, minimalista e elegante, sem "cara de IA", com home de apresentação e modo escuro). Brainstorming com protótipo aprovado; design em `docs/superpowers/specs/2026-12-03-redesign-salvia-design.md`. Decisão **D13** (falta o aceite do PO): substitui a paleta da US-035.
+**Origem:** pedido do Lucas em 2026-12-03 (plataforma moderna, minimalista e elegante, sem "cara de IA", com home de apresentação e modo escuro). Brainstorming com protótipo aprovado; design em `docs/superpowers/specs/2026-12-03-redesign-salvia-design.md`. Decisão **D13** (aceite do PO informado pelo Lucas em 03/12): substitui a paleta da US-035.
 
 | ID | Issue | Titulo | Story Points | Status | Sprint | Spec | Contract | BDD |
 |----|-------|--------|--------------|--------|--------|------|----------|-----|
-| US-036 | - | Base visual: paleta Sálvia & Terracota (claro e escuro), Bricolage + Figtree, logo "helpme.", botão de tema e barra de topo nas páginas de diretório (`docs/stories/US-036_base-visual.md`) | 5 | In Progress | Sprint 05 (se o PO antecipar) / 06 | - | - | - |
+| US-036 | - | Base visual: paleta Sálvia & Terracota (claro e escuro), Bricolage + Figtree, logo "helpme.", botão de tema e barra de topo nas páginas de diretório (`docs/stories/US-036_base-visual.md`) | 5 | Review | Sprint 05 (se o PO antecipar) / 06 | - | - | - |
 | US-037 | - | Home de apresentação no `index.html` (hero com profissionais reais, categorias, "Como funciona", "Por que", profissional, sobre nós) e login em `entrar.html`, com repasse dos links antigos | 5 | Backlog | Sprint 06 | - | - | - |
 | US-038 | - | Telas de entrada redesenhadas: entrar, cadastro, redefinir senha, completar perfil e bloqueio | 3 | Backlog | Sprint 06 | - | - | - |
 | US-039 | - | Busca e perfis redesenhados: Serviços, lista de profissionais, perfil público e meu perfil | 5 | Backlog | Sprint 06 | - | - | - |

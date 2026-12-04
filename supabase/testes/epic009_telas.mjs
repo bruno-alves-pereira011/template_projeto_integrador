@@ -53,6 +53,10 @@ ws.onmessage = (e) => {
             if (u.pathname.endsWith('/categorias')) corpo = JSON.stringify([{ slug: 'encanador', nome: 'Encanador', descricao: 'x', sigla: 'EN', cor: '#2a7', ativa: true }]);
             else if (u.pathname.endsWith('/profissionais_publicos')) corpo = JSON.stringify(cenario.view);
             else if (u.pathname.endsWith('/rpc/avaliacoes_do_profissional')) { corpo = JSON.stringify(cenario.rpc ?? []); if (cenario.rpcStatus) status = cenario.rpcStatus; }
+            // Task 4: papel de quem está logado (lerPapel em sessao.js)
+            else if (u.pathname.endsWith('/usuarios')) corpo = JSON.stringify(cenario.usuario ? [cenario.usuario] : []);
+            else if (u.pathname.endsWith('/rpc/eh_admin')) corpo = 'false';
+            else if (u.pathname.endsWith('/rpc/meu_telefone')) corpo = 'null';
         }
         // Single row (maybeSingle) pede objeto: o PostgREST devolve objeto com Accept vnd.pgrst.object
         const acc = Object.entries(request.headers).find(([k]) => k.toLowerCase() === 'accept')?.[1] || '';
@@ -134,6 +138,189 @@ try {
     const fundo = await js('getComputedStyle(document.body).backgroundColor');
     check('T08b', 'fundo do body no escuro é #171815', fundo === 'rgb(23, 24, 21)', fundo);
     await limpar(); await sistema(false);
+
+    // ===== Barra de topo, menu ☰ e abas do logado (Task 4) =====
+    const DIRETORIO = ['home-cliente.html', 'profissionais.html?categoria=encanador', 'profissional.html?id=x', 'contratacoes.html'];
+    const tela = (largura) => cdp('Emulation.setDeviceMetricsOverride', { width: largura, height: 740, deviceScaleFactor: 1, mobile: largura < 800 });
+    const tecla = async (key, code, vk, shift = false) => {
+        for (const type of ['rawKeyDown', 'keyUp']) await cdp('Input.dispatchKeyEvent', { type, key, code, windowsVirtualKeyCode: vk, modifiers: shift ? 8 : 0 });
+    };
+    const menuLido = `({ links: [...document.querySelectorAll('[data-menu-papel] .menu-item')].map((a) => a.textContent.trim()),
+        conta: [...document.querySelectorAll('[data-menu-conta] a, a[data-menu-conta]')].map((a) => [a.textContent.trim(), a.getAttribute('href')]),
+        sidebar: !!document.querySelector('.sidebar'), topo: !!document.querySelector('header.topo [data-menu-papel]') })`;
+    // Menu montado: o visitante ganha "Cadastrar-se"; o logado, mais de um link.
+    const menuPronto = `!!document.querySelector('[data-menu-conta] a[href="cadastro.html"]') || document.querySelectorAll('[data-menu-papel] .menu-item').length > 1`;
+
+    // T09: visitante nas 4 páginas de diretório
+    cenario = { view: [] };
+    await tela(1280);
+    const t9 = [];
+    for (const p of DIRETORIO) {
+        if (p === 'contratacoes.html') continue; // exige login: coberta pelo T11 e pelo T12
+        await abrir(p, menuPronto);
+        const r = await js(menuLido);
+        const ok = r.topo && !r.sidebar && r.links.join('|') === 'Início'
+            && JSON.stringify(r.conta) === JSON.stringify([['Entrar', 'index.html'], ['Cadastrar-se', 'cadastro.html']]) && excecoes.length === 0;
+        if (!ok) t9.push(`${p}: ${JSON.stringify(r)} ${excecoes.join(' | ')}`);
+    }
+    check('T09', 'visitante: barra de topo com Início, Entrar e Cadastrar-se, sem barra lateral (Serviços entra na US-037)', t9.length === 0, t9.join(' || '));
+
+    // T09b: sem JS, fica o fallback do HTML (marca, Início e Entrar) na barra de topo
+    await cdp('Emulation.setScriptExecutionDisabled', { value: true });
+    const t9b = [];
+    for (const p of DIRETORIO) {
+        await abrir(p, 'true');
+        const r = await js(`({ marca: !!document.querySelector('header.topo .marca'), ...${menuLido} })`);
+        if (!(r.topo && r.marca && r.links.join('|') === 'Início' && r.conta.some(([t, h]) => t === 'Entrar' && h === 'index.html'))) t9b.push(`${p}: ${JSON.stringify(r)}`);
+    }
+    await cdp('Emulation.setScriptExecutionDisabled', { value: false });
+    check('T09b', 'sem JS: barra de topo com a marca, Início e Entrar', t9b.length === 0, t9b.join(' || '));
+
+    // T09c: Supabase fora do ar (biblioteca não carrega): página abre sem exceção e com Entrar
+    await cdp('Network.enable');
+    await cdp('Network.setBlockedURLs', { urls: ['*supabase-js*'] });
+    await abrir('home-cliente.html', `!!document.querySelector('[data-menu-conta]')`);
+    await sleep(300);
+    const t9c = await js(menuLido);
+    await cdp('Network.setBlockedURLs', { urls: [] });
+    check('T09c', 'Supabase fora do ar: barra de topo com Entrar e sem exceção',
+        t9c.topo && t9c.conta.some(([t]) => t === 'Entrar') && excecoes.length === 0, `${JSON.stringify(t9c)} ${excecoes.join(' | ')}`);
+
+    // T10: menu ☰ no celular (visitante), por teclado
+    await tela(360);
+    await abrir('home-cliente.html', menuPronto);
+    const visivel = (sel) => `(() => { const e = document.querySelector('${sel}'); if (!e) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; })()`;
+    const fechado = await js(`({ links: ${visivel('.topo-links')}, botao: ${visivel('[data-menu-abrir]')}, exp: document.querySelector('[data-menu-abrir]')?.getAttribute('aria-expanded') })`);
+    await js(`document.querySelector('[data-menu-abrir]')?.focus(); document.querySelector('[data-menu-abrir]')?.click()`);
+    await sleep(150);
+    const aberto = await js(`({ links: ${visivel('.topo-links')}, exp: document.querySelector('[data-menu-abrir]')?.getAttribute('aria-expanded') })`);
+    let fugiu = '';
+    for (let i = 0; i < 10; i++) {
+        await tecla('Tab', 'Tab', 9, i % 3 === 2);
+        const dentro = await js(`!!document.activeElement.closest('.topo') && document.activeElement !== document.body`);
+        if (!dentro) { fugiu = await js('document.activeElement.outerHTML.slice(0, 80)'); break; }
+    }
+    await tecla('Escape', 'Escape', 27);
+    await sleep(150);
+    const depoisEsc = await js(`({ exp: document.querySelector('[data-menu-abrir]')?.getAttribute('aria-expanded'), foco: !!document.activeElement?.hasAttribute('data-menu-abrir'), links: ${visivel('.topo-links')} })`);
+    check('T10', 'celular: ☰ abre, Tab fica preso no menu, Esc fecha e devolve o foco',
+        !fechado.links && fechado.botao && fechado.exp === 'false' && aberto.links && aberto.exp === 'true' && !fugiu
+        && depoisEsc.exp === 'false' && depoisEsc.foco && !depoisEsc.links, JSON.stringify({ fechado, aberto, fugiu, depoisEsc }));
+
+    // T11: cliente logado no celular: abas fixas embaixo, sem cobrir o conteúdo, sem ☰
+    const UID = '11111111-2222-4333-8444-555555555555';
+    const agora = Math.floor(Date.now() / 1000);
+    const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
+    const token = `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: UID, role: 'authenticated', exp: agora + 3600 })}.x`;
+    const sessaoFalsa = JSON.stringify({ access_token: token, token_type: 'bearer', expires_in: 3600, expires_at: agora + 3600, refresh_token: 'r',
+        user: { id: UID, aud: 'authenticated', role: 'authenticated', email: 'ana@teste.com' } });
+    await abrir('home-cliente.html', 'true');
+    await js(`localStorage.setItem('sb-btjjbtjxcbvswgezpwgc-auth-token', ${JSON.stringify(sessaoFalsa)})`);
+    cenario = { view: [], usuario: { id: UID, nome: 'Ana Teste', tipo_usuario: 'cliente' } };
+    await abrir('home-cliente.html', `document.querySelectorAll('[data-menu-papel] .menu-item').length >= 3`);
+    await sleep(200);
+    const t11 = await js(`(() => {
+        const nav = document.querySelector('[data-menu-papel]'); const r = nav.getBoundingClientRect(); const cs = getComputedStyle(nav);
+        const main = document.querySelector('main'); const ultimo = main.lastElementChild.getBoundingClientRect();
+        window.scrollTo(0, document.documentElement.scrollHeight);
+        const fim = main.lastElementChild.getBoundingClientRect(); const barra = nav.getBoundingClientRect();
+        const ab = document.querySelector('[data-menu-abrir]');
+        return { comAbas: document.body.classList.contains('com-abas'), fixa: cs.position === 'fixed', embaixo: Math.round(barra.bottom) === innerHeight,
+            altura: Math.round(r.height), menor: Math.min(...[...nav.querySelectorAll('.menu-item')].map((a) => a.getBoundingClientRect().height)),
+            coberto: fim.bottom > barra.top + 1, botaoMenu: !!ab && ab.getBoundingClientRect().width > 0,
+            sair: !!document.getElementById('btn-sair'), links: [...nav.querySelectorAll('.menu-item')].map((a) => a.textContent.trim()) };
+    })()`);
+    check('T11', 'cliente no celular: abas fixas embaixo (≥ 44px), sem cobrir o fim do conteúdo, sem ☰, com Sair',
+        t11.comAbas && t11.fixa && t11.embaixo && t11.menor >= 44 && !t11.coberto && !t11.botaoMenu && t11.sair, JSON.stringify(t11) + ' ' + excecoes.join(' | '));
+    await js('localStorage.clear()');
+    cenario = { view: [] };
+
+    // T12: sem rolagem horizontal e alvos ≥ 44px, nos dois temas, em 360px e 1280px
+    const medir = `(() => {
+        const pequenos = [...document.querySelectorAll('button, a.btn, a.menu-item, .botao-tema')].filter((e) => {
+            const r = e.getBoundingClientRect(); const cs = getComputedStyle(e);
+            return r.width > 1 && r.height > 1 && cs.visibility !== 'hidden' && r.height < 44;
+        }).map((e) => (e.id || e.className || e.tagName) + ':' + Math.round(e.getBoundingClientRect().height));
+        return { larga: document.documentElement.scrollWidth > innerWidth, pequenos };
+    })()`;
+    const PAGINAS_T12 = [...DIRETORIO, 'index.html', 'cadastro.html', 'servico-andamento.html?id=x', 'admin.html'];
+    const t12 = [];
+    for (const tema of ['claro', 'escuro']) {
+        for (const largura of [360, 1280]) {
+            await tela(largura);
+            // Sem JS: a marcação de todas as páginas (as que exigem login não redirecionam)
+            await cdp('Emulation.setScriptExecutionDisabled', { value: true });
+            for (const p of PAGINAS_T12) {
+                await abrir(p, 'true');
+                await js(`document.documentElement.dataset.tema = '${tema}'`);
+                const r = await js(medir);
+                if (r.larga || r.pequenos.length) t12.push(`${tema}/${largura}/sem JS/${p}: ${r.larga ? 'rolagem horizontal ' : ''}${r.pequenos.join(' ')}`);
+            }
+            await cdp('Emulation.setScriptExecutionDisabled', { value: false });
+            // Com JS, visitante: o menu montado pelo navegacao.js
+            await js(`localStorage.setItem('helpme-tema', '${tema}')`);
+            for (const p of DIRETORIO.slice(0, 3)) {
+                await abrir(p, menuPronto);
+                const r = await js(medir);
+                if (r.larga || r.pequenos.length) t12.push(`${tema}/${largura}/JS/${p}: ${r.larga ? 'rolagem horizontal ' : ''}${r.pequenos.join(' ')}`);
+            }
+        }
+    }
+    await js('localStorage.clear()');
+    await cdp('Emulation.clearDeviceMetricsOverride');
+    check('T12', 'sem rolagem horizontal e alvos ≥ 44px (2 temas × 360/1280px)', t12.length === 0, t12.join(' || '));
+
+    // ===== Capturas para o PR (Task 5): CAPTURAS=1 node supabase/testes/epic009_telas.mjs =====
+    // CAPTURAS_PREFIXO (padrão "depois") e CAPTURAS_DIR (padrão docs/tasks/capturas_US-036) mudam o nome e a pasta.
+    if (process.env.CAPTURAS) {
+        const { mkdirSync, writeFileSync } = await import('node:fs');
+        const pasta = process.env.CAPTURAS_DIR || join(APP, '..', 'docs', 'tasks', 'capturas_US-036');
+        const prefixo = process.env.CAPTURAS_PREFIXO || 'depois';
+        mkdirSync(pasta, { recursive: true });
+        const capturar = async (nome) => {
+            await sleep(400); // fontes e transições
+            const { data } = await cdp('Page.captureScreenshot', { format: 'png' });
+            writeFileSync(join(pasta, `${prefixo}_${nome}.png`), Buffer.from(data, 'base64'));
+        };
+        const PROF = { id: UID, nome: 'João Encanador', whatsapp: '27999990000', telefone: '(27) 99999-0000', cidade: 'Serra', bairro: 'Centro',
+            descricao: 'Faço reparos hidráulicos, troca de registros e desentupimento.', categorias: ['encanador'], media_notas: 4.5, total_avaliacoes: 2,
+            created_at: '2026-11-01T10:00:00Z', foto_path: null };
+        const CAPTURAS = [
+            ['home-cliente', 'home-cliente.html', true], ['profissional', `profissional.html?id=${UID}&categoria=encanador`, true],
+            ['index', 'index.html', true], ['servico-andamento', 'servico-andamento.html?id=x', false], ['admin', 'admin.html', false]];
+        for (const tema of ['claro', 'escuro']) {
+            for (const largura of [1280, 360]) {
+                await tela(largura);
+                for (const [nome, url, comJs] of CAPTURAS) {
+                    cenario = { view: [PROF], rpc: [] };
+                    await cdp('Emulation.setScriptExecutionDisabled', { value: !comJs });
+                    if (comJs) {
+                        await abrir('cadastro.html', 'true');
+                        await js(`localStorage.setItem('helpme-tema', '${tema}')`);
+                        await abrir(url, `document.querySelectorAll('.esqueleto:not([hidden])').length === 0 || performance.now() > 3000`);
+                    } else {
+                        await abrir(url, 'true');
+                        await js(`document.documentElement.dataset.tema = '${tema}'`);
+                    }
+                    await capturar(`${nome}_${tema}_${largura}`);
+                }
+                await cdp('Emulation.setScriptExecutionDisabled', { value: false });
+            }
+            // Celular: menu ☰ aberto (visitante) e abas do cliente logado
+            await tela(360);
+            await abrir('home-cliente.html', menuPronto);
+            await js(`document.querySelector('[data-menu-abrir]')?.click()`);
+            await capturar(`menu-aberto_${tema}_360`);
+            await js(`localStorage.setItem('sb-btjjbtjxcbvswgezpwgc-auth-token', ${JSON.stringify(sessaoFalsa)})`);
+            cenario = { view: [PROF], rpc: [], usuario: { id: UID, nome: 'Ana Teste', tipo_usuario: 'cliente' } };
+            await abrir('home-cliente.html', `document.body.classList.contains('com-abas')`);
+            await capturar(`cliente-abas_${tema}_360`);
+            await js(`localStorage.removeItem('sb-btjjbtjxcbvswgezpwgc-auth-token')`);
+        }
+        await js('localStorage.clear()');
+        await cdp('Emulation.clearDeviceMetricsOverride');
+        console.log(`capturas salvas em ${pasta}`);
+    }
 } finally {
     console.log(`
 ${passou} passaram, ${falhou} falharam`);
