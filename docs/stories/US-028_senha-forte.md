@@ -35,7 +35,7 @@ Hoje o front exige só 6 caracteres e o servidor aceita qualquer senha: em 2026-
 
 ## Criterios de Aceitacao
 
-- [x] **Critério 1:** No cadastro, a senha só é aceita se cumprir a BR40:
+- [x] **Critério 1:** No cadastro, a senha só é aceita se cumprir a BR40 (**alterada em 03/12 pela D12 / DEBT-017:** 8 a 16 caracteres, sem espaço, só letras sem acento, números e `! @ # $ % & * _ - + = ? .`):
   - 8 a 72 caracteres;
   - pelo menos uma maiúscula, uma minúscula, um número e um símbolo;
   - sem espaço no começo ou no fim;
@@ -164,6 +164,7 @@ Medidor de força por pontuação (estilo zxcvbn): descartado, porque exigiria d
 
 - 2026-12-01: story gerada no Modo Backlog a partir de `docs/requirements/helpme-cadastro-seguro.md` (REQUIREMENTS_READY), aprovada pelo PO.
 - 2026-12-01: `/feature-development` — o código já estava na `main` (PR #97); conferido contra os critérios (`docs/tasks/breakdown_US-028.md`), testes T23–T30 adicionados e `maxlength` na confirmação da redefinição. Regras 39/39 e tela 30/30. **Falta:** critério 6 (PO configura o Supabase Auth) e revisão por quem não escreveu.
+- 2026-12-03: **DEBT-017 / D12** muda a BR40 para senhas novas: 8 a 16 caracteres, sem espaço e lista fechada de caracteres. A mensagem do critério 5 passa a "Senha fraca: use de 8 a 16 caracteres, com letra maiúscula, minúscula, número e símbolo." O login não muda.
 - 2026-12-01: PO configurou o Supabase Auth (mínimo 8; minúsculas, maiúsculas, números e símbolos). Conferido pela API sem criar conta (cadastro sem CPF): `abcdefgh`, `Abc12!` e `Abcdefg1` → 422 `weak_password`; `Casa#Verde42` passa da senha e para no trigger da 020 (sem CPF). 0 contas criadas. **Falta só:** revisão por quem não escreveu.
 
 ---

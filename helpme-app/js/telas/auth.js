@@ -64,7 +64,7 @@
             return { campo: 'senha', texto: 'A nova senha precisa ser diferente da anterior.' };
         }
         if (codigo === 'weak_password' || texto.includes('password should') || texto.includes('weak password')) {
-            return { campo: 'senha', texto: 'Senha fraca: use pelo menos 8 caracteres, com letra maiúscula, minúscula, número e símbolo.' };
+            return { campo: 'senha', texto: 'Senha fraca: use de 8 a 16 caracteres, com letra maiúscula, minúscula, número e símbolo.' };
         }
         // O trigger do cadastro (migration 020) recusou o CPF: inválido ou já usado em outra conta.
         // O Supabase Auth troca a mensagem do banco por este texto genérico, então os dois casos chegam iguais.

@@ -66,16 +66,16 @@
             <div class="input-group">
                 <label for="nova-senha">Nova senha</label>
                 <div class="input-wrapper">
-                    <input type="password" id="nova-senha" name="nova-senha" placeholder="Crie uma senha forte" minlength="8" maxlength="72" required autocomplete="new-password" aria-describedby="regras-senha erro-nova-senha">
+                    <input type="password" id="nova-senha" name="nova-senha" placeholder="Crie uma senha forte" minlength="8" maxlength="32" required autocomplete="new-password" aria-describedby="regras-senha erro-nova-senha">
                     <button type="button" class="btn-mostrar-senha" data-alvo="nova-senha" aria-controls="nova-senha" aria-pressed="false">Mostrar</button>
                 </div>
                 <!-- Mesma regra do cadastro (js/servicos/senha.js — SEC-001), atualizada enquanto digita. -->
                 <ul id="regras-senha" class="regras-senha" aria-live="polite">
-                    <li data-regra="tamanho">Pelo menos 8 caracteres</li>
+                    <li data-regra="tamanho">De 8 a 16 caracteres</li>
                     <li data-regra="minuscula">Uma letra minúscula</li>
                     <li data-regra="maiuscula">Uma letra maiúscula</li>
                     <li data-regra="numero">Um número</li>
-                    <li data-regra="simbolo">Um símbolo (ex.: ! @ # $ % *)</li>
+                    <li data-regra="simbolo">Um símbolo: ! @ # $ % &amp; * _ - + = ? .</li>
                 </ul>
                 <p id="erro-nova-senha" class="campo-erro" hidden></p>
             </div>
@@ -83,7 +83,7 @@
             <div class="input-group">
                 <label for="confirmar-senha">Confirme a nova senha</label>
                 <div class="input-wrapper">
-                    <input type="password" id="confirmar-senha" name="confirmar-senha" placeholder="Repita a nova senha" required maxlength="72" autocomplete="new-password" aria-describedby="erro-confirmar-senha">
+                    <input type="password" id="confirmar-senha" name="confirmar-senha" placeholder="Repita a nova senha" required maxlength="32" autocomplete="new-password" aria-describedby="erro-confirmar-senha">
                     <button type="button" class="btn-mostrar-senha" data-alvo="confirmar-senha" aria-controls="confirmar-senha" aria-pressed="false">Mostrar</button>
                 </div>
                 <p id="erro-confirmar-senha" class="campo-erro" hidden></p>
