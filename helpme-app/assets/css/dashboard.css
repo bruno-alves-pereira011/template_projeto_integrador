@@ -183,7 +183,7 @@ body.painel *::after {
     background: var(--cor-categoria, var(--cor-primaria));
     font-family: var(--fonte-titulo);
     font-weight: 700;
-    color: var(--cor-categoria-tinta, #fff);
+    color: var(--cor-categoria-tinta, var(--cor-sobre-primaria));
 }
 
 .card-titulo {
@@ -247,7 +247,7 @@ body.painel *::after {
     background: var(--cor-primaria);
     font: inherit;
     font-weight: 700;
-    color: #fff;
+    color: var(--cor-sobre-primaria);
     cursor: pointer;
     box-shadow: var(--sombra-botao);
     transition: background 0.15s, box-shadow 0.15s, transform 0.1s;
@@ -492,7 +492,7 @@ body.painel *::after {
 }
 
 .card-categoria:hover {
-    box-shadow: 0 6px 18px rgba(9, 9, 11, 0.09);
+    box-shadow: var(--sombra-elevada);
     transform: translateY(-2px);
 }
 
@@ -518,7 +518,7 @@ body.painel *::after {
     background: var(--cor-primaria);
     font-weight: 700;
     text-align: center;
-    color: #fff;
+    color: var(--cor-sobre-primaria);
 }
 
 .card-categoria:hover .btn-solicitar {
@@ -643,7 +643,7 @@ body.painel button:focus-visible {
 }
 
 .card-profissional:hover {
-    box-shadow: 0 6px 18px rgba(9, 9, 11, 0.09);
+    box-shadow: var(--sombra-elevada);
     transform: translateY(-2px);
 }
 
@@ -702,7 +702,7 @@ body.painel button:focus-visible {
     background: var(--cor-branco);
     color: var(--cor-texto);
     font-size: 0.92rem;
-    box-shadow: 0 1px 2px rgba(9, 9, 11, 0.05);
+    box-shadow: var(--sombra-suave);
     transition: border-color 0.15s, background 0.15s;
 }
 
@@ -713,7 +713,7 @@ body.painel button:focus-visible {
 .link-voltar-pilula:hover {
     text-decoration: none;
     border-color: var(--cor-borda-campo);
-    background: #f4f4f5;
+    background: var(--cor-superficie-2);
 }
 
 /* ---------- Cabeçalho ---------- */
@@ -748,7 +748,7 @@ body.painel button:focus-visible {
     font-size: 2rem;
     font-weight: 800;
     letter-spacing: -0.02em;
-    box-shadow: 0 8px 20px -8px rgba(9, 9, 11, 0.4);
+    box-shadow: var(--sombra-avatar);
 }
 
 .perfil-identificacao {
@@ -847,7 +847,7 @@ body.painel button:focus-visible {
     padding: 0.9rem 1rem;
     border: 1px solid var(--cor-borda);
     border-radius: 12px;
-    background: #fafafa;
+    background: var(--cor-fundo);
     color: var(--cor-texto-suave);
 }
 
@@ -914,7 +914,7 @@ body.painel button:focus-visible {
     padding: 0.85rem 1rem;
     border: 1px solid var(--cor-borda);
     border-radius: 12px;
-    background: #fafafa;
+    background: var(--cor-fundo);
 }
 
 .item-avaliacao-topo {
@@ -998,7 +998,7 @@ body.painel button:focus-visible {
     font-family: var(--fonte-titulo);
     font-size: 0.78rem;
     font-weight: 700;
-    color: var(--cor-categoria-tinta, #fff);
+    color: var(--cor-categoria-tinta, var(--cor-sobre-primaria));
 }
 
 /* Botões de contato: grandes, táteis, com sombra na cor do botão (US-034) */
@@ -1018,7 +1018,7 @@ body.painel button:focus-visible {
     border-radius: 12px;
     font-size: 1.05rem;
     font-weight: 700;
-    color: #fff;
+    color: var(--cor-sobre-primaria);
     text-decoration: none;
     box-shadow: var(--sombra-botao);
     transition: background 0.15s, box-shadow 0.2s, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
@@ -1041,7 +1041,7 @@ body.painel button:focus-visible {
     border: 1px solid var(--cor-destaque-borda);
     background: var(--cor-destaque);
     color: var(--cor-destaque-texto);
-    box-shadow: 0 1px 1px rgba(9, 9, 11, 0.14), 0 8px 18px -8px rgba(95, 131, 0, 0.6);
+    box-shadow: var(--sombra-botao-verde);
 }
 
 .btn-contato-ligar:hover {
@@ -1051,7 +1051,8 @@ body.painel button:focus-visible {
 /* Verde escuro (e não o #25D366 da marca) para o texto branco ter contraste AA (6,9:1) */
 .btn-contato-whatsapp {
     background: var(--cor-whatsapp);
-    box-shadow: 0 1px 1px rgba(9, 9, 11, 0.14), 0 8px 18px -8px rgba(27, 110, 63, 0.75);
+    color: var(--cor-sobre-whatsapp);
+    box-shadow: var(--sombra-botao-whatsapp);
 }
 
 .btn-contato-whatsapp:hover {
@@ -1081,7 +1082,7 @@ body.painel button:focus-visible {
         position: absolute;
         inset: 0;
         z-index: -1;
-        background: rgba(255, 255, 255, 0.88);
+        background: var(--cor-barra-translucida);
         -webkit-backdrop-filter: blur(10px);
         backdrop-filter: blur(10px);
     }
@@ -1096,10 +1097,10 @@ body.painel button:focus-visible {
         gap: 0.6rem;
         padding: 0.6rem 0.75rem calc(0.6rem + env(safe-area-inset-bottom));
         border-top: 1px solid var(--cor-borda);
-        background: rgba(255, 255, 255, 0.92);
+        background: var(--cor-barra-translucida);
         -webkit-backdrop-filter: blur(10px);
         backdrop-filter: blur(10px);
-        box-shadow: 0 -6px 18px -10px rgba(9, 9, 11, 0.25);
+        box-shadow: var(--sombra-barra-baixo);
     }
 
     .perfil-pagina .perfil-contato .btn-contato {
@@ -1332,7 +1333,7 @@ body.painel .quadro-servicos .card-categoria:focus-visible {
         padding: 4px 4px calc(4px + env(safe-area-inset-bottom));
         border-top: 1px solid var(--cor-borda);
         background: var(--cor-branco);
-        box-shadow: 0 -4px 16px rgba(9, 9, 11, 0.06);
+        box-shadow: var(--sombra-barra-baixo);
     }
 
     /* Visitante: o menu só tem "Início" (o logo já leva para lá). Sem barra. */

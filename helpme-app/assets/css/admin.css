@@ -11,7 +11,7 @@
     padding: 0.1rem 0.5rem;
     border-radius: 999px;
     background: var(--cor-primaria);
-    color: #fff;
+    color: var(--cor-sobre-primaria);
     font-size: 0.75rem;
     font-weight: 700;
     letter-spacing: 0.02em;
@@ -95,7 +95,7 @@ body.painel .btn-secundario {
 
 .btn-perigo {
     background: var(--cor-perigo);
-    color: #fff;
+    color: var(--cor-sobre-perigo);
 }
 
 .btn-perigo:hover {
@@ -194,7 +194,7 @@ body.painel .btn-secundario {
 /* US-021: suspeito em destaque na fila (além do selo vermelho). */
 .card-fila.card-fila-suspeito {
     border-left: 4px solid var(--cor-erro-texto);
-    background: #fffafa;
+    background: var(--cor-erro-fundo);
 }
 
 .card-fila p {
@@ -855,7 +855,7 @@ body.painel .btn-secundario {
 }
 
 .card-categoria-admin.categoria-inativa {
-    background: #f6f7f7;
+    background: var(--cor-superficie-2);
 }
 
 .sigla-categoria {
@@ -867,7 +867,7 @@ body.painel .btn-secundario {
     height: 44px;
     border-radius: 10px;
     background: var(--cor-categoria, var(--cor-primaria));
-    color: var(--cor-categoria-tinta, #fff);
+    color: var(--cor-categoria-tinta, var(--cor-sobre-primaria));
     font-weight: 700;
     letter-spacing: 0.02em;
 }

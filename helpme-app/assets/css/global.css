@@ -11,63 +11,162 @@
    que havia aqui baixava as mesmas fontes uma segunda vez). */
 
 /* ==========================================
-   VARIÁVEIS — fonte única de cores, fontes e raios (DEBT-014)
-   dashboard.css, auth.css, contratacao.css e admin.css usam só estas.
+   VARIÁVEIS — fonte única de cores, fontes, raios e sombras (DEBT-014, US-036)
+   Paleta Sálvia & Terracota (D13, substitui a US-035). dashboard.css, auth.css,
+   contratacao.css, admin.css e topo.css usam só estas: nenhuma cor solta fora daqui.
+   Os nomes antigos foram mantidos e só os valores mudaram, para todo o CSS repintar.
+   O contraste dos pares é conferido em supabase/testes/epic009_tokens.mjs, nos dois temas.
    ========================================== */
 :root {
-    /* Marca (cores do PO, US-035): azul #0231CC, branco e verde-limão #BAFC00 */
-    --cor-primaria: #0231cc;        /* botão principal (texto branco 9,08:1), links, foco, logo */
-    --cor-primaria-escura: #01259e; /* hover do azul; texto azul sobre fundo claro (10,7:1 no azul-claro) */
-    --cor-primaria-clara: #eef2ff;
-    --cor-primaria-borda: #c7d4ff;
-    --cor-destaque: #bafc00;        /* limão: SÓ fundo de botão de urgência, com texto azul (7,35:1). Como texto/borda no branco dá 1,23:1 */
-    --cor-destaque-hover: #d0ff4d;  /* clareia no hover: o texto azul sobe para 7,8:1 */
-    --cor-destaque-texto: #0231cc;  /* texto sobre o limão */
-    --cor-destaque-borda: #5f8300;  /* oliva: contorno do botão limão no branco (4,44:1) */
-    --cor-fundo: #ffffff;
-    --cor-via-amarela: #fff4c7;   /* via de cópia do talão: só no orçamento */
-    --cor-via-amarela-borda: #e8d78f;
-    --cor-risco: #d4d4d8;           /* linhas da ficha */
-    --cor-branco: #ffffff;
-    --cor-borda: #d4d4d8;           /* contorno de cards e divisórias (decorativo) */
-    --cor-borda-campo: #8e8e96;     /* contorno de campos e botões de contorno: 3,25:1 no branco (WCAG 1.4.11) */
-    --cor-texto: #09090b;
-    --cor-texto-suave: #52525b;     /* 7,7:1 no branco */
-    --cor-placeholder: #71717a;     /* 4,8:1 no branco */
-    --cor-perigo: #c0392b;
-    --cor-perigo-escura: #9e2f23;
+    color-scheme: light;
+
+    /* Verde sálvia: ação principal, links, foco e palavras de destaque */
+    --cor-primaria: #2f6b4f;        /* texto branco 6,3:1 */
+    --cor-primaria-escura: #24543e; /* hover; texto verde sobre o verde claro */
+    --cor-primaria-clara: #e6ede7;  /* chips, selos, fundo de passo */
+    --cor-primaria-borda: #b9cfc0;  /* contorno suave e seleção de texto */
+    --cor-sobre-primaria: #ffffff;  /* texto sobre o verde */
+    /* "Destaque" era o limão da US-035; agora é o próprio verde (sem neon). */
+    --cor-destaque: var(--cor-primaria);
+    --cor-destaque-hover: var(--cor-primaria-escura);
+    --cor-destaque-texto: var(--cor-sobre-primaria);
+    --cor-destaque-borda: var(--cor-primaria-escura);
+
+    /* Terracota: rótulos de seção, ponto do logo e apoio */
+    --cor-apoio: #b0502a;       /* spec pede #b4532a, que dá 4,497:1 no creme; 1 tom abaixo fecha AA */
+    --cor-apoio-clara: #f6e4da;
+    --cor-apoio-texto: #5c2510;     /* texto sobre o terracota claro */
+
+    /* Papel creme e superfícies */
+    --cor-fundo: #f6f3ec;
+    --cor-superficie: #fffdf8;      /* cards, barra, campos */
+    --cor-superficie-2: #efeae0;    /* hover neutro e blocos internos */
+    --cor-branco: var(--cor-superficie); /* nome antigo: o CSS usa como fundo de card */
+    --cor-barra-translucida: rgba(255, 253, 248, 0.92); /* barra de abas do celular */
+    --cor-via-amarela: #f6e4da;     /* via do orçamento: terracota claro */
+    --cor-via-amarela-borda: #e6c3ae;
+    --cor-risco: #e4dfd3;
+    --cor-borda: #e4dfd3;           /* contorno decorativo de cards e divisórias */
+    --cor-borda-campo: #8f887a;     /* contorno de campos e botões de contorno: ≥ 3:1 (WCAG 1.4.11) */
+    --cor-esqueleto: #ebe5d9;
+    --cor-esqueleto-brilho: #f5f1e8;
+
+    /* Tinta e grafite */
+    --cor-texto: #22211e;
+    --cor-texto-suave: #5f5b52;
+    --cor-placeholder: #6c675d;
+    --cor-perigo: #b3402a;
+    --cor-perigo-escura: #8e3020;
+    --cor-sobre-perigo: #ffffff;
 
     /* Estados (fundo claro + texto escuro: contraste AA). Usados em selos, avisos e mensagens. */
-    --cor-alerta-fundo: #fdf3e9;  /* laranja: a vez é de quem está vendo / pendente */
-    --cor-alerta-borda: #f2d2b4;
+    --cor-alerta-fundo: #fbefdf;  /* laranja: a vez é de quem está vendo / pendente */
+    --cor-alerta-borda: #efd3b0;
     --cor-alerta-texto: #6b3a12;
-    --cor-erro-fundo: #fdecea;    /* vermelho: erro, recusa, suspensão */
-    --cor-erro-borda: #f5c2bd;
+    --cor-erro-fundo: #fbeae6;    /* vermelho: erro, recusa, suspensão */
+    --cor-erro-borda: #f0c3ba;
     --cor-erro-texto: #8e2a20;
-    --cor-ok-fundo: #e1f3e8;      /* verde: concluído, aprovado */
-    --cor-ok-texto: #1f6b3d;
-    --cor-info-fundo: #e2ebf7;    /* azul: em andamento, esperando a outra parte */
-    --cor-info-texto: #24497a;
-    --cor-neutro-fundo: #eceeed;  /* cinza: cancelado, inativo */
-    --cor-neutro-texto: #3f4947;
+    --cor-ok-fundo: #e3efe6;      /* verde: concluído, aprovado */
+    --cor-ok-texto: #1f5e3a;
+    --cor-info-fundo: #e4eaf1;    /* azul: em andamento, esperando a outra parte */
+    --cor-info-texto: #26466e;
+    --cor-neutro-fundo: #ece8df;  /* cinza: cancelado, inativo */
+    --cor-neutro-texto: #48443c;
 
-    --cor-estrela: #a3501a;       /* 5,6:1 no branco */
+    --cor-estrela: #a3501a;
     --cor-whatsapp: #1b6e3f;      /* verde escuro (e não o #25D366) para o texto branco ter AA */
     --cor-whatsapp-escura: #145531;
+    --cor-sobre-whatsapp: #ffffff;
 
-    /* Plus Jakarta Sans em títulos e texto (US-034); a hierarquia vem do peso e do tamanho. */
-    --fonte-titulo: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
-    --fonte-texto: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    /* Bricolage Grotesque nos títulos, Figtree no texto (D13) */
+    --fonte-titulo: 'Bricolage Grotesque', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --fonte-texto: 'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
-    --raio: 8px;
-    --raio-card: 14px;
+    --raio: 10px;
+    --raio-card: 16px;
+    --raio-destaque: 24px;
 
-    /* Robusto e tátil (US-033): sombra com deslocamento e desfoque suave, nunca sombra dura.
-       O botão "afunda" ao ser pressionado: desce 1px e a sombra encolhe. */
-    --sombra-card: 0 1px 2px rgba(9, 9, 11, 0.06), 0 4px 14px rgba(9, 9, 11, 0.07);
-    --sombra-botao: 0 1px 1px rgba(9, 9, 11, 0.16), 0 2px 6px rgba(9, 9, 11, 0.14);
-    --sombra-botao-apertado: 0 1px 1px rgba(9, 9, 11, 0.18);
-    --anel-foco-campo: 0 0 0 3px rgba(2, 49, 204, 0.28);
+    /* Sombras sempre com desfoque, longas e suaves; nada de sombra dura. */
+    --sombra-card: 0 1px 2px rgba(34, 33, 30, 0.05), 0 10px 28px -18px rgba(34, 33, 30, 0.22);
+    --sombra-suave: 0 1px 2px rgba(34, 33, 30, 0.05);
+    --sombra-elevada: 0 14px 30px -18px rgba(34, 33, 30, 0.28);
+    --sombra-flutuante: 0 18px 36px -22px rgba(34, 33, 30, 0.35);
+    --sombra-avatar: 0 8px 20px -8px rgba(34, 33, 30, 0.35);
+    --sombra-barra-baixo: 0 -6px 18px -10px rgba(34, 33, 30, 0.22);
+    --sombra-botao: 0 1px 1px rgba(34, 33, 30, 0.12), 0 4px 10px -4px rgba(34, 33, 30, 0.22);
+    --sombra-botao-apertado: 0 1px 1px rgba(34, 33, 30, 0.16);
+    --sombra-botao-verde: 0 1px 1px rgba(34, 33, 30, 0.12), 0 8px 18px -8px rgba(47, 107, 79, 0.6);
+    --sombra-botao-whatsapp: 0 1px 1px rgba(34, 33, 30, 0.12), 0 8px 18px -8px rgba(27, 110, 63, 0.6);
+    --anel-foco-campo: 0 0 0 3px rgba(47, 107, 79, 0.28);
+}
+
+/* Tema escuro: grafite quente, nunca preto puro. Aplicado pelo tema.js em <html data-tema="escuro">. */
+:root[data-tema="escuro"] {
+    color-scheme: dark;
+
+    --cor-primaria: #8cc5a5;
+    --cor-primaria-escura: #a9d4bb;
+    --cor-primaria-clara: #23312a;
+    --cor-primaria-borda: #3d5a4a;
+    --cor-sobre-primaria: #13221a;
+    --cor-destaque: var(--cor-primaria);
+    --cor-destaque-hover: var(--cor-primaria-escura);
+    --cor-destaque-texto: var(--cor-sobre-primaria);
+    --cor-destaque-borda: var(--cor-primaria-escura);
+
+    --cor-apoio: #e0946f;
+    --cor-apoio-clara: #3a2a22;
+    --cor-apoio-texto: #f2c4ac;
+
+    --cor-fundo: #171815;
+    --cor-superficie: #1f201c;
+    --cor-superficie-2: #262722;
+    --cor-branco: var(--cor-superficie);
+    --cor-barra-translucida: rgba(31, 32, 28, 0.92);
+    --cor-via-amarela: #3a2a22;
+    --cor-via-amarela-borda: #5a4234;
+    --cor-risco: #34352f;
+    --cor-borda: #34352f;
+    --cor-borda-campo: #77786d;
+    --cor-esqueleto: #262722;
+    --cor-esqueleto-brilho: #303129;
+
+    --cor-texto: #ece8de;
+    --cor-texto-suave: #b3ad9f;
+    --cor-placeholder: #9c9689;
+    --cor-perigo: #ec8f80;
+    --cor-perigo-escura: #f3ada1;
+    --cor-sobre-perigo: #2a1210;
+
+    --cor-alerta-fundo: #3a2c1c;
+    --cor-alerta-borda: #5a432a;
+    --cor-alerta-texto: #f0c89a;
+    --cor-erro-fundo: #3b1f1b;
+    --cor-erro-borda: #5e2f28;
+    --cor-erro-texto: #f2a79c;
+    --cor-ok-fundo: #1f3327;
+    --cor-ok-texto: #9fd6b2;
+    --cor-info-fundo: #1e2a3a;
+    --cor-info-texto: #a9c4e8;
+    --cor-neutro-fundo: #2a2b27;
+    --cor-neutro-texto: #c8c4b8;
+
+    --cor-estrela: #e6a86a;
+    --cor-whatsapp: #7fcf9f;
+    --cor-whatsapp-escura: #9bdab3;
+    --cor-sobre-whatsapp: #10241a;
+
+    --sombra-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 28px -18px rgba(0, 0, 0, 0.6);
+    --sombra-suave: 0 1px 2px rgba(0, 0, 0, 0.3);
+    --sombra-elevada: 0 14px 30px -18px rgba(0, 0, 0, 0.7);
+    --sombra-flutuante: 0 18px 36px -22px rgba(0, 0, 0, 0.8);
+    --sombra-avatar: 0 8px 20px -8px rgba(0, 0, 0, 0.7);
+    --sombra-barra-baixo: 0 -6px 18px -10px rgba(0, 0, 0, 0.6);
+    --sombra-botao: 0 1px 1px rgba(0, 0, 0, 0.35), 0 4px 10px -4px rgba(0, 0, 0, 0.5);
+    --sombra-botao-apertado: 0 1px 1px rgba(0, 0, 0, 0.4);
+    --sombra-botao-verde: 0 1px 1px rgba(0, 0, 0, 0.35), 0 8px 18px -8px rgba(0, 0, 0, 0.6);
+    --sombra-botao-whatsapp: 0 1px 1px rgba(0, 0, 0, 0.35), 0 8px 18px -8px rgba(0, 0, 0, 0.6);
+    --anel-foco-campo: 0 0 0 3px rgba(140, 197, 165, 0.35);
 }
 
 /* Superfícies do navegador na paleta: seleção, cursor de digitação e controles nativos. */
@@ -162,7 +261,7 @@ textarea {
 
 .btn-primario {
     background: var(--cor-primaria);
-    color: #fff;
+    color: var(--cor-sobre-primaria);
 }
 
 .btn-primario:hover {
@@ -256,7 +355,7 @@ textarea:focus {
     height: 34px;
     border-radius: var(--raio);
     background: var(--cor-primaria);
-    color: #fff;
+    color: var(--cor-sobre-primaria);
 }
 
 [hidden] {
@@ -286,7 +385,7 @@ textarea:focus {
 .esqueleto-bloco {
     display: block;
     border-radius: var(--raio);
-    background: linear-gradient(90deg, #ececee 0%, #f6f6f7 50%, #ececee 100%) 0 0 / 200% 100%;
+    background: linear-gradient(90deg, var(--cor-esqueleto) 0%, var(--cor-esqueleto-brilho) 50%, var(--cor-esqueleto) 100%) 0 0 / 200% 100%;
     animation: esqueletoBrilho 1.4s ease-in-out infinite;
 }
 

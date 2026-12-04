@@ -33,7 +33,7 @@ body.pagina-auth {
     padding: 32px 24px;
     border-radius: var(--raio-card);
     border: 1px solid var(--cor-borda);
-    box-shadow: 0 12px 32px -12px rgba(9, 9, 11, 0.18);
+    box-shadow: var(--sombra-flutuante);
     animation: subirSuave 0.4s ease-out both;
 }
 
@@ -402,7 +402,7 @@ button.btn-link {
     padding: 12px 14px;
     border-left: 4px solid var(--cor-erro-texto);
     border-radius: 8px;
-    background: #fdf6f5;
+    background: var(--cor-erro-fundo);
     text-align: left;
 }
 
