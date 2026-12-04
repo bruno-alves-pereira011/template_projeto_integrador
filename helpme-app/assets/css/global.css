@@ -15,13 +15,15 @@
    dashboard.css, auth.css, contratacao.css e admin.css usam só estas.
    ========================================== */
 :root {
-    /* Marca (paleta do PO, US-033): fundo branco, texto quase-preto, botões verde e laranja */
-    --cor-primaria: #047857;        /* botão principal (texto branco 5,48:1), links e foco */
-    --cor-primaria-escura: #065f46; /* hover do verde; texto verde sobre fundo claro (7,7:1) */
-    --cor-primaria-clara: #ecfdf5;
-    --cor-primaria-borda: #a7f3d0;
-    --cor-destaque: #ea580c;        /* botão de urgência: SEMPRE com texto --cor-texto (5,59:1); branco daria 3,56:1 */
-    --cor-destaque-hover: #f97316;  /* clareia no hover: o texto escuro sobe para 7,1:1 */
+    /* Marca (cores do PO, US-035): azul #0231CC, branco e verde-limão #BAFC00 */
+    --cor-primaria: #0231cc;        /* botão principal (texto branco 9,08:1), links, foco, logo */
+    --cor-primaria-escura: #01259e; /* hover do azul; texto azul sobre fundo claro (10,7:1 no azul-claro) */
+    --cor-primaria-clara: #eef2ff;
+    --cor-primaria-borda: #c7d4ff;
+    --cor-destaque: #bafc00;        /* limão: SÓ fundo de botão de urgência, com texto azul (7,35:1). Como texto/borda no branco dá 1,23:1 */
+    --cor-destaque-hover: #d0ff4d;  /* clareia no hover: o texto azul sobe para 7,8:1 */
+    --cor-destaque-texto: #0231cc;  /* texto sobre o limão */
+    --cor-destaque-borda: #5f8300;  /* oliva: contorno do botão limão no branco (4,44:1) */
     --cor-fundo: #ffffff;
     --cor-via-amarela: #fff4c7;   /* via de cópia do talão: só no orçamento */
     --cor-via-amarela-borda: #e8d78f;
@@ -65,7 +67,7 @@
     --sombra-card: 0 1px 2px rgba(9, 9, 11, 0.06), 0 4px 14px rgba(9, 9, 11, 0.07);
     --sombra-botao: 0 1px 1px rgba(9, 9, 11, 0.16), 0 2px 6px rgba(9, 9, 11, 0.14);
     --sombra-botao-apertado: 0 1px 1px rgba(9, 9, 11, 0.18);
-    --anel-foco-campo: 0 0 0 3px rgba(4, 120, 87, 0.28);
+    --anel-foco-campo: 0 0 0 3px rgba(2, 49, 204, 0.28);
 }
 
 /* Superfícies do navegador na paleta: seleção, cursor de digitação e controles nativos. */
@@ -173,10 +175,11 @@ textarea {
     color: var(--cor-primaria-escura);
 }
 
-/* Laranja: ação de urgência. Texto escuro, nunca branco (contraste). */
+/* Limão: ação de urgência. Texto azul e contorno oliva (o limão some no branco). */
 .btn-destaque {
     background: var(--cor-destaque);
-    color: var(--cor-texto);
+    border-color: var(--cor-destaque-borda);
+    color: var(--cor-destaque-texto);
 }
 
 .btn-destaque:hover {
